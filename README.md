@@ -1,6 +1,6 @@
 # Álvaro Rodríguez González · Portfolio
 
-A static Nuxt 4 portfolio for [alvarorg.com](https://alvarorg.com/). The Phase 1A foundation includes a design-system sample at `/`, shared content schemas, and a credential-free build.
+A static Nuxt 4 portfolio for [alvarorg.com](https://alvarorg.com/). The homepage presents featured projects, experience, education, and public contact links. It is generated from local content and works without JavaScript.
 
 ## Getting started
 

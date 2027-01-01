@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test'
+
+test('captures the homepage review images', async ({
+  browser,
+  isMobile,
+}, testInfo) => {
+  test.skip(isMobile, 'Review images use exact CSS viewport sizes and DPR 1.')
+
+  const viewports = [
+    { name: 'desktop', width: 1348, height: 925, isMobile: false },
+    { name: 'mobile', width: 390, height: 844, isMobile: true },
+  ]
+
+  for (const { name, width, height, isMobile } of viewports) {
+    const page = await browser.newPage({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      isMobile,
+      hasTouch: isMobile,
+      reducedMotion: 'reduce',
+    })
+    try {
+      await page.goto(new URL('/', testInfo.project.use.baseURL).href)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        await Promise.all(
+          [...document.images].map((image) => {
+            image.loading = 'eager'
+            return image.decode()
+          }),
+        )
+      })
+
+      for (const theme of ['dark', 'light']) {
+        await expect(page.locator('html')).toHaveClass(theme)
+        await page.screenshot({
+          path: testInfo.outputPath(`${name}-${theme}.png`),
+          animations: 'disabled',
+          scale: 'css',
+          fullPage: true,
+        })
+        if (name === 'desktop' && theme === 'dark') {
+          await page.screenshot({
+            path: testInfo.outputPath('desktop-dark-first-viewport.png'),
+            animations: 'disabled',
+            scale: 'css',
+          })
+        }
+        if (theme === 'dark') {
+          await page
+            .getByRole('button', { name: 'Switch to light theme' })
+            .click()
+        }
+      }
+    } finally {
+      await page.close()
+    }
+  }
+})
