@@ -1,20 +1,79 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readdir, readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import { loadContent } from './content.ts'
 import { output, serveOutput } from './static-server.ts'
+import {
+  artifactDirectory,
+  distributionFiles,
+  fileManifest,
+  manifestPath,
+} from './distribution.ts'
+import {
+  fingerprinted,
+  immutableCache,
+  makeHeaders,
+  securityHeaders,
+  stableCache,
+} from './headers.ts'
+import { verifyDiscovery, verifyPageMetadata } from './verify-metadata.ts'
 
-const { routes, identity, details, resume } = loadContent()
-
-const htmlFiles = (await readdir(output, { recursive: true })).filter(
-  (file) => file.endsWith('.html') && !['200.html', '404.html'].includes(file),
-)
+const content = loadContent()
+const { routes, identity, details, resume } = content
+const paths = await distributionFiles(output)
+const expectedHtml = [
+  ...routes.map((path) => path.slice(1) + 'index.html'),
+  '404.html',
+].sort()
 assert.deepEqual(
-  htmlFiles.sort(),
-  routes.map((path) => path.slice(1) + 'index.html').sort(),
+  paths.filter((file) => file.endsWith('.html')),
+  expectedHtml,
 )
+assert.equal(
+  await fileManifest(output, paths),
+  await readFile(manifestPath, 'utf8'),
+)
+assert.equal(
+  await readFile(join(output, '_headers'), 'utf8'),
+  await makeHeaders(output, paths),
+)
+await verifyDiscovery(output, content)
+const generated = new Set([
+  ...expectedHtml,
+  ...routes.map((route) => route.slice(1) + '_payload.json'),
+  '_headers',
+  'robots.txt',
+  'sitemap.xml',
+  'resume.pdf',
+  'favicon.png',
+  'images/social.png',
+])
+const publicPaths = await distributionFiles(
+  new URL('../public/', import.meta.url).pathname,
+)
+for (const path of publicPaths) generated.add(path)
+for (const path of paths) {
+  assert(
+    generated.has(path) ||
+      fingerprinted(path) ||
+      /^_nuxt\/builds\/(?:latest|meta\/[a-f0-9-]{36})\.json$/.test(path),
+    `Unexpected public file: ${path}`,
+  )
+  assert(!/\.(?:map|tmp|md)$|github\.snapshot\.json/.test(path))
+  if (/\.(?:json|css|js|html|xml|txt|svg)$/.test(path)) {
+    const value = await readFile(join(output, path), 'utf8')
+    assert(
+      !/gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\bfile:\/\/\/|(?:\/home\/|\/tmp\/)alvarorg\b|workers\.dev\//.test(
+        value,
+      ),
+      `Private data or preview URL: ${path}`,
+    )
+  }
+}
+for (const path of generated)
+  assert(paths.includes(path), `Missing public file: ${path}`)
 
 const filename = join(output, 'resume.pdf')
 const pdf = await readFile(filename)
@@ -104,14 +163,71 @@ assert(
 
 const server = await serveOutput()
 try {
-  const response = await fetch(`${server.origin}/resume.pdf`, {
-    method: 'HEAD',
-  })
-  assert.equal(response.status, 200)
-  assert.equal(response.headers.get('content-type'), 'application/pdf')
-  for (const missing of ['/projects/nonexistent/', '/_nuxt/missing.js']) {
-    assert.equal((await fetch(server.origin + missing)).status, 404)
+  const finalHeaders: Record<string, unknown> = {}
+  for (const [path, status, type, cache] of [
+    ['/resume.pdf', 200, 'application/pdf', stableCache],
+    ['/images/social.png', 200, 'image/png', stableCache],
+    ['/robots.txt', 200, 'text/plain; charset=utf-8', stableCache],
+    ['/sitemap.xml', 200, 'application/xml; charset=utf-8', stableCache],
+    [
+      '/projects/local-pvc-exporter/',
+      200,
+      'text/html; charset=utf-8',
+      stableCache,
+    ],
+    ['/projects/_payload.json', 200, 'application/json', stableCache],
+    [
+      '/' + paths.find(fingerprinted)!,
+      200,
+      'text/javascript; charset=utf-8',
+      immutableCache,
+    ],
+    ['/nested/unknown/path/', 404, 'text/html; charset=utf-8', 'no-store'],
+    ['/projects/nonexistent/', 404, 'text/html; charset=utf-8', 'no-store'],
+    ['/_nuxt/missing.js', 404, null, 'no-store'],
+    ['/images/missing.png', 404, null, 'no-store'],
+    ['/_headers', 404, null, 'no-store'],
+  ] as const) {
+    const response = await fetch(server.origin + path, { method: 'HEAD' })
+    assert.equal(response.status, status, path)
+    assert.equal(response.headers.get('content-type'), type, path)
+    assert.equal(response.headers.get('cache-control'), cache, path)
+    assert.equal(await response.text(), '')
+    for (const [name, value] of Object.entries(securityHeaders))
+      assert.equal(response.headers.get(name), value, path)
+    assert.match(
+      response.headers.get('content-security-policy') ?? '',
+      /frame-ancestors 'none'/,
+    )
+    assert(
+      !/unsafe-inline|unsafe-eval|nonce-/.test(
+        response.headers.get('content-security-policy') ?? '',
+      ),
+    )
+    finalHeaders[path] = {
+      status,
+      headers: Object.fromEntries(response.headers),
+    }
   }
+  const redirect = await fetch(server.origin + '/projects?q=go', {
+    redirect: 'manual',
+  })
+  assert.equal(redirect.status, 308)
+  assert.equal(redirect.headers.get('location'), '/projects/?q=go')
+  const missing = await fetch(server.origin + '/nested/unknown/path/')
+  const errorHtml = await missing.text()
+  assert.match(errorHtml, /<h1[^>]*>Page not found<\/h1>/)
+  assert.match(errorHtml, /name="robots" content="noindex"/)
+  assert(!/canonical|application\/ld\+json|nested\/unknown/.test(errorHtml))
+  const compressed = await fetch(server.origin + '/', {
+    headers: { 'accept-encoding': 'gzip' },
+  })
+  assert.equal(compressed.headers.get('content-encoding'), 'gzip')
+  await compressed.arrayBuffer()
+  await writeFile(
+    join(artifactDirectory, 'headers.json'),
+    JSON.stringify(finalHeaders, null, 2) + '\n',
+  )
 
   const browser = await chromium.launch()
   try {
@@ -124,12 +240,16 @@ try {
     const documents = new Map<string, Set<string>>()
     const targets = new Set<string>()
     const titles = new Set<string>()
+    const descriptions = new Set<string>()
     for (const path of routes) {
       const response = await page.goto(server.origin + path)
       assert.equal(response?.status(), 200, path)
       const raw = await response!.text()
       assert.equal(raw.match(/<h1(?:\s|>)/g)?.length, 1, path)
       assert(!privateText.test(raw), `Found private or local data in ${path}`)
+      const description = verifyPageMetadata(raw, path, content)
+      assert(!descriptions.has(description), `Duplicate description at ${path}`)
+      descriptions.add(description)
       const expected = details.find((project) => project.path === path)?.title
       assert(
         raw.includes(expected ?? identity.displayName),
@@ -154,11 +274,14 @@ try {
         ids: [...document.querySelectorAll('[id]')].map(({ id }) => id),
         assets: [
           ...document.querySelectorAll(
-            'a[href], img[src], script[src], link[href]:not([rel=canonical])',
+            'a[href], img[src], script[src], link[href]:not([rel=canonical]), [data-src], source[src]',
           ),
         ].map(
           (element) =>
-            element.getAttribute('href') ?? element.getAttribute('src') ?? '',
+            element.getAttribute('href') ??
+            element.getAttribute('src') ??
+            element.getAttribute('data-src') ??
+            '',
         ),
       }))
       assert.equal(
@@ -169,16 +292,23 @@ try {
       documents.set(path, new Set(doc.ids))
 
       for (const asset of doc.assets) {
-        const site = new URL(identity.siteUrl)
-        if (asset.startsWith(site.href)) {
+        const target = new URL(asset, new URL(path, identity.siteUrl))
+        if (target.origin === new URL(identity.siteUrl).origin) {
           targets.add(
-            new URL(asset.slice(site.origin.length), server.origin).href,
+            server.origin + target.pathname + target.search + target.hash,
           )
-        } else if (asset.startsWith('/') || asset.startsWith('#')) {
-          const target = new URL(asset, server.origin + path)
-          assert.equal(target.origin, server.origin, asset)
-          targets.add(target.href)
         }
+      }
+    }
+    for (const path of paths.filter((file) => file.endsWith('.css'))) {
+      const css = await readFile(join(output, path), 'utf8')
+      for (const [, asset] of css.matchAll(
+        /url\(\s*["']?([^)"'\s]+)["']?\s*\)/g,
+      )) {
+        const target = new URL(asset!, server.origin + '/' + path)
+        if (target.origin === server.origin) targets.add(target.href)
+        else
+          assert.equal(target.protocol, 'data:', `External CSS asset: ${asset}`)
       }
     }
     for (const target of targets) {
@@ -195,13 +325,6 @@ try {
           target,
         )
     }
-
-    const publicFiles = await readdir(output, { recursive: true })
-    assert(
-      !publicFiles.some((file) =>
-        /(?:\.md|\.map|\.tmp|(?:^|\/)portfolio\.json)$/.test(file),
-      ),
-    )
   } finally {
     await browser.close()
   }

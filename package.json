@@ -16,12 +16,13 @@
     "typecheck": "nuxt typecheck && tsc --project tsconfig.tests.json",
     "test:unit": "vitest run",
     "generate": "node scripts/generate.ts",
-    "preview:static": "sirv .output/public --host 127.0.0.1 --port 4173",
+    "preview:static": "node scripts/preview-static.ts",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm content:check && pnpm test:unit && pnpm generate && pnpm verify:dist && pnpm test:e2e",
     "content:check": "node scripts/check-content.ts",
     "verify:dist": "node scripts/verify-dist.ts",
-    "github:sync": "node scripts/sync-github.ts"
+    "github:sync": "node scripts/sync-github.ts",
+    "package:dist": "node scripts/package-dist.ts"
   },
   "dependencies": {
     "@nuxt/ui": "4.13.3",
@@ -43,7 +44,6 @@
     "parse5": "8.1.1",
     "prettier": "3.10.3",
     "saxes": "6.0.0",
-    "sirv-cli": "3.0.1",
     "tar": "7.5.24",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
