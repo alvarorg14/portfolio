@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import './tokens.css';
+
+body {
+  background: var(--portfolio-page);
+  color: var(--portfolio-text);
+  font-family: var(--font-sans);
+  font-size: var(--portfolio-body-size);
+  line-height: 1.65;
+}
+
+:focus-visible {
+  outline: 2px solid var(--portfolio-accent);
+  outline-offset: 4px;
+}
+
+.portfolio-container {
+  width: var(--portfolio-container-width);
+  margin-inline: auto;
+}
+
+.portfolio-section {
+  padding-block: var(--portfolio-section-space);
+  border-block-start: 1px solid var(--portfolio-divider);
+}
+
+.portfolio-display {
+  font-size: var(--portfolio-display-size);
+  font-weight: 670;
+  line-height: 1.065;
+  letter-spacing: -0.043em;
+}
+
+.portfolio-heading {
+  font-size: var(--portfolio-heading-size);
+  font-weight: 625;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.portfolio-gradient {
+  color: var(--portfolio-accent);
+}
+
+@supports (background-clip: text) {
+  .portfolio-gradient {
+    background-image: linear-gradient(
+      100deg,
+      var(--portfolio-gradient-start),
+      var(--portfolio-gradient-end)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .portfolio-gradient {
+    background-image: none;
+    color: CanvasText;
+  }
+}
+
+.portfolio-meta {
+  color: var(--portfolio-muted);
+  font-family: var(--font-mono);
+  font-size: var(--portfolio-meta-size);
+}
+
+.portfolio-card {
+  border: 1px solid var(--portfolio-divider);
+  border-radius: var(--portfolio-card-radius);
+  background: var(--portfolio-surface);
+  color: var(--portfolio-text);
+}
+
+.portfolio-button {
+  min-height: var(--portfolio-button-height);
+  gap: var(--portfolio-button-gap);
+  border: 1px solid transparent;
+  border-radius: var(--portfolio-button-radius);
+  padding-inline: 1rem;
+  transition: filter var(--portfolio-duration) ease;
+}
+
+.portfolio-button > svg,
+.portfolio-button > .iconify {
+  width: var(--portfolio-icon-size);
+  height: var(--portfolio-icon-size);
+}
+
+.portfolio-button--primary {
+  background: linear-gradient(
+    110deg,
+    var(--portfolio-primary-start),
+    var(--portfolio-primary-end)
+  );
+  color: white;
+}
+
+.portfolio-button--secondary {
+  border-color: var(--portfolio-outline);
+  background: var(--portfolio-secondary);
+  color: var(--portfolio-text);
+}
+
+.portfolio-button:hover,
+.portfolio-button:focus-visible {
+  filter: brightness(1.13);
+}

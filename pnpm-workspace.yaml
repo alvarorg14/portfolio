@@ -1,0 +1,8 @@
+engineStrict: true
+saveExact: true
+allowBuilds:
+  esbuild: true
+  vue-demi: true
+permissions:
+  vue-router:
+    skills: false
