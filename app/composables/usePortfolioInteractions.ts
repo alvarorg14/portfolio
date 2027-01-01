@@ -47,8 +47,13 @@ export function providePortfolioInteractions() {
   let closeMobile = () => {}
   let focusDestination: string | undefined
   let frame = 0
+  let anchorLocation: string | undefined
 
-  function selectAnchor(hash: string) {
+  function selectAnchor(hash: string, repeated = false) {
+    // Native hash events and router hooks can report the same transition.
+    const currentLocation = window.location.href
+    if (!repeated && currentLocation === anchorLocation) return
+    anchorLocation = currentLocation
     explicitAnchor.value = hash
     anchorRevision.value++
   }
@@ -61,7 +66,7 @@ export function providePortfolioInteractions() {
     if (!target.hasAttribute('tabindex')) target.tabIndex = -1
     target.focus({ preventScroll: true })
     target.scrollIntoView()
-    selectAnchor(hash)
+    selectAnchor(hash, true)
   }
 
   function show(next: Overlay, trigger: HTMLElement) {
