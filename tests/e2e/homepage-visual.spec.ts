@@ -1,5 +1,10 @@
 import { expect, test } from '@playwright/test'
 
+const themes = [
+  { name: 'dark', nextAction: 'Switch to light theme' },
+  { name: 'light', nextAction: 'Switch to dark theme' },
+] as const
+
 test('captures the homepage review images', async ({
   browser,
   isMobile,
@@ -31,8 +36,16 @@ test('captures the homepage review images', async ({
         )
       })
 
-      for (const theme of ['dark', 'light']) {
+      await expect(
+        page.locator('#primary-navigation [aria-current="location"]'),
+      ).toHaveCount(1)
+      for (const { name: theme, nextAction } of themes) {
         await expect(page.locator('html')).toHaveClass(theme)
+        const themeToggle = page.getByRole('button', { name: nextAction })
+        await expect(themeToggle.locator('.iconify')).toHaveCSS(
+          'mask-image',
+          /^url\(/,
+        )
         await page.screenshot({
           path: testInfo.outputPath(`${name}-${theme}.png`),
           animations: 'disabled',
@@ -47,9 +60,7 @@ test('captures the homepage review images', async ({
           })
         }
         if (theme === 'dark') {
-          await page
-            .getByRole('button', { name: 'Switch to light theme' })
-            .click()
+          await themeToggle.click()
         }
       }
     } finally {

@@ -92,6 +92,11 @@ const layers = {
 }
 
 @media (max-width: 900px) {
+  .platform-stack {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
   .stack-callout {
     display: none;
   }
