@@ -180,7 +180,7 @@ watch(
   min-height: var(--portfolio-button-height);
   min-width: 0;
   width: 100%;
-  border: 1px solid var(--portfolio-outline);
+  border: 1px solid var(--portfolio-field-outline);
   border-radius: var(--portfolio-button-radius);
   padding-inline: 0.8rem;
   background: var(--portfolio-secondary);
@@ -194,6 +194,7 @@ watch(
 }
 
 .catalog-reset {
+  border-color: var(--portfolio-field-outline);
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 575;
