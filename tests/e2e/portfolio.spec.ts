@@ -241,6 +241,10 @@ test('navigates from nested routes, preserves theme in-app and downloads and pri
     await newTab.close()
   }
   await resumeLink.click()
+  await page
+    .getByRole('dialog', { name: 'Résumé' })
+    .getByRole('link', { name: 'Open full résumé' })
+    .click()
   await expect(page).toHaveURL(/\/resume\/$/)
   await expect(page.locator('html')).toHaveClass('light')
   if (isMobile) await menu.click()
@@ -271,7 +275,7 @@ test('navigates from nested routes, preserves theme in-app and downloads and pri
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.emulateMedia({ media: 'screen' })
   await page.reload()
-  await expect(page.locator('html')).toHaveClass('dark')
+  await expect(page.locator('html')).toHaveClass('light')
   await page
     .getByRole('banner')
     .getByRole('link', { name: 'Home' })

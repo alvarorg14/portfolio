@@ -29,12 +29,30 @@ If ESLint cannot find `.nuxt/eslint.config.mjs`, run `pnpm exec nuxt prepare`. I
 
 ## CI review artifacts
 
-The CI job installs Chromium and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review` and `portfolio-content-review` for seven days. The latter includes the generated résumé PDF. Failure reports and available screenshots are retained for seven days.
+The CI job installs Chromium and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
 
 To reproduce the captures after generating, run:
 
 ```sh
-pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts
+pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts portfolio-interactions-visual.spec.ts portfolio-interactions-a11y.spec.ts
 ```
 
-Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-visual-*`. Captures use DPR 1, disabled motion, and exact 1348 × 925 desktop and 390 × 844 phone viewports in both themes. The suite also saves the homepage first viewport and a catalog empty state. Inspect the PDF in a viewer or use `pdftoppm -png -r 120 .output/public/resume.pdf resume-page` to review the printed layout.
+Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-visual-*` and `test-results/portfolio-interactions-visual-*`. Captures use DPR 1, disabled motion, and exact 1348 × 925 desktop and 390 × 844 phone viewports in both themes. The suite also saves the homepage first viewport and a catalog empty state. Inspect the PDF in a viewer or use `pdftoppm -png -r 120 .output/public/resume.pdf resume-page` to review the printed layout.
+
+## Interaction checks
+
+Open Quick access from any route with **Ctrl+K** or **⌘K** when focus is outside editable controls. Use the arrow keys to select a result, Enter to activate it, and Escape to dismiss. The palette and terminal share one dialog. Project and résumé previews preserve ordinary links, including modified clicks and open-in-new-tab. In a script-free browser, All projects goes straight to the catalog and the native mobile disclosure stays available.
+
+The site stores explicit theme choices under `portfolio.theme`. Clear that key to verify the default dark visit. The head script applies the saved value before hydration, and a blocked read or write still allows theme changes for the current site session.
+
+The terminal accepts the following local commands. Spaces and letter case are flexible. Up and Down recall input on the current page, Enter or Run submits it, `clear` resets the transcript, and `exit` returns focus to the opener. No commands or transcripts are persisted or sent over the network. The browser only navigates to a result after the visitor chooses its link.
+
+| Command                                                                        | Output                                                                          |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `help`, `whoami`, `contact`                                                    | Usage, public profile and public contact links                                  |
+| `experience`, `skills`, `certifications`                                       | Résumé roles, grouped skills and earned credentials                             |
+| `projects`, `projects --filter <technology>`                                   | All projects or matches for a complete technology tag, including multiword tags |
+| `kubectl get projects`, `kubectl get experience`, `kubectl get certifications` | Aliases for the corresponding lists                                             |
+| `kubectl describe project <slug>`                                              | Summary, technologies and the case-study link                                   |
+| `kubectl get skills -o yaml`                                                   | Grouped skills as selectable YAML                                               |
+| `clear`, `exit`                                                                | Clear the transcript or close the dialog                                        |

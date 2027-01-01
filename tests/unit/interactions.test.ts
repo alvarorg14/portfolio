@@ -1,0 +1,227 @@
+import { expect, test } from 'vitest'
+import { loadContent } from '../../scripts/content'
+import { layerCopySchema } from '../../shared/content/schema'
+import { selectLayers } from '../../shared/content/views'
+import { paletteIndex, searchPalette } from '../../shared/content/palette'
+import { parseCommand, terminalOutput } from '../../shared/content/terminal'
+import {
+  primaryActivation,
+  restoreTheme,
+  saveTheme,
+} from '../../shared/content/interactions'
+import layerCopy from '../../content/en/layers.json' with { type: 'json' }
+
+const data = loadContent()
+const cards = data.catalog.cards
+const groups = paletteIndex(cards, data.identity.displayName, 'dark')
+const results = (query: string) =>
+  searchPalette(groups, query).flatMap(({ options }) => options)
+const output = (command: string) =>
+  terminalOutput(parseCommand(command), data.resume, cards)
+
+test('projects preview the canonical cards and verified sources without article bodies', () => {
+  expect(data.previews).toHaveLength(6)
+  expect(
+    data.previews.map(({ source, ...card }) => {
+      expect(source).toEqual(
+        data.details.find(({ slug }) => slug === card.slug)?.source,
+      )
+      return card
+    }),
+  ).toEqual(cards)
+  expect(
+    data.previews.find(({ slug }) => slug === 'multicloud-gitops')?.source.kind,
+  ).toBe('org')
+})
+
+test('resolves all layer destinations and rejects duplicates and broken references', () => {
+  expect(data.layers.map(({ href }) => href)).toEqual([
+    '/projects/multicloud-gitops/',
+    '/#open-source',
+    '/projects/local-pvc-exporter/',
+  ])
+  const copy = layerCopySchema.parse(layerCopy)
+  expect(() => layerCopySchema.parse([copy[0], copy[0], copy[2]])).toThrow(
+    'unique',
+  )
+  expect(() =>
+    layerCopySchema.parse([{ ...copy[0], narrative: ' ' }, ...copy.slice(1)]),
+  ).toThrow()
+  expect(() =>
+    layerCopySchema.parse([
+      { ...copy[0], destination: { kind: 'link' } },
+      ...copy.slice(1),
+    ]),
+  ).toThrow()
+  for (const destination of [
+    { kind: 'project', slug: 'missing' },
+    { kind: 'contribution', id: 'missing' },
+  ]) {
+    const bad = layerCopySchema.parse([
+      { ...copy[0], destination },
+      ...copy.slice(1),
+    ])
+    expect(() => selectLayers(bad, data)).toThrow('unknown')
+  }
+})
+
+test('normalizes palette aliases and all tags and ranks exact matches first', () => {
+  expect(results(' ALVARO ')[0]?.id).toBe('home')
+  expect(results('resume')[0]?.id).toBe('resume')
+  expect(results('litellm')[0]?.id).toBe('open-source')
+  expect(results(' spring    boot ').map(({ label }) => label)).toEqual([
+    'MowerCare',
+  ])
+  expect(
+    results('kubernetes')
+      .filter((result) => result.slug)
+      .map(({ slug }) => slug),
+  ).toEqual(['local-pvc-exporter', 'multicloud-gitops', 'kubewattch'])
+  expect(results('reviewforge')[0]?.slug).toBe('reviewforge')
+  expect(results('')).not.toHaveLength(0)
+  expect(results('[?')).toEqual([])
+})
+
+test('reads only a valid theme, tolerates failed access and saves an explicit choice', () => {
+  expect(restoreTheme(() => 'light')).toBe('light')
+  for (const value of ['dark', 'LIGHT', 'sepia', null])
+    expect(restoreTheme(() => value)).toBe('dark')
+  const blocked = () => {
+    throw new Error('Storage disabled')
+  }
+  expect(restoreTheme(blocked)).toBe('dark')
+  expect(() => saveTheme('light', blocked)).not.toThrow()
+  let preference: string | undefined
+  saveTheme('dark', (value) => {
+    preference = value
+  })
+  expect(preference).toBe('dark')
+})
+
+test('enhances only unmodified, unhandled primary link activations', () => {
+  const click = {
+    button: 0,
+    ctrlKey: false,
+    altKey: false,
+    metaKey: false,
+    shiftKey: false,
+    defaultPrevented: false,
+  }
+  expect(primaryActivation(click)).toBe(true)
+  expect(primaryActivation({ ...click, button: 1 })).toBe(false)
+  for (const key of [
+    'ctrlKey',
+    'altKey',
+    'metaKey',
+    'shiftKey',
+    'defaultPrevented',
+  ]) {
+    expect(primaryActivation({ ...click, [key]: true })).toBe(false)
+  }
+})
+
+test('parses only complete allowed commands and yields bounded errors', () => {
+  for (const command of [
+    'help',
+    'whoami',
+    'contact',
+    'experience',
+    'skills',
+    'certifications',
+    'projects',
+    'clear',
+    'exit',
+  ]) {
+    expect(parseCommand(`  ${command.toUpperCase()}  `)).toEqual({
+      kind: command,
+    })
+  }
+  for (const kind of ['projects', 'experience', 'certifications']) {
+    expect(parseCommand(`KUBECTL  get  ${kind}`)).toEqual({ kind })
+  }
+  expect(parseCommand('kubectl get skills -o yaml')).toEqual({ kind: 'yaml' })
+  expect(parseCommand('projects --filter   Spring Boot')).toEqual({
+    kind: 'filter',
+    value: 'spring boot',
+  })
+  expect(parseCommand('  ')).toEqual({ kind: 'empty' })
+  for (const command of [
+    'projects --filter',
+    'kubectl describe project',
+    'kubectl get skills -o',
+    'kubectl get',
+  ]) {
+    expect(parseCommand(command)).toMatchObject({
+      kind: 'error',
+      message: expect.stringMatching(/^Usage:/),
+    })
+  }
+  for (const command of [
+    'help; exit',
+    'projects && help',
+    'kubectl get projects -o yaml',
+    'projects --filter go -x',
+    'kubectl describe project a b',
+    '<img src=x>',
+    'help\nexit',
+    'help extra',
+  ]) {
+    expect(parseCommand(command)).toMatchObject({
+      kind: 'error',
+      message: expect.stringMatching(/^Unknown command/),
+    })
+  }
+  expect(parseCommand('help'.padEnd(257))).toMatchObject({
+    kind: 'error',
+    message: expect.stringContaining('256'),
+  })
+})
+
+test('renders deterministic public output for every terminal form', () => {
+  const serialized = (command: string) => JSON.stringify(output(command))
+  expect(serialized('help')).toContain('exit')
+  expect(serialized('whoami')).toContain('Álvaro')
+  expect(serialized('contact')).toContain('https://www.linkedin.com/')
+  expect(serialized('kubectl get experience')).toBe(serialized('experience'))
+  expect(output('experience')[0]).toMatchObject({
+    items: data.resume.experience.map(({ title }) => ({
+      text: expect.stringContaining(title),
+    })),
+  })
+  expect(serialized('experience')).toContain('Oct 2026 – Present')
+  expect(serialized('certifications')).toContain('CKAD')
+  expect(serialized('kubectl get certifications')).toBe(
+    serialized('certifications'),
+  )
+  expect(serialized('skills')).toContain(data.resume.skills[0]!.label)
+  expect(serialized('projects')).toBe(serialized('kubectl get projects'))
+  expect(output('projects --filter kubernetes')[0]).toMatchObject({
+    items: ['local-pvc-exporter', 'multicloud-gitops', 'kubewattch'].map(
+      (text) => ({ text }),
+    ),
+  })
+  expect(serialized('projects --filter spring boot')).toContain('MowerCare')
+  expect(serialized('projects --filter spring')).toContain('No projects')
+  for (const { slug, path, summary } of cards) {
+    expect(output(`kubectl describe project ${slug}`)).toMatchObject([
+      { items: [{ link: { href: path } }] },
+      { text: summary },
+      { kind: 'text' },
+    ])
+  }
+  expect(serialized('kubectl describe project missing')).toContain(
+    'kubectl get projects',
+  )
+  const yaml = output('kubectl get skills -o yaml')[0]
+  expect(yaml).toMatchObject({
+    kind: 'pre',
+    text: data.resume.skills
+      .flatMap(({ label, technologies }) => [
+        `${JSON.stringify(label)}:`,
+        ...technologies.map((tag) => `  - ${JSON.stringify(tag)}`),
+      ])
+      .join('\n'),
+  })
+  expect(output('clear')).toEqual([])
+  expect(output('exit')).toEqual([])
+})

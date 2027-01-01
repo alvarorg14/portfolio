@@ -71,7 +71,13 @@ test.describe('prerendered page', () => {
         name: 'Platform Engineer DevOps & AI',
       }),
     ).toBeVisible()
-    await expect(page.getByRole('button', { name: /theme/ })).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: /theme|quick access|open terminal/i }),
+    ).toHaveCount(0)
+    await expect(page.locator('.platform-stack button')).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: 'All projects' }),
+    ).toHaveAttribute('href', '/projects/')
     await expect(page.getByRole('img', { name: diagramName })).toBeVisible()
 
     const header = page.getByRole('banner')
@@ -190,9 +196,12 @@ test('loads locally hosted assets and hydrates without errors', async ({
   expect(errors).toEqual([])
 })
 
-test('switches the full page theme in memory', async ({ page, isMobile }) => {
+test('persists the selected theme across reloads', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/')
-  const labels = page.locator(isMobile ? '.stack-legend' : '.stack-callout')
+  const labels = page.locator(isMobile ? '.stack-labels' : '.stack-callout')
   await expect(labels.first()).toHaveCSS('color', 'rgb(244, 246, 251)')
   await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await expectTheme(page, 'light')
@@ -201,7 +210,7 @@ test('switches the full page theme in memory', async ({ page, isMobile }) => {
   await expectTheme(page, 'dark')
   await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await page.reload()
-  await expectTheme(page, 'dark')
+  await expectTheme(page, 'light')
 })
 
 test('supports keyboard navigation, active anchors and real destinations', async ({
@@ -289,15 +298,15 @@ test('supports keyboard navigation, active anchors and real destinations', async
   await expect(featured.getByRole('heading', { level: 3 })).toHaveText(
     projects.map(([title]) => title),
   )
-  await expect(featured.getByRole('link')).toHaveCount(4)
+  await expect(featured.getByRole('link')).toHaveCount(3)
   for (const [title, href] of projects) {
     const card = featured.getByRole('link', { name: title })
     await expect(card).toHaveAttribute('href', href)
     await expect(card.locator('a, button')).toHaveCount(0)
   }
   await expect(
-    featured.getByRole('link', { name: 'All projects' }),
-  ).toHaveAttribute('href', '/projects/')
+    featured.getByRole('button', { name: 'All projects' }),
+  ).toHaveAttribute('aria-expanded', 'false')
   await expect(
     page.getByRole('link', { name: 'Explore my GitOps thesis' }),
   ).toHaveAttribute('href', projects[2][1])
@@ -323,7 +332,9 @@ test('reflows across the layout breakpoint and honors reduced motion and forced 
   await page.goto('/')
   for (const theme of ['dark', 'light'] as const) {
     await expectTheme(page, theme)
-    for (const width of [320, 390, 768, 779, 780, 781, 1024, 1348, 1440]) {
+    for (const width of [
+      320, 390, 768, 779, 780, 781, 900, 901, 1024, 1348, 1440,
+    ]) {
       await page.setViewportSize({ width, height: 925 })
       await expectNoOverflow(page)
       await expect(page.locator('summary')).toBeVisible({
