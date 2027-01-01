@@ -65,8 +65,14 @@ export async function renderSharingAssets(page: Page, origin: string) {
     width: socialImage.width,
     height: socialImage.height,
   })
-  await page.setContent(`<!doctype html>
-    <html lang="en"><meta charset="utf-8"><base href="${origin}/"><style>
+  const artworkUrl = `${origin}/social-card`
+  await page.route(
+    artworkUrl,
+    (route) =>
+      route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        body: `<!doctype html>
+    <html lang="en"><meta charset="utf-8"><style>
     @font-face { font-family: Inter; src: url('/fonts/inter-latin-variable.woff2'); font-weight: 100 900 }
     * { box-sizing: border-box }
     body { margin: 0; background: #090c12; color: #f4f6fb; font-family: Inter, sans-serif }
@@ -83,8 +89,17 @@ export async function renderSharingAssets(page: Page, origin: string) {
       <img src="/images/monogram.svg" width="70" height="42" alt="">
       <h1>${escapeHtml(homepage.profile.headline[0])}<br><span>${escapeHtml(homepage.profile.headline[1])}</span></h1>
       <p>${escapeHtml(homepage.profile.displayName)}</p>
-    </main>`)
+    </main>`,
+      }),
+    { times: 1 },
+  )
+  await page.goto(artworkUrl)
   await page.evaluate(async () => {
+    const inter = await document.fonts.load('670 64px Inter')
+    if (!inter.length || inter.some((font) => font.status !== 'loaded'))
+      throw new Error(
+        'The bundled Inter font did not load for the social image.',
+      )
     await document.fonts.ready
     await Promise.all([...document.images].map((image) => image.decode()))
   })
