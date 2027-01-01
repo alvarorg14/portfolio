@@ -33,10 +33,16 @@ test('uses local progressive enhancements in a complete browser journey', async 
   await expect(pvc).toBeVisible()
   await expect(page).toHaveURL(/[?&]q=pvc/)
   await pvc.click()
+  await expect(page).toHaveURL('/projects/local-pvc-exporter/')
   await expect(
-    page.getByRole('heading', { name: 'Local PVC Exporter', exact: true }),
+    page.getByRole('heading', {
+      name: 'Local PVC Exporter',
+      exact: true,
+      level: 1,
+    }),
   ).toBeVisible()
   await page.goBack()
+  await expect(page).toHaveURL('/projects/?q=pvc')
   await expect(search).toHaveValue('pvc')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
     'href',
