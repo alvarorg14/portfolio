@@ -35,3 +35,7 @@ See [development](development.md) for review screenshots and the PDF inspection 
 The header keeps the five primary links and uses compact controls for Quick access, the terminal, and the theme. The native mobile disclosure works in generated HTML. After hydration, explicit destinations receive focus and section tracking follows ordinary scrolling without changing the address.
 
 One native modal hosts layer notes, project and résumé previews, Quick access, and the terminal. The dialog keeps Close visible above its scrollable content. The modal uses the page's surface and field tokens, fits the dynamic viewport, and allows text selection. Keyboard openings focus the heading or the ready input. Dismissal restores the opener, and a destination handoff focuses the named section or page heading. Project and résumé preview triggers remain conventional links for modified activations and script-free access.
+
+## Sharing and error design
+
+The generator composes the 1200 × 630 social PNG from the approved monogram, stack artwork, public role and name, using the local Inter face. The 32 × 32 PNG favicon uses the same monogram. The error page uses the existing display, secondary action and theme treatments. Review the sharing image and both error themes alongside the regular page baselines.

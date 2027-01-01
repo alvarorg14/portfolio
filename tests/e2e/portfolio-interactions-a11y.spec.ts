@@ -1,18 +1,11 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import axe from 'axe-core'
-
-declare global {
-  interface Window {
-    axe: Pick<typeof axe, 'run'>
-  }
-}
+import { scanAxe } from './axe-scan.ts'
 
 test('scans all open dialog states in both themes against WCAG AA rules', async ({
   page,
 }, testInfo) => {
   await page.goto('/')
-  await page.addScriptTag({ content: axe.source })
   const dialog = page.getByRole('dialog')
   const states = [
     {
@@ -53,19 +46,13 @@ test('scans all open dialog states in both themes against WCAG AA rules', async 
           dialog.getByRole('link', { name: 'KubeWattch' }),
         ).toBeVisible()
       }
-      const result = await page.evaluate(() =>
-        window.axe.run('#portfolio-dialog', {
-          runOnly: {
-            type: 'tag',
-            values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'],
-          },
-        }),
-      )
+      const result = await scanAxe(page, '#portfolio-dialog')
       const state = {
         theme,
+        viewport: page.viewportSize(),
         dialog: await dialog.locator('h2').textContent(),
         violations: result.violations,
-        incomplete: result.incomplete.map(({ id }) => id),
+        incomplete: result.incomplete,
       }
       report.push(state)
       expect.soft(result.violations, `${state.dialog} (${theme})`).toEqual([])

@@ -22,7 +22,7 @@ const firstPath = `/repos/${first}`
 const directories: string[] = []
 const json = (value: unknown) =>
   Response.json(value, { headers: { etag: '"fixture"' } })
-const repository = (name = first) => ({
+const repository = (name: string = first) => ({
   full_name: name,
   html_url: repositoryUrl(name),
   private: false,

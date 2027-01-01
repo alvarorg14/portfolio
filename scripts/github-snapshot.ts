@@ -247,10 +247,7 @@ export async function syncGithub({
     }
     if (destination === original) {
       const endpoints = Object.fromEntries(
-        Object.entries(client.nextCache).map(([path, { etag }]) => [
-          path,
-          { etag },
-        ]),
+        [...client.nextCache].map(([path, { etag }]) => [path, { etag }]),
       )
       await atomicWrite(
         join(directory, cachePath),

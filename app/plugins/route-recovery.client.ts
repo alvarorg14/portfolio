@@ -11,6 +11,6 @@ export default defineNuxtPlugin((app) => {
   router.onError((error, destination) => {
     if (error !== chunkError) return
     retry.value = destination.fullPath
-    showError({ statusCode: 503, fatal: true })
+    app.runWithContext(() => showError({ statusCode: 503, fatal: true }))
   })
 })

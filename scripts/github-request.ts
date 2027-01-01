@@ -65,7 +65,7 @@ export function githubClient(options: GithubRequestOptions = {}) {
   const now = options.now ?? Date.now
   const wait = options.wait ?? sleep
   const deadline = now() + (options.deadlineMs ?? 90_000)
-  const nextCache: GithubCache = {}
+  const nextCache = new Map<string, CacheEntry>()
 
   async function get<T>(
     path: string,
@@ -103,7 +103,7 @@ export function githubClient(options: GithubRequestOptions = {}) {
       }
       if (response?.status === 304) {
         if (accepted && !unconditional) {
-          nextCache[path] = accepted
+          nextCache.set(path, accepted)
           return accepted.value as T
         }
         if (unconditional) throw fail('304 without matching cached data')
@@ -122,12 +122,12 @@ export function githubClient(options: GithubRequestOptions = {}) {
         }
         const etag = response.headers.get('etag')
         if (etag && /^(?:W\/)?"[\x21\x23-\x7e]{1,120}"$/.test(etag))
-          nextCache[path] = { etag, value }
+          nextCache.set(path, { etag, value })
         return value
       }
       await response?.body?.cancel()
       if (response?.status === 404 && allowMissing) {
-        delete nextCache[path]
+        nextCache.delete(path)
         return null
       }
       const rate = response && rateDelay(response.headers, now())

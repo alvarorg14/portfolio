@@ -18,11 +18,15 @@
     "generate": "node scripts/generate.ts",
     "preview:static": "node scripts/preview-static.ts",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm content:check && pnpm test:unit && pnpm generate && pnpm verify:dist && pnpm test:e2e",
+    "check": "pnpm lint && pnpm typecheck && pnpm content:check && pnpm test:unit && pnpm generate && pnpm verify:dist && pnpm test:e2e && pnpm test:a11y && pnpm test:visual && pnpm test:csp && pnpm test:performance && pnpm package:dist",
     "content:check": "node scripts/check-content.ts",
     "verify:dist": "node scripts/verify-dist.ts",
     "github:sync": "node scripts/sync-github.ts",
-    "package:dist": "node scripts/package-dist.ts"
+    "package:dist": "node scripts/package-dist.ts",
+    "test:a11y": "node scripts/browser-check.ts a11y",
+    "test:visual": "node scripts/browser-check.ts visual",
+    "test:csp": "node scripts/browser-check.ts csp",
+    "test:performance": "node scripts/performance.ts"
   },
   "dependencies": {
     "@nuxt/ui": "4.13.3",
