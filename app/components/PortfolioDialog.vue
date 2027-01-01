@@ -69,16 +69,67 @@ function retry() {
   }
 }
 
+function fitVisualViewport() {
+  const viewport = window.visualViewport
+  const modal = dialog.value
+  if (!viewport || !modal) return
+  if (
+    viewport.height === window.innerHeight &&
+    viewport.width === window.innerWidth &&
+    viewport.offsetTop === 0 &&
+    viewport.offsetLeft === 0
+  ) {
+    modal.removeAttribute('style')
+  } else {
+    modal.style.setProperty('--dialog-visible-height', `${viewport.height}px`)
+    modal.style.setProperty('--dialog-visible-width', `${viewport.width}px`)
+    modal.style.setProperty(
+      '--dialog-center-y',
+      `${viewport.offsetTop + viewport.height / 2}px`,
+    )
+    modal.style.setProperty(
+      '--dialog-center-x',
+      `${viewport.offsetLeft + viewport.width / 2}px`,
+    )
+  }
+
+  const active = document.activeElement
+  const content = panel.value
+  if (!active?.matches('[data-dialog-input]') || !content?.contains(active))
+    return
+  const field = active.getBoundingClientRect()
+  const bounds = content.getBoundingClientRect()
+  if (field.bottom + 6 > bounds.bottom)
+    content.scrollTop += field.bottom + 6 - bounds.bottom
+  else if (field.top - 6 < bounds.top)
+    content.scrollTop += field.top - 6 - bounds.top
+}
+
+function stopViewportTracking() {
+  if (!import.meta.client) return
+  window.visualViewport?.removeEventListener('resize', fitVisualViewport)
+  window.visualViewport?.removeEventListener('scroll', fitVisualViewport)
+  dialog.value?.removeAttribute('style')
+}
+
 watch(overlay, async (active) => {
   revision++
   view.value = undefined
   failed.value = false
   retried.value = false
   backdropPointer = undefined
-  if (!active) return
+  if (!active) {
+    stopViewportTracking()
+    return
+  }
   await nextTick()
   if (overlay.value !== active || !dialog.value) return
-  if (!dialog.value.open) dialog.value.showModal()
+  if (!dialog.value.open) {
+    dialog.value.showModal()
+    window.visualViewport?.addEventListener('resize', fitVisualViewport)
+    window.visualViewport?.addEventListener('scroll', fitVisualViewport)
+  }
+  fitVisualViewport()
   heading.value?.focus({ preventScroll: true })
   if (panel.value) panel.value.scrollTop = 0
   void load(active)
@@ -142,6 +193,7 @@ function followFallback(event: MouseEvent) {
 
 onBeforeUnmount(() => {
   revision++
+  stopViewportTracking()
 })
 </script>
 
@@ -219,17 +271,17 @@ onBeforeUnmount(() => {
 .portfolio-dialog {
   position: fixed;
   inset: auto;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  inset-block-start: var(--dialog-center-y, 50%);
+  inset-inline-start: var(--dialog-center-x, 50%);
   transform: translate(-50%, -50%);
   width: min(
     var(--portfolio-dialog-width),
-    calc(100% - var(--portfolio-dialog-gutters))
+    calc(var(--dialog-visible-width, 100%) - var(--portfolio-dialog-gutters))
   );
   max-width: none;
   max-height: calc(
-    100dvh - var(--portfolio-dialog-gutters) - env(safe-area-inset-top) -
-      env(safe-area-inset-bottom)
+    var(--dialog-visible-height, 100dvh) - var(--portfolio-dialog-gutters) -
+      env(safe-area-inset-top) - env(safe-area-inset-bottom)
   );
   overflow: hidden;
   border: 1px solid var(--portfolio-field-outline);

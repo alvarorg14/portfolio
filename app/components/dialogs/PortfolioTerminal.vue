@@ -184,7 +184,7 @@ function follow(event: MouseEvent, href: string) {
   text-align: start;
 }
 .terminal-output {
-  max-height: min(35dvh, 18rem);
+  max-height: min(calc(var(--dialog-visible-height, 100dvh) * 0.35), 18rem);
   margin-block-end: 0.75rem;
   overflow: auto;
   overscroll-behavior: contain;

@@ -355,6 +355,7 @@ onMounted(() => {
 @media (max-width: 780px) {
   .header-layout {
     grid-template-columns: 1fr auto auto;
+    grid-template-rows: calc(var(--portfolio-header-height) - 1px) auto;
     column-gap: 0.375rem;
   }
 

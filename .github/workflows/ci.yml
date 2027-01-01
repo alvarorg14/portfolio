@@ -75,7 +75,7 @@ jobs:
         with:
           name: portfolio-interactions-review
           path: |
-            test-results/portfolio-interactions-visual-*/*.png
-            test-results/portfolio-interactions-a11y-*/*.json
+            test-results/portfolio-interactions-vis*/*.png
+            test-results/portfolio-interactions-a11*/*.json
           retention-days: 7
           if-no-files-found: error

@@ -181,3 +181,21 @@ test('fits the open palette across layout boundaries, zoom and forced colors', a
       await page.getByRole('button', { name: 'Switch to light theme' }).click()
   }
 })
+
+test('keeps the active terminal input and Close visible when the mobile viewport shrinks', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Uses the touch-enabled phone preset.')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await terminal(page).click()
+  await describeProject(page)
+  const input = dialog(page).getByRole('textbox', { name: 'Terminal command' })
+  await page.setViewportSize({ width: 390, height: 360 })
+  await expect(input).toBeFocused()
+  await expect(input).toBeInViewport({ ratio: 1 })
+  await expect(
+    dialog(page).getByRole('button', { name: 'Close', exact: true }),
+  ).toBeInViewport({ ratio: 1 })
+})

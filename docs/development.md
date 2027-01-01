@@ -37,7 +37,7 @@ To reproduce the captures after generating, run:
 pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts portfolio-interactions-visual.spec.ts portfolio-interactions-a11y.spec.ts
 ```
 
-Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-visual-*` and `test-results/portfolio-interactions-visual-*`. Captures use DPR 1, disabled motion, and exact 1348 × 925 desktop and 390 × 844 phone viewports in both themes. The suite also saves the homepage first viewport and a catalog empty state. Inspect the PDF in a viewer or use `pdftoppm -png -r 120 .output/public/resume.pdf resume-page` to review the printed layout.
+Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-visual-*` and `test-results/portfolio-interactions-vis*`. Captures use DPR 1, disabled motion, and exact 1348 × 925 desktop and 390 × 844 phone viewports in both themes. The suite also saves the homepage first viewport and a catalog empty state. Inspect the PDF in a viewer or use `pdftoppm -png -r 120 .output/public/resume.pdf resume-page` to review the printed layout.
 
 ## Interaction checks
 

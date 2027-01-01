@@ -620,6 +620,10 @@ test('dismisses the mobile menu on outside activation, another tool and desktop 
   const nav = page.getByRole('navigation', { name: 'Primary' })
   await menu.click()
   await expect(nav).toBeVisible()
+  const toolTop = (await palette(page).boundingBox())!.y
+  const navTop = (await nav.boundingBox())!.y
+  expect(toolTop).toBeGreaterThanOrEqual(10)
+  expect(navTop).toBe(65)
   await page.getByRole('link', { name: 'View projects' }).click()
   await expect(nav).toBeHidden()
   await expect(page).toHaveURL(/#projects$/)
