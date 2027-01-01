@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import { primaryActivation } from '#shared/content/interactions'
 import type { Homepage } from '#shared/content/views'
 
 defineProps<{
   profile: Homepage['profile']
   currentEmployer: Homepage['currentEmployer']
 }>()
+const { ready, show } = usePortfolioInteractions()
+
+function previewResume(event: MouseEvent) {
+  if (!ready.value || !primaryActivation(event)) return
+  event.preventDefault()
+  show({ kind: 'resume' }, event.currentTarget as HTMLElement)
+}
 </script>
 
 <template>
@@ -52,14 +60,15 @@ defineProps<{
             >
               View projects
             </UButton>
-            <UButton
-              to="/resume/"
-              icon="lucide:file-text"
-              variant="ghost"
-              class="portfolio-button portfolio-button--secondary"
+            <a
+              href="/resume/"
+              class="portfolio-button portfolio-button--secondary inline-flex items-center text-sm font-medium"
+              :aria-haspopup="ready ? 'dialog' : undefined"
+              @click="previewResume"
             >
+              <UIcon name="lucide:file-text" aria-hidden="true" />
               Résumé
-            </UButton>
+            </a>
           </div>
           <div class="social-actions">
             <a

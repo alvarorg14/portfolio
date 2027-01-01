@@ -1,7 +1,16 @@
 import { addTemplate } from 'nuxt/kit'
 import { loadContent } from './scripts/content.ts'
 
-const { identity, homepage, catalog, resume, details, routes } = loadContent()
+const {
+  identity,
+  homepage,
+  catalog,
+  resume,
+  previews,
+  layers,
+  details,
+  routes,
+} = loadContent()
 
 export default defineNuxtConfig({
   modules: [
@@ -13,6 +22,13 @@ export default defineNuxtConfig({
         ['homepage', homepage, 'Homepage'],
         ['catalog', catalog, "PortfolioViews['catalog']"],
         ['resume', resume, 'Resume'],
+        ['project-previews', previews, 'ProjectPreview[]'],
+        ['layers', layers, 'Layer[]'],
+        [
+          'layer-labels',
+          layers.map(({ marker, title }) => ({ marker, title })),
+          'LayerLabel[]',
+        ],
         ...details.map((detail) => [
           `case-${detail.slug}`,
           detail,
@@ -54,6 +70,9 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'en' },
+      viewport:
+        'width=device-width, initial-scale=1, interactive-widget=resizes-content',
+      script: [{ src: '/theme.js', tagPosition: 'head', tagPriority: -19 }],
       link: [
         { rel: 'icon', href: '/images/monogram.svg', type: 'image/svg+xml' },
         {

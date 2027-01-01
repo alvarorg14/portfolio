@@ -133,3 +133,10 @@
     --portfolio-layer-lift: 0px;
   }
 }
+
+:root {
+  --portfolio-dialog-width: 38rem;
+  --portfolio-dialog-gutters: 1.25rem;
+  --portfolio-dialog-padding: clamp(0.9rem, 3vw, 1.75rem);
+  --portfolio-backdrop: rgb(4 8 16 / 72%);
+}

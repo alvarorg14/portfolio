@@ -10,6 +10,7 @@ defineProps<{ contributions: Contribution[] }>()
     id="open-source"
     class="portfolio-section"
     aria-labelledby="open-source-heading"
+    tabindex="-1"
   >
     <div class="portfolio-container contribution-layout">
       <h2 id="open-source-heading" class="portfolio-heading">

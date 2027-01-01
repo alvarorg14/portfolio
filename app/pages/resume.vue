@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import resume from '#build/resume'
+import { resumeFilename } from '#shared/content/interactions'
 
 const ready = ref(false)
 onMounted(() => {
@@ -37,7 +38,7 @@ function printResume() {
         <UButton
           to="/resume.pdf"
           external
-          download="Alvaro-Rodriguez-Gonzalez-Resume.pdf"
+          :download="resumeFilename"
           icon="lucide:download"
           class="portfolio-button portfolio-button--primary"
         >

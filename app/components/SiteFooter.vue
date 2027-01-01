@@ -1,14 +1,28 @@
 <script setup lang="ts">
 defineProps<{ displayName: string }>()
+const { ready, show } = usePortfolioInteractions()
 </script>
 
 <template>
   <footer class="site-footer">
     <div class="portfolio-container footer-layout">
       <p>© {{ displayName }}</p>
-      <a href="#home" class="portfolio-text-link">
-        Back to top <UIcon name="lucide:arrow-up" aria-hidden="true" />
-      </a>
+      <div class="dialog-actions">
+        <button
+          v-if="ready"
+          type="button"
+          class="portfolio-text-link"
+          aria-haspopup="dialog"
+          @click="
+            show({ kind: 'terminal' }, $event.currentTarget as HTMLElement)
+          "
+        >
+          <UIcon name="lucide:terminal" aria-hidden="true" /> Open terminal
+        </button>
+        <a href="#home" class="portfolio-text-link">
+          Back to top <UIcon name="lucide:arrow-up" aria-hidden="true" />
+        </a>
+      </div>
     </div>
   </footer>
 </template>

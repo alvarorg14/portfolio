@@ -1,17 +1,7 @@
 <script setup lang="ts">
+import { displayDate } from '#shared/content/editorial-date'
+
 const props = defineProps<{ start: string; end?: string | null }>()
-
-const formatter = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-
-function displayDate(date: string) {
-  return date.length === 4
-    ? date
-    : formatter.format(new Date(`${date}-01T00:00:00Z`))
-}
 </script>
 
 <template>

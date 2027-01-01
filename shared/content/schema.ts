@@ -347,3 +347,32 @@ export type Project = z.infer<typeof projectSchema>
 export type CaseStudy = z.infer<typeof caseStudySchema>
 export type Portfolio = z.infer<typeof portfolioSchema>
 export type HomepageCopy = z.infer<typeof homepageCopySchema>
+
+export const layerMarker = z.enum(['l0', 'l1', 'l2'])
+export type LayerMarker = z.infer<typeof layerMarker>
+
+export const layerCopySchema = z
+  .array(
+    z.strictObject({
+      marker: layerMarker,
+      title: text,
+      narrative: text,
+      technologies,
+      action: text,
+      destination: z.discriminatedUnion('kind', [
+        z.strictObject({ kind: z.literal('project'), slug }),
+        z.strictObject({ kind: z.literal('contribution'), id: slug }),
+      ]),
+    }),
+  )
+  .length(3)
+  .superRefine((layers, context) => {
+    if (new Set(layers.map(({ marker }) => marker)).size !== 3) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Layer markers must be unique.',
+      })
+    }
+  })
+
+export type LayerCopy = z.infer<typeof layerCopySchema>

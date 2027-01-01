@@ -33,10 +33,7 @@ function poppler(command: string, ...args: string[]) {
 
 const meta = poppler('pdfinfo', filename)
 const pageCount = Number(/^Pages:\s+(\d+)$/m.exec(meta)?.[1])
-assert(
-  pageCount === 1 || pageCount === 2,
-  'The résumé must have one or two pages.',
-)
+assert.equal(pageCount, 1, 'The résumé must fit on one page.')
 const dimensions = poppler(
   'pdfinfo',
   '-f',
@@ -67,6 +64,21 @@ for (const term of [
   ...resume.contributions.map(({ title }) => title),
 ]) {
   assert(text.includes(term), `Missing PDF text: ${term}`)
+}
+assert.equal(
+  text.split(identity.displayName).length - 1,
+  1,
+  'Duplicate résumé title.',
+)
+for (const project of resume.projects) {
+  const count = resume.education.filter(({ relatedProjects }) =>
+    relatedProjects.some(({ slug }) => slug === project.slug),
+  ).length
+  assert.equal(
+    text.split(project.title).length - 1,
+    1 + count,
+    `Duplicate text for ${project.title}.`,
+  )
 }
 const annotations = poppler('pdfinfo', '-url', filename)
 const urls = new Set(annotations.match(/https:\/\/[^\s]+/g) ?? [])

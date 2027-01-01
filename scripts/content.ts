@@ -8,11 +8,13 @@ import {
 } from '../shared/content/paths.ts'
 import {
   homepageCopySchema,
+  layerCopySchema,
   portfolioSchema,
 } from '../shared/content/schema.ts'
 import {
   articleSections,
   selectPortfolio,
+  selectLayers,
   type ProjectDetail,
 } from '../shared/content/views.ts'
 import { compileStudy } from './markdown.ts'
@@ -94,5 +96,9 @@ export function loadContent(directory = root) {
       next: { path, title },
     }
   })
-  return { ...views, details, routes }
+  const layers = selectLayers(
+    layerCopySchema.parse(JSON.parse(read('layers.json'))),
+    views,
+  )
+  return { ...views, details, layers, routes }
 }

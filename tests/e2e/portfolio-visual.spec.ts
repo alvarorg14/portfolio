@@ -49,7 +49,7 @@ test('captures the catalog, case study, résumé and empty-state review images',
             fullPage: true,
             scale: 'css',
           })
-          if (theme === 'dark') await toggle.click()
+          await toggle.click()
         }
       }
 
@@ -113,7 +113,7 @@ test('reflows new pages in both themes and at 200 percent zoom', async ({
       await page.evaluate(() => {
         document.body.style.removeProperty('zoom')
       })
-      if (theme === 'dark') await toggle.click()
+      await toggle.click()
     }
   }
 })
