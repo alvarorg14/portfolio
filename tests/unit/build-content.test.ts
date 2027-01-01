@@ -62,6 +62,7 @@ test('loads the checked-in assets and fails on missing and unreferenced files', 
     cpSync(join(root, 'content'), join(directory, 'content'), {
       recursive: true,
     })
+    cpSync(join(root, 'data'), join(directory, 'data'), { recursive: true })
     cpSync(join(root, 'public'), join(directory, 'public'), { recursive: true })
     const unexpected = join(directory, 'content/en/projects/extra.md')
     writeFileSync(unexpected, markdown)

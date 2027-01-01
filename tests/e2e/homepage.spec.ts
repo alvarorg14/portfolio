@@ -153,7 +153,7 @@ test('loads locally hosted assets and hydrates without errors', async ({
         .map((font) => font.family.replaceAll('"', '')),
       duplicateIds: ids.filter((id, index) => ids.indexOf(id) !== index),
       icons: [...document.querySelectorAll('.iconify')].map(
-        (icon) => getComputedStyle(icon).maskImage,
+        (icon) => icon.matches('svg[viewBox]') && icon.childElementCount > 0,
       ),
       css: document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]')
         ?.href,
@@ -167,7 +167,7 @@ test('loads locally hosted assets and hydrates without errors', async ({
   )
   expect(rendered.duplicateIds).toEqual([])
   expect(rendered.icons.length).toBeGreaterThan(10)
-  expect(rendered.icons.every((mask) => mask !== 'none')).toBe(true)
+  expect(rendered.icons.every(Boolean)).toBe(true)
 
   const assets = [
     ['/fonts/inter-latin-variable.woff2', 'font/woff2'],

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import loaders from '#build/case-loaders'
-import identity from '#build/identity'
 import { articleSections, type ProjectDetail } from '#shared/content/views'
+import { projectPath } from '#shared/content/paths'
 import type { catalogQuery } from '#shared/content/catalog'
 
 definePageMeta({ key: (route) => route.path })
@@ -14,10 +14,14 @@ const load =
   typeof slug === 'string' && Object.hasOwn(available, slug)
     ? available[slug]
     : undefined
-if (!load)
-  throw createError({ statusCode: 404, statusMessage: 'Project not found' })
+if (!load) throw createError({ statusCode: 404, fatal: true })
 
-const project = await load()
+const retry = useState<string>('route-retry', () => '')
+const project = await load().catch((error: unknown) => {
+  if (import.meta.server) throw error
+  retry.value = projectPath(slug as string)
+  throw createError({ statusCode: 503, fatal: true })
+})
 const catalogReturn = useState<ReturnType<typeof catalogQuery>>(
   'catalog-return',
   () => ({}),
@@ -33,16 +37,6 @@ const statusLabels = {
   demonstration: 'Thesis demonstration',
   archived: 'Archived',
 } satisfies Record<NonNullable<ProjectDetail['status']>, string>
-
-useSeoMeta({
-  title: `${project.title} — ${identity.displayName}`,
-  description: project.summary,
-})
-useHead({
-  link: [
-    { rel: 'canonical', href: new URL(project.path, identity.siteUrl).href },
-  ],
-})
 </script>
 
 <template>
@@ -72,6 +66,7 @@ useHead({
           }}
           <UIcon name="lucide:arrow-up-right" aria-hidden="true" />
         </a>
+        <RepositoryFacts v-if="project.github" :facts="project.github" />
       </div>
       <img
         :src="`/images/projects/${project.illustrationKey}.svg`"

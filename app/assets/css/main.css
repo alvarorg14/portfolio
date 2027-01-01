@@ -229,3 +229,30 @@ body {
   color: var(--portfolio-muted);
   opacity: 1;
 }
+
+.portfolio-error {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  min-height: 85vh;
+  gap: 1.15rem;
+  padding-block: 3rem;
+}
+
+.portfolio-error nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.portfolio-error nav a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.light .portfolio-error img {
+  background: var(--portfolio-mark-background);
+  border-radius: var(--portfolio-button-radius);
+  box-sizing: content-box;
+  padding: 0.25rem 0.4rem;
+}

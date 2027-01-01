@@ -1,13 +1,5 @@
 <script setup lang="ts">
 import homepage from '#build/homepage'
-import identity from '#build/identity'
-
-useHead({ link: [{ rel: 'canonical', href: identity.siteUrl }] })
-
-useSeoMeta({
-  title: `${homepage.profile.displayName} — ${homepage.profile.headline.join(', ')}`,
-  description: `${homepage.profile.displayName} is a platform engineer building Kubernetes platforms, automating software delivery and working on AI infrastructure at ${homepage.currentEmployer}.`,
-})
 </script>
 
 <template>

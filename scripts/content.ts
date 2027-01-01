@@ -18,6 +18,9 @@ import {
   type ProjectDetail,
 } from '../shared/content/views.ts'
 import { compileStudy } from './markdown.ts'
+import { readSnapshot, snapshotPath } from './read-snapshot.ts'
+
+export { snapshotPath }
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 
@@ -26,6 +29,7 @@ export function loadContent(directory = root) {
   const read = (file: string) => readFileSync(join(locale, file), 'utf8')
   const portfolio = portfolioSchema.parse(JSON.parse(read('portfolio.json')))
   const copy = homepageCopySchema.parse(JSON.parse(read('homepage.json')))
+  const snapshot = readSnapshot(directory, portfolio)
   const views = selectPortfolio(portfolio, copy)
   const { sortedProjects, catalog } = views
   const routes = [...fixedPages, ...catalog.cards.map(({ path }) => path)]
@@ -84,8 +88,17 @@ export function loadContent(directory = root) {
   const details = sortedProjects.map((project, index): ProjectDetail => {
     const card = catalog.cards[index]!
     const { path, title } = catalog.cards[(index + 1) % catalog.cards.length]!
+    const repository = snapshot.repositories.find(
+      ({ url }) => url === project.source.url,
+    )
     return {
       ...card,
+      github: repository && {
+        stars: repository.stars,
+        archived: repository.archived,
+        latestRelease: repository.latestRelease,
+        snapshotAt: snapshot.snapshotAt,
+      },
       source: project.source,
       status: project.status,
       article: compileStudy(
