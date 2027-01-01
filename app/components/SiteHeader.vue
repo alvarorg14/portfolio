@@ -3,24 +3,31 @@ defineProps<{ theme: 'dark' | 'light' }>()
 
 const emit = defineEmits<{ toggleTheme: [] }>()
 
-const links = [
-  { href: '#home', label: 'Home' },
-  { href: '#projects', label: 'Projects' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#education', label: 'Education' },
-  { href: '#about', label: 'About' },
+const route = useRoute()
+const router = useRouter()
+const nuxtApp = useNuxtApp()
+const isHome = computed(() => route.path === '/')
+const sections = [
+  { id: 'home', label: 'Home', path: '/' },
+  { id: 'projects', label: 'Projects', path: '/projects/' },
+  { id: 'experience', label: 'Experience', path: '/#experience' },
+  { id: 'education', label: 'Education', path: '/#education' },
+  { id: 'about', label: 'About', path: '/#about' },
 ]
 
 const ready = ref(false)
-const activeHash = ref<string>()
+const activeHash = ref('#home')
 const disclosure = useTemplateRef('disclosure')
 const summary = useTemplateRef('summary')
 
 function syncHash() {
-  const { hash } = window.location
-  activeHash.value = hash || '#home'
+  activeHash.value = window.location.hash || '#home'
 }
 
+function current(id: string) {
+  if (isHome.value && activeHash.value === `#${id}`) return 'location'
+  if (id === 'projects' && /^\/projects(?:\/|$)/.test(route.path)) return 'page'
+}
 function closeMenu(event: KeyboardEvent) {
   if (event.key === 'Escape' && disclosure.value?.open) {
     event.preventDefault()
@@ -41,18 +48,41 @@ function followLink(event: MouseEvent) {
   if (disclosure.value?.open) disclosure.value.open = false
 }
 
+const stopNavigation = router.afterEach((to, from, failure) => {
+  if (failure) return
+  if (
+    disclosure.value?.open &&
+    (to.path !== from.path || to.hash !== from.hash)
+  ) {
+    disclosure.value.open = false
+  }
+  activeHash.value = to.hash || '#home'
+  if (import.meta.client && to.path === '/' && from.path !== '/' && to.hash) {
+    nuxtApp.hooks.hookOnce('page:loading:end', () => {
+      if (router.currentRoute.value.fullPath === to.fullPath) {
+        document
+          .getElementById(to.hash.slice(1))
+          ?.focus({ preventScroll: true })
+      }
+    })
+  }
+})
+
 onMounted(() => {
   syncHash()
   ready.value = true
   window.addEventListener('hashchange', syncHash)
 })
-onUnmounted(() => window.removeEventListener('hashchange', syncHash))
+onUnmounted(() => {
+  stopNavigation()
+  window.removeEventListener('hashchange', syncHash)
+})
 </script>
 
 <template>
   <header class="site-header" @keydown="closeMenu">
     <div class="portfolio-container header-layout">
-      <a class="brand" href="#home" aria-label="Home">
+      <NuxtLink class="brand" to="/" aria-label="Home" @click="followLink">
         <svg
           aria-hidden="true"
           width="54"
@@ -65,7 +95,7 @@ onUnmounted(() => window.removeEventListener('hashchange', syncHash))
           />
           <circle cx="54.5" cy="27.3" r="3.1" fill="#528cff" />
         </svg>
-      </a>
+      </NuxtLink>
 
       <details ref="disclosure" class="menu-disclosure">
         <summary
@@ -81,13 +111,23 @@ onUnmounted(() => window.removeEventListener('hashchange', syncHash))
 
       <nav id="primary-navigation" class="primary-nav" aria-label="Primary">
         <ul>
-          <li v-for="{ href, label } in links" :key="href">
+          <li v-for="{ id, path, label } in sections" :key="id">
             <a
-              :href="href"
-              :aria-current="activeHash === href ? 'location' : undefined"
+              v-if="isHome"
+              :href="`#${id}`"
+              :aria-current="current(id)"
               @click="followLink"
-              >{{ label }}</a
             >
+              {{ label }}
+            </a>
+            <NuxtLink
+              v-else
+              :to="path"
+              :aria-current="current(id)"
+              @click="followLink"
+            >
+              {{ label }}
+            </NuxtLink>
           </li>
         </ul>
       </nav>

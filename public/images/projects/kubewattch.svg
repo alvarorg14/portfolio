@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" color="#f5bd67" style="--shine:#ffe0aa">
+  <defs>
+    <radialGradient id="wash" cy=".62" r=".65">
+      <stop stop-color="#f5bd67" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#f5bd67" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M-24 0L24 24 72 0M-24 24L24 0 72 24" fill="none" stroke="#f5bd67" stroke-width=".7" opacity=".18"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="180" fill="#0b111c"/>
+  <rect width="400" height="180" fill="url(#wash)"/>
+  <rect width="400" height="180" fill="url(#grid)"/>
+  <path d="M0 72h53l94 47m-147 5h38l48-24m264-24h-30l-72 36m152 31h-47l-46-23M400 48h-31l-56 29" fill="none" stroke="currentColor" opacity=".42"/>
+  <g fill="currentColor" opacity=".7"><circle cx="53" cy="72" r="2"/><circle cx="38" cy="124" r="2"/><circle cx="350" cy="76" r="2"/><circle cx="353" cy="143" r="2"/><circle cx="369" cy="48" r="2"/></g>
+<path d="M92 106l94-47 123 61-94 47z" fill="#141b25" stroke="currentColor" opacity=".8"/>
+<path d="M92 106v9l123 61 94-47v-9m-94 47v9" fill="#0c121d" stroke="currentColor" opacity=".65"/>
+<path d="M127 96l18 9 25-13 13 6 22-38 18 42 17-11 30 15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M120 120l83 42m-60-52 83 42m-59-54 83 42m-57-57 83 42" stroke="currentColor" opacity=".19"/>
+<circle cx="127" cy="96" r="3" fill="var(--shine)"/><circle cx="270" cy="106" r="3" fill="var(--shine)"/><circle cx="205" cy="60" r="3" fill="var(--shine)"/>
+<path d="M197 37l11-19-2 14h10l-13 20 3-15z" fill="currentColor" opacity=".85"/>
+</svg>

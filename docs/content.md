@@ -1,25 +1,32 @@
 # Content model
 
-Runtime schemas and inferred types live in [`shared/content/schema.ts`](../shared/content/schema.ts). Import the TypeScript types from the same file so the data model and its validation share a source.
+The English portfolio lives in [`content/en/portfolio.json`](../content/en/portfolio.json). [`shared/content/schema.ts`](../shared/content/schema.ts) validates the canonical records. [`shared/content/views.ts`](../shared/content/views.ts) selects typed data for the homepage, catalog, résumé and shared identity.
 
-| Schema                       | Contract                                                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Profile                      | Identity, location, headline, current role ID, public links, about paragraphs, local portrait, and languages                    |
-| Experience                   | Stable role ID, employer, title, dates, highlights, technologies, and optional project links                                    |
-| Education and certifications | Stable IDs, issuers, titles, dates, and optional public destinations                                                            |
-| Skills                       | Stable group IDs, display labels, and technologies                                                                              |
-| Contribution                 | Attribution and a canonical public GitHub pull request with optional merge-commit evidence                                      |
-| Project manifest             | Six entries with unique slugs and display order, three distinct featured ranks, illustration keys, and canonical GitHub sources |
-| Case study                   | Nonempty overview, problem, role, solution, decision, trade-off, limitations, and evidence                                      |
+## Career facts
 
-The portfolio schema checks that the current role maps to the sole open-ended experience entry and that project references resolve in the manifest. Dates use `YYYY` or `YYYY-MM` as supplied. Date ranges compare at the precision available, so a year-only end can overlap a start in that year. Use `null` for an open-ended range.
+Update an employer name in `employers` and refer to it by ID from experience records. Update titles, dates, and highlights on the corresponding role. The profile points to the one open-ended role. Its employer appears in the homepage and résumé introductions. The homepage groups the two Empathy backend roles by ID and takes their combined dates from those records. The résumé lists the four roles individually. The homepage-specific title treatment and compact backend copy live in [`homepage.json`](../content/en/homepage.json).
 
-Project source URLs distinguish a GitHub repository from an organization. Public link URLs require HTTPS and an approved host. Case-study paths are relative to the locale directory and must match `projects/<slug>.md`.
+Use `YYYY` or `YYYY-MM` according to the source’s precision. Use `null` for the one current role. Supply known issuers and degree dates, and leave credential verification links and language levels absent until confirmed. The LiteLLM record includes the public PR, co-author attribution and the merge commit. The website and PDF share the résumé component. Regenerate after changing any published fact.
 
-When adding editorial content, start with English under `content/en/`. Validate the locale's structured portfolio data as a whole, then verify the referenced case-study files and illustration assets. Keep GitHub snapshot data separate from editorial content and use it only as supplementary metadata. The full portfolio schema is covered with synthetic records. The homepage tests also exercise the real English content.
+## Project manifest
 
-## Homepage content
+The launch schema requires six entries and exactly three distinct featured ranks. Featured projects appear in rank order, followed by the remaining entries in display order. To swap a featured project, move its rank to the new entry. Keep slugs, artwork keys, and display orders unique. Set the artwork key to the slug and supply `public/images/projects/<slug>.svg`. See [the design guide](design.md) for illustration dimensions and provenance.
 
-[`content/en/homepage.json`](../content/en/homepage.json) contains the compact homepage profile, timeline, and curated featured project data. Nuxt validates it with `homepageSchema`, checks for local portrait and artwork files, and generates a typed module for rendering. The schema resolves the current employer, sorts the featured subset by rank, and resolves education project references against the same project sources used by the cards.
+Set `source.kind` according to the GitHub destination. Repository sources include an owner and repository, and the thesis uses an organization source. Use education or experience `projectSlugs` to reference any entry in the manifest. Internal project paths are derived from slugs. Keep verified technologies and project status editorial. A project can omit its maintenance status when evidence is inconclusive.
 
-In Phase 1C, move shared facts to the complete locale portfolio and populate the homepage view by selecting the three ranked projects and mapping the validated profile, credentials, and history. Combine the two backend roles for the homepage while retaining the individual entries for the résumé. Keep only homepage-specific wording in the homepage projection.
+## Case-study files
+
+Create one `content/en/projects/<slug>.md` file per manifest entry. The case-study title, summary, technologies, primary source and status come from the manifest. Use these exact level-two headings once each.
+
+1. Overview
+2. Problem
+3. My role
+4. Solution
+5. Decision
+6. Trade-off
+7. Limitations
+8. Evidence
+
+Use prose paragraphs separated by blank lines and inline `[label](destination)` links. Under Evidence, put one descriptive public HTTPS link on each line with a `- ` prefix. Include at least one source in addition to the manifest’s main link. The build compiles this Markdown subset into text and links rendered by Vue. HTML, images, code blocks, executable components, unapproved destinations and traversal cause validation errors. Inline internal links must use a known root-relative path and, when present, a known anchor. Evidence links use the same approved HTTPS policy as structured content.
+
+Run `pnpm content:check` to check references, Markdown and local assets. File and section names identify Markdown errors. Review external sources during editing. Builds use the checked-in records, and GitHub snapshot data can remain supplementary in a later milestone.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Homepage } from '#shared/content/schema'
+import type { Homepage } from '#shared/content/views'
 
 defineProps<{
   profile: Homepage['profile']
@@ -53,13 +53,12 @@ defineProps<{
               View projects
             </UButton>
             <UButton
-              to="#experience"
-              external
-              icon="lucide:briefcase-business"
+              to="/resume/"
+              icon="lucide:file-text"
               variant="ghost"
               class="portfolio-button portfolio-button--secondary"
             >
-              Experience
+              Résumé
             </UButton>
           </div>
           <div class="social-actions">

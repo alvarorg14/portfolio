@@ -5,19 +5,14 @@ const navigation = ['Home', 'Projects', 'Experience', 'Education', 'About']
 const projects = [
   [
     'Local PVC Exporter',
-    'https://github.com/alvarorg14/local-pvc-exporter',
+    '/projects/local-pvc-exporter/',
     'local-pvc-exporter',
     '#549aff',
   ],
-  [
-    'OpenLicensd',
-    'https://github.com/alvarorg14/openlicensd',
-    'openlicensd',
-    '#51dfc4',
-  ],
+  ['OpenLicensd', '/projects/openlicensd/', 'openlicensd', '#51dfc4'],
   [
     'Multicloud GitOps Platform',
-    'https://github.com/unir-tfm-devops',
+    '/projects/multicloud-gitops/',
     'multicloud-gitops',
     '#ac86ff',
   ],
@@ -111,6 +106,7 @@ test.describe('prerendered page', () => {
     }
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Featured projects',
+      'Open source · LiteLLM',
       'Experience',
       'Education & certifications',
       'About me',
@@ -216,9 +212,12 @@ test('supports keyboard navigation, active anchors and real destinations', async
   await expect(
     page.getByRole('button', { name: 'Switch to light theme' }),
   ).toBeVisible()
-  const nav = page.getByRole('navigation', { name: 'Primary' })
+  const nav = page.locator('#primary-navigation')
   const menu = page.locator('summary')
-  const experience = nav.getByRole('link', { name: 'Experience' })
+  const experience = nav.getByRole('link', {
+    name: 'Experience',
+    includeHidden: true,
+  })
 
   await page.keyboard.press('Tab')
   await expect(
@@ -272,20 +271,19 @@ test('supports keyboard navigation, active anchors and real destinations', async
 
   await page.getByRole('link', { name: 'Back to top' }).click()
   await expect(page).toHaveURL(/#home$/)
-  await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute(
-    'aria-current',
-    'location',
-  )
+  if (isMobile) await expect(nav).toBeHidden()
+  await expect(
+    nav.getByRole('link', { name: 'Home', includeHidden: true }),
+  ).toHaveAttribute('aria-current', 'location')
   await page.goBack()
   await expect(experience).toHaveAttribute('aria-current', 'location')
   await page.getByRole('link', { name: 'View projects' }).click()
   await expect(
     page.getByRole('region', { name: 'Featured projects' }),
   ).toBeFocused()
-  await expect(nav.getByRole('link', { name: 'Projects' })).toHaveAttribute(
-    'aria-current',
-    'location',
-  )
+  await expect(
+    nav.getByRole('link', { name: 'Projects', includeHidden: true }),
+  ).toHaveAttribute('aria-current', 'location')
 
   const featured = page.getByRole('region', { name: 'Featured projects' })
   await expect(featured.getByRole('heading', { level: 3 })).toHaveText(
@@ -298,8 +296,8 @@ test('supports keyboard navigation, active anchors and real destinations', async
     await expect(card.locator('a, button')).toHaveCount(0)
   }
   await expect(
-    featured.getByRole('link', { name: 'All projects on GitHub' }),
-  ).toHaveAttribute('href', 'https://github.com/alvarorg14?tab=repositories')
+    featured.getByRole('link', { name: 'All projects' }),
+  ).toHaveAttribute('href', '/projects/')
   await expect(
     page.getByRole('link', { name: 'Explore my GitOps thesis' }),
   ).toHaveAttribute('href', projects[2][1])

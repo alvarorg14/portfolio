@@ -150,3 +150,47 @@ body {
     color: CanvasText;
   }
 }
+
+.portfolio-page {
+  padding-block: var(--portfolio-section-space);
+}
+
+.portfolio-page-intro {
+  max-width: var(--portfolio-reading-width);
+  margin-block-start: 1rem;
+  color: var(--portfolio-muted);
+}
+
+.portfolio-project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--portfolio-card-gap);
+}
+
+.portfolio-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.portfolio-tags li {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--portfolio-divider);
+  border-radius: 0.35rem;
+  background: var(--portfolio-secondary);
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  html:has([data-resume-document]),
+  body:has([data-resume-document]) {
+    background: white;
+    color: var(--portfolio-print-text);
+    color-scheme: light;
+  }
+
+  #home:has([data-resume-document]) > :is(header, footer, a) {
+    display: none;
+  }
+}
