@@ -17,15 +17,15 @@ Open [the dev site](http://localhost:3000/). After setup, the site builds from l
 
 ## Checks and static preview
 
-Install the locked Chromium browser before generation. On Linux systems missing Chromium libraries, run `pnpm exec playwright install --with-deps chromium`. Install Poppler’s `pdfinfo` and `pdftotext` commands for the output checks. They are available in `poppler-utils` on Ubuntu and `poppler` in Homebrew.
+Install the locked Chromium, Firefox and WebKit browsers and Poppler’s `pdfinfo`, `pdftotext` and `pdftoppm` commands. On Ubuntu, Poppler is available in `poppler-utils`.
 
 ```sh
-pnpm exec playwright install chromium
+pnpm exec playwright install --with-deps chromium firefox webkit
 pnpm check
 git diff --check
 ```
 
-`pnpm check` validates the content, builds the nine HTML pages and PDF, verifies their output, then runs browser tests against those bytes. Run `pnpm generate` for generation alone and `pnpm preview:static` to browse the result at [127.0.0.1:4173](http://127.0.0.1:4173/). The résumé download is available from the generated site. Stop the preview before running `pnpm test:e2e`, which starts its own server on that port.
+`pnpm check` builds nine canonical pages, a branded 404 and the PDF, then verifies them through HTTP, browser and accessibility journeys, visual comparisons, Lighthouse and a checked archive round trip. Use `pnpm generate` and `pnpm preview:static` for local review at [127.0.0.1:4173](http://127.0.0.1:4173/).
 
 ## Project documentation
 
@@ -33,3 +33,4 @@ git diff --check
 - [Design system and asset provenance](docs/design.md) documents the tokens, theme scopes, and local assets.
 - [Content model](docs/content.md) describes how to update career facts and add case studies.
 - [AGENTS.md](AGENTS.md) defines contributor and agent instructions.
+- [Production readiness](docs/production-readiness.md) covers snapshot maintenance, security policy, static archives and quality evidence.

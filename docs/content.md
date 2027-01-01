@@ -29,7 +29,7 @@ Create one `content/en/projects/<slug>.md` file per manifest entry. The case-stu
 
 Use prose paragraphs separated by blank lines and inline `[label](destination)` links. Under Evidence, put one descriptive public HTTPS link on each line with a `- ` prefix. Include at least one source in addition to the manifest’s main link. The build compiles this Markdown subset into text and links rendered by Vue. HTML, images, code blocks, executable components, unapproved destinations and traversal cause validation errors. Inline internal links must use a known root-relative path and, when present, a known anchor. Evidence links use the same approved HTTPS policy as structured content.
 
-Run `pnpm content:check` to check references, Markdown and local assets. File and section names identify Markdown errors. Review external sources during editing. Builds use the checked-in records, and GitHub snapshot data can remain supplementary in a later milestone.
+Run `pnpm content:check` to check references, Markdown and local assets. File and section names identify Markdown errors. Review external sources during editing. Builds use the checked-in records, and require a valid checked-in GitHub snapshot. Repository facts appear on detail pages. The [snapshot workflow](production-readiness.md#refresh-public-github-facts) maintains them separately from editorial status and project summaries.
 
 ## Interaction content
 

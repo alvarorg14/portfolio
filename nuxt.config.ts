@@ -1,6 +1,8 @@
 import { addTemplate } from 'nuxt/kit'
-import { loadContent } from './scripts/content.ts'
+import { selectPageMetadata } from './shared/content/production.ts'
+import { loadContent, snapshotPath } from './scripts/content.ts'
 
+const content = loadContent()
 const {
   identity,
   homepage,
@@ -10,7 +12,7 @@ const {
   layers,
   details,
   routes,
-} = loadContent()
+} = content
 
 export default defineNuxtConfig({
   modules: [
@@ -44,6 +46,12 @@ export default defineNuxtConfig({
         })
       }
       addTemplate({
+        filename: 'page-metadata.ts',
+        write: true,
+        getContents: () =>
+          `export default ${JSON.stringify(selectPageMetadata(content))} satisfies ReturnType<typeof import('#shared/content/production').selectPageMetadata>\n`,
+      })
+      addTemplate({
         filename: 'case-loaders.ts',
         write: true,
         getContents: () =>
@@ -51,9 +59,10 @@ export default defineNuxtConfig({
       })
     },
   ],
-  watch: ['content/en/**/*.json', 'content/en/projects/*.md'],
+  watch: ['content/en/**/*.json', 'content/en/projects/*.md', snapshotPath],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: false },
+  experimental: { emitRouteChunkError: 'manual' },
   ssr: true,
   typescript: { strict: true },
 
@@ -62,6 +71,7 @@ export default defineNuxtConfig({
     colorMode: false,
   },
   icon: {
+    mode: 'svg',
     provider: 'none',
     fallbackToApi: false,
     clientBundle: { scan: true },
@@ -74,6 +84,12 @@ export default defineNuxtConfig({
         'width=device-width, initial-scale=1, interactive-widget=resizes-content',
       script: [{ src: '/theme.js', tagPosition: 'head', tagPriority: -19 }],
       link: [
+        {
+          rel: 'icon',
+          href: '/favicon.png',
+          type: 'image/png',
+          sizes: '32x32',
+        },
         { rel: 'icon', href: '/images/monogram.svg', type: 'image/svg+xml' },
         {
           rel: 'preload',

@@ -30,6 +30,7 @@
 }
 
 :root {
+  --portfolio-mark-background: #10141d;
   --portfolio-container-width: min(86%, 75rem);
   --portfolio-section-space: 3.75rem;
   --portfolio-hero-space: clamp(3.625rem, 5.25vw, 5.25rem);
@@ -73,6 +74,7 @@
   --portfolio-gradient-end: #68beff;
   --portfolio-dot: #83a7e934;
   --portfolio-glow: #173c824d;
+  --portfolio-stack-label-background: var(--portfolio-page);
 }
 
 .light {
@@ -89,6 +91,7 @@
   --portfolio-gradient-end: #0880c1;
   --portfolio-dot: #3871c13d;
   --portfolio-glow: #91b9f459;
+  --portfolio-stack-label-background: transparent;
 }
 
 :root,

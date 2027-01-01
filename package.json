@@ -16,11 +16,17 @@
     "typecheck": "nuxt typecheck && tsc --project tsconfig.tests.json",
     "test:unit": "vitest run",
     "generate": "node scripts/generate.ts",
-    "preview:static": "sirv .output/public --host 127.0.0.1 --port 4173",
+    "preview:static": "node scripts/preview-static.ts",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm content:check && pnpm test:unit && pnpm generate && pnpm verify:dist && pnpm test:e2e",
+    "check": "pnpm lint && pnpm typecheck && pnpm content:check && pnpm test:unit && pnpm generate && pnpm verify:dist && pnpm test:e2e && pnpm test:a11y && pnpm test:visual && pnpm test:csp && pnpm test:performance && pnpm package:dist",
     "content:check": "node scripts/check-content.ts",
-    "verify:dist": "node scripts/verify-dist.ts"
+    "verify:dist": "node scripts/verify-dist.ts",
+    "github:sync": "node scripts/sync-github.ts",
+    "package:dist": "node scripts/package-dist.ts",
+    "test:a11y": "node scripts/browser-check.ts a11y",
+    "test:visual": "node scripts/browser-check.ts visual",
+    "test:csp": "node scripts/browser-check.ts csp",
+    "test:performance": "node scripts/performance.ts"
   },
   "dependencies": {
     "@nuxt/ui": "4.13.3",
@@ -38,8 +44,11 @@
     "axe-core": "4.10.3",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.3.0",
+    "lighthouse": "13.9.1",
+    "parse5": "8.1.1",
     "prettier": "3.10.3",
-    "sirv-cli": "3.0.1",
+    "saxes": "6.0.0",
+    "tar": "7.5.24",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
     "vue-tsc": "3.4.5"

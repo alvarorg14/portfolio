@@ -42,10 +42,9 @@ test('captures the homepage review images', async ({
       for (const { name: theme, nextAction } of themes) {
         await expect(page.locator('html')).toHaveClass(theme)
         const themeToggle = page.getByRole('button', { name: nextAction })
-        await expect(themeToggle.locator('.iconify')).toHaveCSS(
-          'mask-image',
-          /^url\(/,
-        )
+        await expect(
+          themeToggle.locator('svg.iconify[viewBox] path').first(),
+        ).toBeAttached()
         await page.screenshot({
           path: testInfo.outputPath(`${name}-${theme}.png`),
           animations: 'disabled',

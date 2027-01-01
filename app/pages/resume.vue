@@ -7,19 +7,6 @@ onMounted(() => {
   ready.value = true
 })
 
-useSeoMeta({
-  title: `Résumé — ${resume.profile.displayName}`,
-  description: `Professional experience, education, skills and open-source work by ${resume.profile.displayName}.`,
-})
-useHead({
-  link: [
-    {
-      rel: 'canonical',
-      href: new URL('/resume/', resume.profile.links.portfolio).href,
-    },
-  ],
-})
-
 function printResume() {
   window.print()
 }

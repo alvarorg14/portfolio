@@ -1,3 +1,4 @@
+import type { GithubRepository } from './github.ts'
 import type {
   CaseStudy,
   HomepageCopy,
@@ -157,6 +158,9 @@ export type Homepage = PortfolioViews['homepage']
 export type Resume = PortfolioViews['resume']
 export type ProjectPreview = ProjectCard & { source: Project['source'] }
 export type ProjectDetail = ProjectPreview & {
+  github?: Pick<GithubRepository, 'stars' | 'archived' | 'latestRelease'> & {
+    snapshotAt: string
+  }
   status?: Project['status']
   article: CompiledStudy
   next: Pick<ProjectCard, 'path' | 'title'>

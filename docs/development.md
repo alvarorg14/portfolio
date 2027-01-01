@@ -19,22 +19,23 @@ Start with the exact Node.js and pnpm versions in the [README](../README.md). Ru
 ## Workflow
 
 1. Run `pnpm install --frozen-lockfile`. The postinstall hook runs `nuxt prepare` to generate build modules, TypeScript settings and ESLint configuration.
-2. Install Chromium with `pnpm exec playwright install chromium` before the first generation. On a Linux machine missing browser libraries, use `pnpm exec playwright install --with-deps chromium`. Install Poppler’s `pdfinfo` and `pdftotext` for output verification.
+2. Install the three browser engines with `pnpm exec playwright install --with-deps chromium firefox webkit`. Install Poppler’s `pdfinfo`, `pdftotext` and `pdftoppm` for output verification and review.
 3. Run `pnpm dev` for live editing, `pnpm content:check` for authoring checks, and `pnpm format` before linting.
 4. Run `pnpm generate` to prerender the nine routes and generate `.output/public/resume.pdf` from the generated résumé page. The PDF uses Chromium and a temporary loopback-only server on an available port. Use the generated site to try the PDF download.
 5. Run `pnpm preview:static` to browse `.output/public/`. Unknown paths return HTTP 404. Stop the preview before running `pnpm test:e2e`, which starts its own preview on port 4173.
-6. Run `pnpm check` to reproduce CI locally. It lints, type-checks, validates content, runs unit tests, generates once, verifies the output, and runs both browser profiles. Run `git diff --check` before requesting review.
+6. Run `pnpm check` to reproduce CI locally. It lints, type-checks, validates content, runs unit tests, generates once, verifies the output, then runs Chromium in desktop and Pixel 7 profiles, focused Firefox and mobile WebKit journeys, accessibility, visual and CSP checks, Lighthouse and archive verification. Run `git diff --check` before requesting review.
 
 If ESLint cannot find `.nuxt/eslint.config.mjs`, run `pnpm exec nuxt prepare`. If Playwright cannot find its executable, rerun browser setup. A missing PDF after a build indicates generation failed. Check the browser setup and any reported page or resource errors. `pnpm verify:dist` uses Poppler to check the file signature, size, page count, extracted text and links. It also checks the generated HTML, local assets, fragments and HTTP status codes. The Playwright HTML report is available through `pnpm exec playwright show-report`.
 
 ## CI review artifacts
 
-The CI job installs Chromium and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
+The CI job installs all three Playwright engines and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
 
 To reproduce the captures after generating, run:
 
 ```sh
-pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts portfolio-interactions-visual.spec.ts portfolio-interactions-a11y.spec.ts
+pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts portfolio-interactions-visual.spec.ts
+pnpm test:a11y
 ```
 
 Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-visual-*` and `test-results/portfolio-interactions-vis*`. Captures use DPR 1, disabled motion, and exact 1348 × 925 desktop and 390 × 844 phone viewports in both themes. The suite also saves the homepage first viewport and a catalog empty state. Inspect the PDF in a viewer or use `pdftoppm -png -r 120 .output/public/resume.pdf resume-page` to review the printed layout.
@@ -56,3 +57,5 @@ The terminal accepts the following local commands. Spaces and letter case are fl
 | `kubectl describe project <slug>`                                              | Summary, technologies and the case-study link                                   |
 | `kubectl get skills -o yaml`                                                   | Grouped skills as selectable YAML                                               |
 | `clear`, `exit`                                                                | Clear the transcript or close the dialog                                        |
+
+The [production readiness guide](production-readiness.md) documents the full quality suite, screenshot baselines, artifact locations, and isolated GitHub maintenance.

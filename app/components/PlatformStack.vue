@@ -6,11 +6,6 @@ const { ready, show } = usePortfolioInteractions()
 const stack = useTemplateRef('stack')
 const hovered = ref<LayerMarker>()
 const focused = ref<LayerMarker>()
-const labelPositions = {
-  l0: { insetInlineStart: '77.4%', insetBlockStart: '11.85%' },
-  l1: { insetInlineStart: '23.6%', insetBlockStart: '35.9%' },
-  l2: { insetInlineStart: '84.7%', insetBlockStart: '51.3%' },
-}
 const plates = [
   { marker: 'l2', transform: 'translate(330 341) scale(1.08)' },
   { marker: 'l1', transform: 'translate(330 242) scale(0.98)' },
@@ -33,6 +28,7 @@ function activate(marker: LayerMarker) {
       <img
         src="/images/platform-stack.svg"
         alt="Kubernetes, AI inference and compute, shown as three layers of a platform."
+        fetchpriority="high"
         width="660"
         height="540"
       />
@@ -62,7 +58,6 @@ function activate(marker: LayerMarker) {
           aria-haspopup="dialog"
           :data-layer="marker"
           class="stack-callout"
-          :style="labelPositions[marker]"
           @mouseenter="hovered = marker"
           @mouseleave="hovered = undefined"
           @focus="focused = marker"
@@ -74,15 +69,14 @@ function activate(marker: LayerMarker) {
             )
           "
         >
-          {{ title }}
+          <span>{{ title }}</span>
         </button>
         <span
           v-else
           aria-hidden="true"
           :data-layer="marker"
           class="stack-callout"
-          :style="labelPositions[marker]"
-          >{{ title }}</span
+          ><span>{{ title }}</span></span
         >
       </template>
     </div>
@@ -133,7 +127,28 @@ function activate(marker: LayerMarker) {
     1px 1px 2px var(--portfolio-page);
 }
 
+.stack-callout[data-layer='l0'] {
+  inset-inline-start: 77.4%;
+  inset-block-start: 11.85%;
+}
+
+.stack-callout[data-layer='l2'] {
+  inset-inline-start: 84.7%;
+  inset-block-start: 51.3%;
+}
+
+@media (width > 900px) {
+  .stack-callout[data-layer='l2'] > span {
+    background: var(--portfolio-stack-label-background, transparent);
+    border-radius: 0.15rem;
+    box-shadow: 0 0 0 0.12rem
+      var(--portfolio-stack-label-background, transparent);
+  }
+}
+
 .stack-callout[data-layer='l1'] {
+  inset-inline-start: 23.6%;
+  inset-block-start: 35.9%;
   transform: translate(-100%, -50%);
 }
 

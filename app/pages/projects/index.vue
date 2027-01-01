@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import catalog from '#build/catalog'
-import identity from '#build/identity'
 import {
   catalogFilters,
   catalogQuery,
@@ -26,16 +25,6 @@ const catalogReturn = useState<ReturnType<typeof catalogQuery>>(
   'catalog-return',
   () => ({}),
 )
-
-useSeoMeta({
-  title: `Projects — ${identity.displayName}`,
-  description: `Engineering projects by ${identity.displayName} covering Kubernetes, GitOps, observability and software development.`,
-})
-useHead({
-  link: [
-    { rel: 'canonical', href: new URL('/projects/', identity.siteUrl).href },
-  ],
-})
 
 function syncQuery() {
   const query = catalogQuery(filters.value)

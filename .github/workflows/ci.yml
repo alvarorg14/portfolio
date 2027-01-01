@@ -14,9 +14,9 @@ concurrency:
 
 jobs:
   foundation:
-    name: Foundation checks
+    name: Static portfolio quality gates
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,15 +31,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: sudo apt-get install -y --no-install-recommends poppler-utils
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm content:check
-      - run: pnpm test:unit
-      - run: pnpm generate
-      - run: pnpm verify:dist
-      - run: pnpm test:e2e
+      - run: pnpm check
+      - run: git diff --check
+      - name: Render résumé review image
+        run: pdftoppm -r 120 -png -singlefile .output/public/resume.pdf .artifacts/resume
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -74,8 +71,38 @@ jobs:
         if: success() && github.event_name == 'pull_request'
         with:
           name: portfolio-interactions-review
+          include-hidden-files: true
           path: |
             test-results/portfolio-interactions-vis*/*.png
-            test-results/portfolio-interactions-a11*/*.json
+            .artifacts/a11y/results/portfolio-interactions-a11*/*.json
           retention-days: 7
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: portfolio-quality-evidence
+          path: |
+            .artifacts/a11y/
+            .artifacts/visual/
+            .artifacts/csp-report-only/
+            .artifacts/csp-enforced/
+            .artifacts/performance/
+            .artifacts/headers.json
+            .artifacts/files.sha256
+            .artifacts/resume.png
+            .artifacts/release/provenance.json
+            .artifacts/release/archive.sha256
+            .output/public/images/social.png
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success() && github.repository == 'alvarorg14/portfolio' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: trusted-static-portfolio
+          path: .artifacts/release/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
