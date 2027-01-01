@@ -1,0 +1,118 @@
+@font-face {
+  font-family: Inter;
+  src: url('/fonts/inter-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('/fonts/dm-mono-latin-400.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+@theme inline {
+  --color-page: var(--portfolio-page);
+  --color-surface: var(--portfolio-surface);
+  --color-ink: var(--portfolio-text);
+  --color-muted: var(--portfolio-muted);
+  --color-divider: var(--portfolio-divider);
+  --color-outline: var(--portfolio-outline);
+  --color-accent: var(--portfolio-accent);
+}
+
+:root {
+  --portfolio-container-width: min(86%, 75rem);
+  --portfolio-section-space: 3.75rem;
+  --portfolio-hero-space: clamp(3.625rem, 5.25vw, 5.25rem);
+  --portfolio-header-height: 5rem;
+  --portfolio-display-size: clamp(3rem, 4.96vw, 4.42rem);
+  --portfolio-heading-size: clamp(1.75rem, 2.5vw, 2.125rem);
+  --portfolio-body-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+  --portfolio-meta-size: clamp(0.8125rem, 0.77rem + 0.2vw, 0.9375rem);
+  --portfolio-card-radius: 0.875rem;
+  --portfolio-card-gap: 1.375rem;
+  --portfolio-button-height: 2.9375rem;
+  --portfolio-button-radius: 0.5625rem;
+  --portfolio-button-gap: 0.625rem;
+  --portfolio-icon-size: 1.125rem;
+  --portfolio-duration: 175ms;
+  --portfolio-card-lift: 0.25rem;
+  --portfolio-layer-lift: 0.4375rem;
+  --portfolio-primary-start: #2459c8;
+  --portfolio-primary-end: #17439e;
+}
+
+:root,
+.dark {
+  color-scheme: dark;
+  --portfolio-page: #090c12;
+  --portfolio-surface: #10141d;
+  --portfolio-text: #f4f6fb;
+  --portfolio-muted: #a6afc0;
+  --portfolio-divider: #232a36;
+  --portfolio-outline: #303a4b;
+  --portfolio-accent: #77aaff;
+  --portfolio-secondary: #131924;
+  --portfolio-gradient-start: #6691ff;
+  --portfolio-gradient-end: #68beff;
+}
+
+.light {
+  color-scheme: light;
+  --portfolio-page: #f8faff;
+  --portfolio-surface: #ffffff;
+  --portfolio-text: #101d31;
+  --portfolio-muted: #495972;
+  --portfolio-divider: #d6deec;
+  --portfolio-outline: #cdd6e2;
+  --portfolio-accent: #2059c2;
+  --portfolio-secondary: #fdfdff;
+  --portfolio-gradient-start: #1d54cd;
+  --portfolio-gradient-end: #0880c1;
+}
+
+:root,
+.dark,
+.light {
+  --ui-bg: var(--portfolio-page);
+  --ui-bg-muted: var(--portfolio-surface);
+  --ui-bg-elevated: var(--portfolio-secondary);
+  --ui-text: var(--portfolio-text);
+  --ui-text-highlighted: var(--portfolio-text);
+  --ui-text-muted: var(--portfolio-muted);
+  --ui-border: var(--portfolio-divider);
+  --ui-border-accented: var(--portfolio-outline);
+  --ui-primary: var(--portfolio-accent);
+}
+
+@media (max-width: 1080px) {
+  :root {
+    --portfolio-container-width: 90%;
+  }
+}
+
+@media (max-width: 780px) {
+  :root {
+    --portfolio-container-width: 88%;
+    --portfolio-section-space: 2.375rem;
+    --portfolio-header-height: 4.125rem;
+    --portfolio-display-size: clamp(2rem, 10.05vw, 3.8rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --portfolio-duration: 0ms;
+    --portfolio-card-lift: 0px;
+    --portfolio-layer-lift: 0px;
+  }
+}
