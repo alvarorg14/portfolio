@@ -1,5 +1,12 @@
 import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { chromium } from '@playwright/test'
@@ -70,10 +77,6 @@ export async function withChromium(generate: (env: NodeJS.ProcessEnv) => void) {
       const archives = join(directory, 'archives')
       await mkdir(join(archives, 'partial'), { recursive: true })
       const download = [
-        '-o',
-        'Debug::NoLocking=1',
-        '-o',
-        `Dir::Cache::archives=${archives}`,
         'install',
         '--download-only',
         '--no-install-recommends',
@@ -81,14 +84,42 @@ export async function withChromium(generate: (env: NodeJS.ProcessEnv) => void) {
         ...chromiumLibraries,
       ]
       const apt = (args: string[]) =>
-        execFileSync('apt-get', args, { stdio: 'inherit' })
+        execFileSync(
+          'apt-get',
+          [
+            '-o',
+            'Debug::NoLocking=1',
+            '-o',
+            `Dir::Cache=${directory}`,
+            ...args,
+          ],
+          { stdio: 'inherit' },
+        )
       try {
         apt(download)
       } catch {
-        // The build image may have cleaned the system package lists.
+        // Refresh only Ubuntu's signed indexes if the image cleared them.
         const lists = join(directory, 'lists')
+        const sources = join(directory, 'ubuntu.list')
         await mkdir(join(lists, 'partial'), { recursive: true })
-        const options = ['-o', `Dir::State::lists=${lists}`]
+        const keyring = '/usr/share/keyrings/ubuntu-archive-keyring.gpg'
+        await writeFile(
+          sources,
+          [
+            `deb [signed-by=${keyring}] https://archive.ubuntu.com/ubuntu noble main`,
+            `deb [signed-by=${keyring}] https://archive.ubuntu.com/ubuntu noble-updates main`,
+            `deb [signed-by=${keyring}] https://security.ubuntu.com/ubuntu noble-security main`,
+            '',
+          ].join('\n'),
+        )
+        const options = [
+          '-o',
+          `Dir::State::lists=${lists}`,
+          '-o',
+          `Dir::Etc::sourcelist=${sources}`,
+          '-o',
+          'Dir::Etc::sourceparts=-',
+        ]
         apt([
           ...options,
           '-o',
