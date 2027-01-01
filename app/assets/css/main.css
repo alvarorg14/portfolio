@@ -194,3 +194,33 @@ body {
     display: none;
   }
 }
+
+:root.portfolio-modal-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding-inline-end: var(--portfolio-scrollbar-width, 0px);
+}
+
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.1rem;
+}
+
+.dialog-prose {
+  color: var(--portfolio-muted);
+  margin-block-end: 1rem;
+}
+
+.portfolio-field {
+  min-height: var(--portfolio-button-height);
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--portfolio-field-outline);
+  border-radius: var(--portfolio-button-radius);
+  padding-inline: 0.8rem;
+  background: var(--portfolio-secondary);
+  color: var(--portfolio-text);
+  font-size: 1rem;
+}

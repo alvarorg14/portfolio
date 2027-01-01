@@ -1,4 +1,10 @@
-import type { CaseStudy, HomepageCopy, Portfolio, Project } from './schema.ts'
+import type {
+  CaseStudy,
+  HomepageCopy,
+  LayerCopy,
+  Portfolio,
+  Project,
+} from './schema.ts'
 import { projectPath } from './paths.ts'
 
 export type ProjectCard = Pick<
@@ -71,6 +77,10 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
 
   return {
     sortedProjects,
+    previews: sortedProjects.map((project, index): ProjectPreview => ({
+      ...cards[index]!,
+      source: project.source,
+    })),
     identity: {
       displayName: profile.displayName,
       siteUrl: profile.links.portfolio,
@@ -145,9 +155,34 @@ export type CompiledStudy = {
 export type PortfolioViews = ReturnType<typeof selectPortfolio>
 export type Homepage = PortfolioViews['homepage']
 export type Resume = PortfolioViews['resume']
-export type ProjectDetail = ProjectCard & {
-  source: Project['source']
+export type ProjectPreview = ProjectCard & { source: Project['source'] }
+export type ProjectDetail = ProjectPreview & {
   status?: Project['status']
   article: CompiledStudy
   next: Pick<ProjectCard, 'path' | 'title'>
 }
+
+export function selectLayers(copy: LayerCopy, views: PortfolioViews) {
+  return copy
+    .map(({ destination, ...layer }) => {
+      if (destination.kind === 'project') {
+        const project = views.previews.find(
+          ({ slug }) => slug === destination.slug,
+        )
+        if (!project)
+          throw new Error(`layers: unknown project ${destination.slug}`)
+        return { ...layer, href: project.path }
+      }
+      const contribution = views.homepage.contributions.find(
+        ({ id }) => id === destination.id,
+      )
+      if (!contribution)
+        throw new Error(`layers: unknown contribution ${destination.id}`)
+      return { ...layer, href: '/#open-source', contribution }
+    })
+    .toSorted((a, b) => a.marker.localeCompare(b.marker, 'en'))
+}
+
+export type Layer = ReturnType<typeof selectLayers>[number]
+
+export type LayerLabel = Pick<Layer, 'marker' | 'title'>

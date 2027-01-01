@@ -1,39 +1,55 @@
 <script setup lang="ts">
 import type { ProjectCard } from '#shared/content/views'
 
-defineProps<{ project: ProjectCard; heading: 'h2' | 'h3' }>()
+withDefaults(
+  defineProps<{
+    project: ProjectCard
+    heading: 'h2' | 'h3'
+    preview?: boolean
+  }>(),
+  { preview: false },
+)
+const emit = defineEmits<{ preview: [MouseEvent] }>()
 </script>
 
 <template>
   <NuxtLink
-    class="portfolio-card project-card"
+    v-slot="{ href, navigate }"
+    custom
     :to="project.path"
     :prefetch="false"
-    :aria-labelledby="`project-${project.slug}`"
   >
-    <img
-      :src="`/images/projects/${project.illustrationKey}.svg`"
-      alt=""
-      width="400"
-      height="180"
-      loading="lazy"
-    />
-    <div class="project-details">
-      <component
-        :is="heading"
-        :id="`project-${project.slug}`"
-        class="project-title"
-      >
-        {{ project.title }}
-        <UIcon name="lucide:arrow-right" aria-hidden="true" />
-      </component>
-      <p>{{ project.summary }}</p>
-      <ul class="portfolio-meta portfolio-tags" aria-label="Technologies">
-        <li v-for="technology in project.technologies" :key="technology">
-          {{ technology }}
-        </li>
-      </ul>
-    </div>
+    <a
+      :href="href ?? project.path"
+      class="portfolio-card project-card"
+      :aria-labelledby="`project-${project.slug}`"
+      :aria-haspopup="preview ? 'dialog' : undefined"
+      @click="preview ? emit('preview', $event) : navigate($event)"
+    >
+      <img
+        :src="`/images/projects/${project.illustrationKey}.svg`"
+        alt=""
+        width="400"
+        height="180"
+        loading="lazy"
+      />
+      <div class="project-details">
+        <component
+          :is="heading"
+          :id="`project-${project.slug}`"
+          class="project-title"
+        >
+          {{ project.title }}
+          <UIcon name="lucide:arrow-right" aria-hidden="true" />
+        </component>
+        <p>{{ project.summary }}</p>
+        <ul class="portfolio-meta portfolio-tags" aria-label="Technologies">
+          <li v-for="technology in project.technologies" :key="technology">
+            {{ technology }}
+          </li>
+        </ul>
+      </div>
+    </a>
   </NuxtLink>
 </template>
 

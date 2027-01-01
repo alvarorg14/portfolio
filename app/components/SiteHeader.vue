@@ -1,11 +1,17 @@
 <script setup lang="ts">
-defineProps<{ theme: 'dark' | 'light' }>()
-
-const emit = defineEmits<{ toggleTheme: [] }>()
+import { primaryActivation } from '#shared/content/interactions'
 
 const route = useRoute()
-const router = useRouter()
-const nuxtApp = useNuxtApp()
+const {
+  ready,
+  theme,
+  toggleTheme,
+  show,
+  registerMenu,
+  navigate,
+  explicitAnchor,
+  anchorRevision,
+} = usePortfolioInteractions()
 const isHome = computed(() => route.path === '/')
 const sections = [
   { id: 'home', label: 'Home', path: '/' },
@@ -14,75 +20,154 @@ const sections = [
   { id: 'education', label: 'Education', path: '/#education' },
   { id: 'about', label: 'About', path: '/#about' },
 ]
-
-const ready = ref(false)
-const activeHash = ref('#home')
+const tracked = [
+  ['projects', 'projects'],
+  ['open-source', 'projects'],
+  ['experience', 'experience'],
+  ['education', 'education'],
+  ['about', 'about'],
+  ['contact', 'about'],
+] as const
+const active = ref('home')
+const shortcutHint = ref('Ctrl K')
+const navigation = useTemplateRef('navigation')
 const disclosure = useTemplateRef('disclosure')
 const summary = useTemplateRef('summary')
-
-function syncHash() {
-  activeHash.value = window.location.hash || '#home'
-}
+let frame = 0
+let anchorPinned = false
 
 function current(id: string) {
-  if (isHome.value && activeHash.value === `#${id}`) return 'location'
+  if (isHome.value && active.value === id) return 'location'
   if (id === 'projects' && /^\/projects(?:\/|$)/.test(route.path)) return 'page'
 }
-function closeMenu(event: KeyboardEvent) {
-  if (event.key === 'Escape' && disclosure.value?.open) {
-    event.preventDefault()
-    disclosure.value.open = false
-    summary.value?.focus()
-  }
-}
 
-function followLink(event: MouseEvent) {
-  if (
-    event.button !== 0 ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    event.altKey
-  )
-    return
+function closeMenu() {
   if (disclosure.value?.open) disclosure.value.open = false
 }
 
-const stopNavigation = router.afterEach((to, from, failure) => {
-  if (failure) return
+function escapeMenu(event: KeyboardEvent) {
   if (
-    disclosure.value?.open &&
-    (to.path !== from.path || to.hash !== from.hash)
+    event.key !== 'Escape' ||
+    event.defaultPrevented ||
+    !disclosure.value?.open
+  )
+    return
+  event.preventDefault()
+  closeMenu()
+  summary.value?.focus()
+}
+
+function outsideMenu(event: MouseEvent) {
+  if (
+    event.target instanceof Node &&
+    !disclosure.value?.contains(event.target) &&
+    !navigation.value?.contains(event.target)
+  )
+    closeMenu()
+}
+
+function followLink(event: MouseEvent) {
+  if (!ready.value || !primaryActivation(event)) return
+  const anchor = event.currentTarget as HTMLAnchorElement
+  event.preventDefault()
+  void navigate(anchor.pathname + anchor.search + anchor.hash)
+}
+
+function measure() {
+  if (!isHome.value || anchorPinned) return
+  if (scrollY <= 1) {
+    active.value = 'home'
+    return
+  }
+  if (
+    Math.ceil(scrollY + innerHeight) >=
+    document.documentElement.scrollHeight - 2
   ) {
-    disclosure.value.open = false
+    active.value = 'about'
+    return
   }
-  activeHash.value = to.hash || '#home'
-  if (import.meta.client && to.path === '/' && from.path !== '/' && to.hash) {
-    nuxtApp.hooks.hookOnce('page:loading:end', () => {
-      if (router.currentRoute.value.fullPath === to.fullPath) {
-        document
-          .getElementById(to.hash.slice(1))
-          ?.focus({ preventScroll: true })
-      }
-    })
-  }
+  const line = Math.min(120, innerHeight * 0.23)
+  active.value =
+    tracked.findLast(([id]) => {
+      const section = document.getElementById(id)
+      return section && section.getBoundingClientRect().top <= line
+    })?.[1] ?? 'home'
+}
+
+function userScrolled(event: Event) {
+  if (
+    event instanceof KeyboardEvent &&
+    (![
+      'ArrowUp',
+      'ArrowDown',
+      'Home',
+      'End',
+      'PageUp',
+      'PageDown',
+      ' ',
+    ].includes(event.key) ||
+      event.defaultPrevented ||
+      (event.target instanceof HTMLElement &&
+        (event.target.isContentEditable ||
+          event.target.closest(
+            'button, input, select, textarea, summary, dialog',
+          ))))
+  )
+    return
+  if (document.querySelector('dialog[open]')) return
+  anchorPinned = false
+  scheduleMeasure()
+}
+
+function scheduleMeasure() {
+  cancelAnimationFrame(frame)
+  frame = requestAnimationFrame(measure)
+}
+
+watch(anchorRevision, () => {
+  const hash = explicitAnchor.value.slice(1)
+  anchorPinned = Boolean(hash)
+  if (anchorPinned)
+    active.value = tracked.find(([id]) => id === hash)?.[1] ?? 'home'
+  else scheduleMeasure()
 })
 
 onMounted(() => {
-  syncHash()
-  ready.value = true
-  window.addEventListener('hashchange', syncHash)
-})
-onUnmounted(() => {
-  stopNavigation()
-  window.removeEventListener('hashchange', syncHash)
+  const desktop = matchMedia('(width > 780px)')
+  const observer = new ResizeObserver(scheduleMeasure)
+  const main = document.querySelector('main')
+  if (main) observer.observe(main)
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) shortcutHint.value = '⌘ K'
+  registerMenu(closeMenu)
+  desktop.addEventListener('change', closeMenu)
+  document.addEventListener('keydown', escapeMenu)
+  document.addEventListener('click', outsideMenu)
+  window.addEventListener('scroll', scheduleMeasure, { passive: true })
+  window.addEventListener('resize', scheduleMeasure)
+  window.addEventListener('wheel', userScrolled, { passive: true })
+  window.addEventListener('touchmove', userScrolled, { passive: true })
+  window.addEventListener('keydown', userScrolled)
+  scheduleMeasure()
+  onBeforeUnmount(() => {
+    registerMenu(() => {})
+    observer.disconnect()
+    desktop.removeEventListener('change', closeMenu)
+    document.removeEventListener('keydown', escapeMenu)
+    document.removeEventListener('click', outsideMenu)
+    window.removeEventListener('scroll', scheduleMeasure)
+    window.removeEventListener('resize', scheduleMeasure)
+    window.removeEventListener('wheel', userScrolled)
+    window.removeEventListener('touchmove', userScrolled)
+    window.removeEventListener('keydown', userScrolled)
+    cancelAnimationFrame(frame)
+  })
 })
 </script>
 
 <template>
-  <header class="site-header" @keydown="closeMenu">
+  <header class="site-header">
     <div class="portfolio-container header-layout">
-      <NuxtLink class="brand" to="/" aria-label="Home" @click="followLink">
+      <a class="brand" href="/" aria-label="Home" @click="followLink">
         <svg
           aria-hidden="true"
           width="54"
@@ -95,7 +180,7 @@ onUnmounted(() => {
           />
           <circle cx="54.5" cy="27.3" r="3.1" fill="#528cff" />
         </svg>
-      </NuxtLink>
+      </a>
 
       <details ref="disclosure" class="menu-disclosure">
         <summary
@@ -109,7 +194,12 @@ onUnmounted(() => {
         </summary>
       </details>
 
-      <nav id="primary-navigation" class="primary-nav" aria-label="Primary">
+      <nav
+        id="primary-navigation"
+        ref="navigation"
+        class="primary-nav"
+        aria-label="Primary"
+      >
         <ul>
           <li v-for="{ id, path, label } in sections" :key="id">
             <a
@@ -120,30 +210,56 @@ onUnmounted(() => {
             >
               {{ label }}
             </a>
-            <NuxtLink
+            <a
               v-else
-              :to="path"
+              :href="path"
               :aria-current="current(id)"
               @click="followLink"
             >
               {{ label }}
-            </NuxtLink>
+            </a>
           </li>
         </ul>
       </nav>
 
-      <button
-        v-if="ready"
-        class="portfolio-icon-control header-control theme-control"
-        type="button"
-        :aria-label="
-          theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
-        "
-        @click="emit('toggleTheme')"
-      >
-        <UIcon v-if="theme === 'dark'" name="lucide:sun" aria-hidden="true" />
-        <UIcon v-else name="lucide:moon" aria-hidden="true" />
-      </button>
+      <div v-if="ready" class="header-tools">
+        <button
+          id="quick-access-trigger"
+          class="portfolio-icon-control header-control quick-access-control"
+          type="button"
+          aria-label="Quick access"
+          :aria-keyshortcuts="shortcutHint === '⌘ K' ? 'Meta+K' : 'Control+K'"
+          aria-haspopup="dialog"
+          @click="
+            show({ kind: 'palette' }, $event.currentTarget as HTMLElement)
+          "
+        >
+          <UIcon name="lucide:search" aria-hidden="true" />
+          <kbd aria-hidden="true">{{ shortcutHint }}</kbd>
+        </button>
+        <button
+          class="portfolio-icon-control header-control"
+          type="button"
+          aria-label="Open terminal"
+          aria-haspopup="dialog"
+          @click="
+            show({ kind: 'terminal' }, $event.currentTarget as HTMLElement)
+          "
+        >
+          <UIcon name="lucide:terminal" aria-hidden="true" />
+        </button>
+        <button
+          class="portfolio-icon-control header-control"
+          type="button"
+          :aria-label="
+            theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+          "
+          @click="toggleTheme"
+        >
+          <UIcon v-if="theme === 'dark'" name="lucide:sun" aria-hidden="true" />
+          <UIcon v-else name="lucide:moon" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   </header>
 </template>
@@ -203,8 +319,32 @@ onUnmounted(() => {
   background: var(--portfolio-secondary);
 }
 
-.theme-control {
+.header-tools {
+  display: flex;
   justify-self: end;
+  gap: 0.375rem;
+}
+.header-control {
+  cursor: pointer;
+}
+.quick-access-control kbd {
+  font: 0.75rem var(--font-mono);
+  white-space: nowrap;
+}
+@media (min-width: 1151px) {
+  .quick-access-control {
+    padding-inline: 0.65rem;
+  }
+}
+@media (max-width: 1150px) {
+  .quick-access-control kbd {
+    display: none;
+  }
+}
+@media (780px < width <= 900px) {
+  .primary-nav ul {
+    gap: 1rem;
+  }
 }
 
 .menu-disclosure,
@@ -215,7 +355,7 @@ onUnmounted(() => {
 @media (max-width: 780px) {
   .header-layout {
     grid-template-columns: 1fr auto auto;
-    column-gap: 0.5rem;
+    column-gap: 0.375rem;
   }
 
   .brand svg {
@@ -250,7 +390,7 @@ onUnmounted(() => {
     border-block-start: 1px solid var(--portfolio-divider);
   }
 
-  .theme-control {
+  .header-tools {
     grid-area: 1 / 3;
   }
 

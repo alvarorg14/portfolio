@@ -1,34 +1,91 @@
 <script setup lang="ts">
-// Label endpoints follow the corresponding data-open groups in the source SVG.
-const layers = {
-  l0: { label: 'Kubernetes', x: '77.4%', y: '11.85%' },
-  l1: { label: 'AI inference', x: '23.6%', y: '35.9%' },
-  l2: { label: 'Compute', x: '84.7%', y: '51.3%' },
+import layers from '#build/layer-labels'
+import type { LayerMarker } from '#shared/content/schema'
+
+const { ready, show } = usePortfolioInteractions()
+const stack = useTemplateRef('stack')
+const hovered = ref<LayerMarker>()
+const focused = ref<LayerMarker>()
+const labelPositions = {
+  l0: { insetInlineStart: '77.4%', insetBlockStart: '11.85%' },
+  l1: { insetInlineStart: '23.6%', insetBlockStart: '35.9%' },
+  l2: { insetInlineStart: '84.7%', insetBlockStart: '51.3%' },
+}
+const plates = [
+  { marker: 'l2', transform: 'translate(330 341) scale(1.08)' },
+  { marker: 'l1', transform: 'translate(330 242) scale(0.98)' },
+  { marker: 'l0', transform: 'translate(330 141) scale(0.86)' },
+] as const
+// These outlines follow the deck and front edge of the corresponding SVG groups.
+const plate =
+  'M-178 -9 L-16 -95 Q0 -103 16 -95 L178 -9 Q186 -5 186 0 V23 Q186 28 178 32 L16 118 Q0 126 -16 118 L-178 32 Q-186 28 -186 23 V0 Q-186 -5 -178 -9Z'
+
+function activate(marker: LayerMarker) {
+  stack.value
+    ?.querySelector<HTMLButtonElement>(`button[data-layer="${marker}"]`)
+    ?.click()
 }
 </script>
 
 <template>
-  <div
-    class="platform-stack"
-    role="img"
-    aria-label="Kubernetes, AI inference and compute, shown as three layers of a platform."
-  >
-    <div class="stack-art" aria-hidden="true">
-      <img src="/images/platform-stack.svg" alt="" width="660" height="540" />
-      <span
-        v-for="({ label, x, y }, id) in layers"
-        :key="id"
-        :data-layer="id"
-        class="stack-callout portfolio-meta"
-        :style="{ insetInlineStart: x, insetBlockStart: y }"
-        >{{ label }}</span
+  <div ref="stack" class="platform-stack" :data-active="hovered || focused">
+    <div class="stack-art">
+      <img
+        src="/images/platform-stack.svg"
+        alt="Kubernetes, AI inference and compute, shown as three layers of a platform."
+        width="660"
+        height="540"
+      />
+      <svg
+        v-if="ready"
+        class="stack-hit-areas"
+        viewBox="0 0 660 540"
+        aria-hidden="true"
       >
+        <path
+          v-for="{ marker, transform } in plates"
+          :key="marker"
+          :data-layer="marker"
+          :transform="transform"
+          :d="plate"
+          @mouseenter="hovered = marker"
+          @mouseleave="hovered = undefined"
+          @click="activate(marker)"
+        />
+      </svg>
     </div>
-    <ul class="stack-legend portfolio-meta" aria-hidden="true">
-      <li v-for="({ label }, id) in layers" :key="id" :data-layer="id">
-        {{ label }}
-      </li>
-    </ul>
+    <div class="stack-labels portfolio-meta">
+      <template v-for="{ title, marker } in layers" :key="marker">
+        <button
+          v-if="ready"
+          type="button"
+          aria-haspopup="dialog"
+          :data-layer="marker"
+          class="stack-callout"
+          :style="labelPositions[marker]"
+          @mouseenter="hovered = marker"
+          @mouseleave="hovered = undefined"
+          @focus="focused = marker"
+          @blur="focused = undefined"
+          @click="
+            show(
+              { kind: 'layer', marker, title },
+              $event.currentTarget as HTMLElement,
+            )
+          "
+        >
+          {{ title }}
+        </button>
+        <span
+          v-else
+          aria-hidden="true"
+          :data-layer="marker"
+          class="stack-callout"
+          :style="labelPositions[marker]"
+          >{{ title }}</span
+        >
+      </template>
+    </div>
   </div>
 </template>
 
@@ -80,8 +137,43 @@ const layers = {
   transform: translate(-100%, -50%);
 }
 
-.stack-legend {
-  display: none;
+.stack-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stack-callout:is(button) {
+  min-height: var(--portfolio-target-size);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stack-hit-areas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stack-hit-areas path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 2;
+  pointer-events: fill;
+  cursor: pointer;
+}
+.platform-stack[data-active='l0'] [data-layer='l0'],
+.platform-stack[data-active='l1'] [data-layer='l1'],
+.platform-stack[data-active='l2'] [data-layer='l2'] {
+  color: var(--portfolio-accent);
+  stroke: var(--portfolio-accent);
+}
+@media (forced-colors: active) {
+  .stack-hit-areas {
+    forced-color-adjust: none;
+  }
+  .platform-stack[data-active] .stack-hit-areas path {
+    --portfolio-accent: Highlight;
+  }
 }
 
 @media (max-width: 1080px) {
@@ -97,25 +189,26 @@ const layers = {
     margin-inline-start: 0;
   }
 
-  .stack-callout {
-    display: none;
-  }
-
-  .stack-legend {
+  .stack-labels {
+    position: static;
     display: flex;
+    min-height: var(--portfolio-target-size);
+    align-items: center;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.25rem 1rem;
+    gap: 0 0.75rem;
     color: var(--portfolio-text);
   }
 
-  .stack-legend li {
+  .stack-callout {
+    position: static;
+    transform: none !important;
     display: flex;
     align-items: center;
     gap: 0.35rem;
   }
 
-  .stack-legend li::before {
+  .stack-callout::before {
     width: 0.4rem;
     height: 0.4rem;
     border: 1px solid var(--portfolio-accent);

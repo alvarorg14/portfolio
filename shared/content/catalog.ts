@@ -1,7 +1,12 @@
 import type { ProjectCard } from './views.ts'
 
 export function normalizeSearch(value: string) {
-  return value.trim().normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  return value
+    .trim()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/\s+/gu, ' ')
 }
 
 export function technologyKey(label: string) {

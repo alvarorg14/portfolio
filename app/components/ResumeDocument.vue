@@ -1,7 +1,21 @@
 <script setup lang="ts">
+import { primaryActivation } from '#shared/content/interactions'
 import { contributionAction, type Resume } from '#shared/content/views'
 
-const { resume } = defineProps<{ resume: Resume }>()
+const { resume, preview = false } = defineProps<{
+  resume: Resume
+  preview?: boolean
+}>()
+const emit = defineEmits<{ navigate: [string] }>()
+const title = computed(() => (preview ? 'h3' : 'h1'))
+const sectionHeading = computed(() => (preview ? 'h4' : 'h2'))
+const itemHeading = computed(() => (preview ? 'h5' : 'h3'))
+
+function follow(event: MouseEvent, path: string) {
+  if (!preview || !primaryActivation(event)) return
+  event.preventDefault()
+  emit('navigate', path)
+}
 
 function portfolioLink(path: string) {
   return new URL(path, resume.profile.links.portfolio).href
@@ -11,7 +25,9 @@ function portfolioLink(path: string) {
 <template>
   <article class="resume-document portfolio-card" data-resume-document>
     <header>
-      <h1 class="portfolio-display">{{ resume.profile.displayName }}</h1>
+      <component :is="title" class="portfolio-display resume-title">{{
+        resume.profile.displayName
+      }}</component>
       <p class="resume-headline">{{ resume.profile.headline.join(' · ') }}</p>
       <ul class="resume-contact" aria-label="Public contact links">
         <li>{{ resume.profile.location }}</li>
@@ -26,13 +42,17 @@ function portfolioLink(path: string) {
     </header>
 
     <section>
-      <h2 class="portfolio-heading">Experience</h2>
+      <component
+        :is="sectionHeading"
+        class="portfolio-heading resume-section-title"
+        >Experience</component
+      >
       <ul class="resume-entries">
         <li v-for="role in resume.experience" :key="role.id">
           <div class="resume-row">
-            <h3>
+            <component :is="itemHeading" class="resume-item-title">
               {{ role.title }} <span>· {{ role.employer }}</span>
-            </h3>
+            </component>
             <EditorialPeriod :start="role.start" :end="role.end" />
           </div>
           <ul class="role-highlights">
@@ -45,30 +65,49 @@ function portfolioLink(path: string) {
     </section>
 
     <section>
-      <h2 class="portfolio-heading">Education &amp; certifications</h2>
+      <component
+        :is="sectionHeading"
+        class="portfolio-heading resume-section-title"
+        >Education &amp; certifications</component
+      >
       <ul class="resume-entries">
         <li v-for="degree in resume.education" :key="degree.id">
           <div class="resume-row">
-            <h3>{{ degree.title }}</h3>
+            <component :is="itemHeading" class="resume-item-title">{{
+              degree.title
+            }}</component>
             <EditorialPeriod :start="degree.start" :end="degree.end" />
           </div>
           <p>
             {{ degree.issuer
             }}<template v-if="degree.summary"> · {{ degree.summary }}</template>
           </p>
-          <a
+          <template
             v-for="project in degree.relatedProjects"
             :key="project.slug"
-            :href="portfolioLink(project.path)"
-            >{{ project.title }}</a
           >
+            <a
+              :href="project.path"
+              class="resume-screen-link"
+              @click="follow($event, project.path)"
+              >{{ project.title }}</a
+            >
+            <a
+              v-if="!preview"
+              :href="portfolioLink(project.path)"
+              class="resume-print-link"
+              >{{ project.title }}</a
+            >
+          </template>
         </li>
         <li
           v-for="certification in resume.certifications"
           :key="certification.id"
         >
           <div class="resume-row">
-            <h3>{{ certification.title }}</h3>
+            <component :is="itemHeading" class="resume-item-title">{{
+              certification.title
+            }}</component>
             <EditorialPeriod :start="certification.issued" />
           </div>
           <p>{{ certification.issuer }}</p>
@@ -77,7 +116,11 @@ function portfolioLink(path: string) {
     </section>
 
     <section>
-      <h2 class="portfolio-heading">Skills &amp; languages</h2>
+      <component
+        :is="sectionHeading"
+        class="portfolio-heading resume-section-title"
+        >Skills &amp; languages</component
+      >
       <dl class="resume-skills">
         <div v-for="group in resume.skills" :key="group.id">
           <dt>{{ group.label }}</dt>
@@ -99,10 +142,16 @@ function portfolioLink(path: string) {
     </section>
 
     <section>
-      <h2 class="portfolio-heading">Open source &amp; selected projects</h2>
+      <component
+        :is="sectionHeading"
+        class="portfolio-heading resume-section-title"
+        >Open source &amp; selected projects</component
+      >
       <ul class="resume-entries">
         <li v-for="contribution in resume.contributions" :key="contribution.id">
-          <h3>{{ contribution.title }}</h3>
+          <component :is="itemHeading" class="resume-item-title">{{
+            contribution.title
+          }}</component>
           <p>
             {{ contribution.summary }}
             <a :href="contribution.pullRequestUrl">{{
@@ -113,7 +162,18 @@ function portfolioLink(path: string) {
       </ul>
       <ul class="resume-projects" aria-label="Selected projects">
         <li v-for="project in resume.projects" :key="project.slug">
-          <a :href="portfolioLink(project.path)">{{ project.title }}</a>
+          <a
+            :href="project.path"
+            class="resume-screen-link"
+            @click="follow($event, project.path)"
+            >{{ project.title }}</a
+          >
+          <a
+            v-if="!preview"
+            :href="portfolioLink(project.path)"
+            class="resume-print-link"
+            >{{ project.title }}</a
+          >
         </li>
       </ul>
     </section>
@@ -129,12 +189,13 @@ function portfolioLink(path: string) {
   color: var(--portfolio-muted);
 }
 
-.resume-document h1 {
+.resume-document .resume-title {
   font-size: clamp(2rem, 5vw, 3.5rem);
   overflow-wrap: anywhere;
 }
 
-.resume-document :is(h1, h2, h3, dt, strong) {
+.resume-document
+  :is(.resume-title, .resume-section-title, .resume-item-title, dt, strong) {
   color: var(--portfolio-text);
 }
 
@@ -174,17 +235,17 @@ function portfolioLink(path: string) {
   border-block-start: 1px solid var(--portfolio-divider);
 }
 
-.resume-document h2 {
+.resume-document .resume-section-title {
   margin-block-end: 0.65rem;
   font-size: clamp(1.3rem, 3.5vw, 1.65rem);
 }
 
-.resume-document h3,
+.resume-document .resume-item-title,
 .resume-document dt {
   font-weight: 650;
 }
 
-.resume-document h3 span {
+.resume-document .resume-item-title span {
   color: var(--portfolio-muted);
   font-weight: 525;
 }
@@ -216,7 +277,18 @@ function portfolioLink(path: string) {
   column-gap: 0.55rem;
 }
 
+.resume-document .resume-print-link {
+  display: none;
+}
+
 @media print {
+  .resume-document .resume-screen-link {
+    display: none;
+  }
+  .resume-document .resume-print-link {
+    display: inline;
+  }
+
   .resume-document {
     --portfolio-text: var(--portfolio-print-text);
     --portfolio-muted: var(--portfolio-print-muted);
@@ -231,14 +303,14 @@ function portfolioLink(path: string) {
     line-height: 1.34;
   }
 
-  .resume-document h1 {
+  .resume-document .resume-title {
     font-size: 25pt;
   }
-  .resume-document h2 {
+  .resume-document .resume-section-title {
     font-size: 13pt;
     margin-block-end: 3pt;
   }
-  .resume-document h3 {
+  .resume-document .resume-item-title {
     font-size: 10pt;
   }
   .resume-document :is(h1, h2, h3) {

@@ -1,0 +1,26 @@
+[
+  {
+    "marker": "l0",
+    "title": "Kubernetes",
+    "narrative": "A rollout starts with a change to the desired state in Git. Argo CD reconciles the cluster with that change. I check whether the new pods become ready and whether the service stays healthy before treating the rollout as complete.",
+    "technologies": ["Kubernetes", "Helm", "Argo CD"],
+    "action": "Explore Multicloud GitOps",
+    "destination": { "kind": "project", "slug": "multicloud-gitops" }
+  },
+  {
+    "marker": "l1",
+    "title": "AI inference",
+    "narrative": "A gateway routes a request to a model server. The server can batch requests to use the GPU efficiently. Waiting for a batch can also delay the first token, so I look at queue time alongside time to first token.",
+    "technologies": ["LiteLLM", "vLLM", "GPUs"],
+    "action": "View LiteLLM contribution",
+    "destination": { "kind": "contribution", "id": "litellm-websockets" }
+  },
+  {
+    "marker": "l2",
+    "title": "Compute",
+    "narrative": "Two local volumes can share a filesystem. The node tells me how much space remains, while per-claim usage tells me which workload is growing. I need both signals to investigate disk pressure.",
+    "technologies": ["GKE", "Prometheus", "Grafana"],
+    "action": "Explore Local PVC Exporter",
+    "destination": { "kind": "project", "slug": "local-pvc-exporter" }
+  }
+]
