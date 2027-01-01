@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { root } from './content.ts'
 
@@ -8,6 +8,11 @@ export const artifactDirectory = join(root, '.artifacts')
 export const manifestPath = join(artifactDirectory, 'files.sha256')
 export const sha256 = (bytes: Uint8Array | string) =>
   createHash('sha256').update(bytes).digest('hex')
+
+export async function clearDistribution(directory: string) {
+  await rm(manifestPath, { force: true })
+  await rm(join(directory, '..'), { recursive: true, force: true })
+}
 
 export function validFilePath(path: string) {
   return (

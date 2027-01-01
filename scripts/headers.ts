@@ -41,7 +41,11 @@ const sha = (text: string) =>
 export const fingerprinted = (path: string) =>
   /^_nuxt\/(?:[\w.-]+\.)?[\w-]{8}\.(?:js|css)$/.test(path)
 
-export async function makeHeaders(directory: string, paths: string[]) {
+export async function makeHeaders(
+  directory: string,
+  paths: string[],
+  { preview = false } = {},
+) {
   const scripts = new Set<string>()
   const styles = new Set<string>()
   let emptyStyleAttribute = false
@@ -99,6 +103,7 @@ export async function makeHeaders(directory: string, paths: string[]) {
     ...Object.entries({
       ...securityHeaders,
       'Content-Security-Policy': policy,
+      ...(preview && { 'X-Robots-Tag': 'noindex, nofollow' }),
     }).map(([key, value]) => `  ${key}: ${value}`),
   ]
   const cachePaths = paths
