@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
 import { loadContent } from './content.ts'
 import { output, serveOutput } from './static-server.ts'
@@ -14,32 +15,25 @@ import {
 import {
   fingerprinted,
   immutableCache,
-  makeHeaders,
   securityHeaders,
   stableCache,
 } from './headers.ts'
-import { verifyDiscovery, verifyPageMetadata } from './verify-metadata.ts'
+import { verifyPageMetadata } from './verify-metadata.ts'
+import { verifyStaticOutput } from './verify-static-output.ts'
 
+const { values } = parseArgs({ options: { preview: { type: 'boolean' } } })
+const preview = values.preview ?? false
 const content = loadContent()
 const { routes, identity, details, resume } = content
-const paths = await distributionFiles(output)
+const paths = await verifyStaticOutput(output, content, preview)
 const expectedHtml = [
   ...routes.map((path) => path.slice(1) + 'index.html'),
   '404.html',
 ].sort()
-assert.deepEqual(
-  paths.filter((file) => file.endsWith('.html')),
-  expectedHtml,
-)
 assert.equal(
   await fileManifest(output, paths),
   await readFile(manifestPath, 'utf8'),
 )
-assert.equal(
-  await readFile(join(output, '_headers'), 'utf8'),
-  await makeHeaders(output, paths),
-)
-await verifyDiscovery(output, content)
 const generated = new Set([
   ...expectedHtml,
   ...routes.map((route) => route.slice(1) + '_payload.json'),
@@ -76,8 +70,6 @@ for (const path of generated)
   assert(paths.includes(path), `Missing public file: ${path}`)
 
 const filename = join(output, 'resume.pdf')
-const pdf = await readFile(filename)
-assert.equal(pdf.subarray(0, 5).toString(), '%PDF-')
 
 function poppler(command: string, ...args: string[]) {
   try {
@@ -192,6 +184,11 @@ try {
     assert.equal(response.status, status, path)
     assert.equal(response.headers.get('content-type'), type, path)
     assert.equal(response.headers.get('cache-control'), cache, path)
+    assert.equal(
+      response.headers.get('x-robots-tag'),
+      preview ? 'noindex, nofollow' : null,
+      path,
+    )
     assert.equal(await response.text(), '')
     for (const [name, value] of Object.entries(securityHeaders))
       assert.equal(response.headers.get(name), value, path)

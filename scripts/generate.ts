@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process'
 import { rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { parseArgs } from 'node:util'
 import { chromium } from '@playwright/test'
 import { loadContent } from './content.ts'
 import {
   distributionFiles,
-  manifestPath,
+  clearDistribution,
   writeManifest,
 } from './distribution.ts'
 import { makeHeaders } from './headers.ts'
@@ -15,9 +16,9 @@ import {
 } from './production-files.ts'
 import { output, serveOutput } from './static-server.ts'
 
+const { values } = parseArgs({ options: { preview: { type: 'boolean' } } })
+await clearDistribution(output)
 loadContent()
-await rm(manifestPath, { force: true })
-await rm(join(output, '..'), { recursive: true, force: true })
 const nuxt = spawnSync('nuxt', ['generate'], { stdio: 'inherit' })
 if (nuxt.error) throw nuxt.error
 if (nuxt.status !== 0)
@@ -80,5 +81,8 @@ try {
 }
 
 const paths = await distributionFiles(output)
-await writeFile(join(output, '_headers'), await makeHeaders(output, paths))
+await writeFile(
+  join(output, '_headers'),
+  await makeHeaders(output, paths, { preview: values.preview }),
+)
 await writeManifest(output, [...paths, '_headers'].sort())

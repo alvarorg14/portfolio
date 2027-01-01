@@ -3,6 +3,7 @@ saveExact: true
 allowBuilds:
   esbuild: true
   vue-demi: true
+  workerd: false
 permissions:
   vue-router:
     skills: false

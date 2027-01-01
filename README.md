@@ -34,3 +34,4 @@ git diff --check
 - [Content model](docs/content.md) describes how to update career facts and add case studies.
 - [AGENTS.md](AGENTS.md) defines contributor and agent instructions.
 - [Production readiness](docs/production-readiness.md) covers snapshot maintenance, security policy, static archives and quality evidence.
+- [Cloudflare deployment](docs/deployment.md) covers credential-free dry runs, PR previews, production activation and rollback.
