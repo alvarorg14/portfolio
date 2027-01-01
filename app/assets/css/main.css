@@ -109,3 +109,44 @@ body {
 .portfolio-button:focus-visible {
   filter: brightness(1.13);
 }
+
+.portfolio-icon-control,
+.portfolio-text-link {
+  display: inline-flex;
+  min-height: var(--portfolio-target-size);
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--portfolio-muted);
+}
+
+.portfolio-icon-control {
+  min-width: var(--portfolio-target-size);
+  justify-content: center;
+  font-size: 1.1875rem;
+}
+
+.portfolio-text-link {
+  color: var(--portfolio-accent);
+  font-size: 0.875rem;
+  font-weight: 575;
+}
+
+.portfolio-icon-control:is(:hover, :focus-visible) {
+  color: var(--portfolio-accent);
+}
+
+.portfolio-text-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (forced-colors: active) {
+  .portfolio-button {
+    border-color: ButtonText;
+  }
+
+  .iconify {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+}

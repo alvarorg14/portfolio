@@ -44,6 +44,7 @@
   --portfolio-button-radius: 0.5625rem;
   --portfolio-button-gap: 0.625rem;
   --portfolio-icon-size: 1.125rem;
+  --portfolio-target-size: 2.75rem;
   --portfolio-duration: 175ms;
   --portfolio-card-lift: 0.25rem;
   --portfolio-layer-lift: 0.4375rem;
@@ -64,6 +65,8 @@
   --portfolio-secondary: #131924;
   --portfolio-gradient-start: #6691ff;
   --portfolio-gradient-end: #68beff;
+  --portfolio-dot: #83a7e934;
+  --portfolio-glow: #173c824d;
 }
 
 .light {
@@ -78,6 +81,8 @@
   --portfolio-secondary: #fdfdff;
   --portfolio-gradient-start: #1d54cd;
   --portfolio-gradient-end: #0880c1;
+  --portfolio-dot: #3871c13d;
+  --portfolio-glow: #91b9f459;
 }
 
 :root,
@@ -97,6 +102,12 @@
 @media (max-width: 1080px) {
   :root {
     --portfolio-container-width: 90%;
+  }
+}
+
+@media (780px < width <= 900px) {
+  :root {
+    --portfolio-display-size: clamp(2.5rem, 5.7vw, 3rem);
   }
 }
 

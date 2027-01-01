@@ -1,0 +1,112 @@
+{
+  "profile": {
+    "displayName": "Álvaro Rodríguez González",
+    "location": "Gijón, Spain",
+    "headline": ["Platform Engineer", "DevOps & AI"],
+    "introduction": "I build Kubernetes platforms, automate software delivery and run AI workloads at scale.",
+    "currentRoleIntro": "Currently working on AI infrastructure at",
+    "currentRoleId": "unicaja-platform-ai",
+    "avatarPath": "/images/portrait.webp",
+    "links": {
+      "github": "https://github.com/alvarorg14",
+      "linkedin": "https://www.linkedin.com/in/alvarorg14/",
+      "repositories": "https://github.com/alvarorg14?tab=repositories"
+    },
+    "about": [
+      "I’m Álvaro, a platform engineer based in Gijón, on Spain’s northern coast. I started out building e-commerce search APIs. Over time, I found myself just as interested in the tools we used to ship and operate them.",
+      "Today I build platforms that give developers more control over deployments and help teams understand what happens in production. Outside work, I experiment with Kubernetes in my homelab and build open-source tools for problems I run into there."
+    ]
+  },
+  "experience": [
+    {
+      "id": "unicaja-platform-ai",
+      "employer": "Unicaja",
+      "title": "Platform Engineering & AI Infrastructure",
+      "start": "2026-10",
+      "end": null,
+      "highlights": [
+        "I work on GPU infrastructure, LLM serving, AI gateways and observability for AI workloads on Google Kubernetes Engine."
+      ]
+    },
+    {
+      "id": "empathy-platform",
+      "employer": "Empathy.co",
+      "title": "Platform Engineer",
+      "start": "2026",
+      "end": "2026",
+      "highlights": [
+        "I helped build a private AI platform, optimized Kubernetes infrastructure and automated deployments with Argo CD and GitHub Actions."
+      ]
+    },
+    {
+      "id": "empathy-backend",
+      "employer": "Empathy.co",
+      "title": "Backend Software Engineer",
+      "start": "2022",
+      "end": "2026",
+      "highlights": [
+        "I started as an associate building search APIs with Java and Spring. I later led the migration from Jenkins to GitHub Actions."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "id": "devops-masters",
+      "issuer": "Universidad Internacional de La Rioja",
+      "title": "Master’s in DevOps Engineering",
+      "start": "2024",
+      "end": "2025",
+      "projectSlugs": ["multicloud-gitops"]
+    },
+    {
+      "id": "software-engineering-bachelors",
+      "issuer": "Universidad de Oviedo",
+      "title": "Bachelor’s in Software Engineering",
+      "start": "2019",
+      "end": "2023"
+    }
+  ],
+  "certifications": [
+    {
+      "id": "ckad",
+      "issuer": "Cloud Native Computing Foundation / The Linux Foundation",
+      "title": "Certified Kubernetes Application Developer (CKAD)",
+      "issued": "2026"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "local-pvc-exporter",
+      "title": "Local PVC Exporter",
+      "summary": "Storage metrics for Kubernetes volumes when kubelet statistics are missing or inaccurate.",
+      "technologies": ["Go", "Kubernetes", "Prometheus"],
+      "featuredRank": 1,
+      "illustrationKey": "local-pvc-exporter",
+      "source": {
+        "kind": "repo",
+        "url": "https://github.com/alvarorg14/local-pvc-exporter"
+      }
+    },
+    {
+      "slug": "openlicensd",
+      "title": "OpenLicensd",
+      "summary": "A self-hosted server for issuing and validating software license keys.",
+      "technologies": ["Go", "PostgreSQL", "Helm"],
+      "featuredRank": 2,
+      "illustrationKey": "openlicensd",
+      "source": {
+        "kind": "repo",
+        "url": "https://github.com/alvarorg14/openlicensd"
+      }
+    },
+    {
+      "slug": "multicloud-gitops",
+      "title": "Multicloud GitOps Platform",
+      "summary": "A self-service workflow for deploying REST APIs on AWS and Azure.",
+      "technologies": ["Terraform", "GitOps", "Kubernetes"],
+      "featuredRank": 3,
+      "illustrationKey": "multicloud-gitops",
+      "source": { "kind": "org", "url": "https://github.com/unir-tfm-devops" }
+    }
+  ]
+}

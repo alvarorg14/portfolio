@@ -79,20 +79,26 @@ export const profileSchema = z.strictObject({
   ),
 })
 
+const experienceShape = {
+  id: slug,
+  employer: text,
+  title: text,
+  ...period,
+  highlights,
+}
+
+const orderedDateIssue = {
+  path: ['end'],
+  message: 'End date precedes the start date.',
+}
+
 export const experienceRoleSchema = z
   .strictObject({
-    id: slug,
-    employer: text,
-    title: text,
-    ...period,
-    highlights,
+    ...experienceShape,
     technologies,
     projectSlugs,
   })
-  .refine(orderedDates, {
-    path: ['end'],
-    message: 'End date precedes the start date.',
-  })
+  .refine(orderedDates, orderedDateIssue)
 
 export const educationSchema = z
   .strictObject({
@@ -104,10 +110,7 @@ export const educationSchema = z
     projectSlugs,
     url: publicUrl.optional(),
   })
-  .refine(orderedDates, {
-    path: ['end'],
-    message: 'End date precedes the start date.',
-  })
+  .refine(orderedDates, orderedDateIssue)
 
 export const certificationSchema = z.strictObject({
   id: slug,
@@ -154,17 +157,21 @@ const illustrationKey = z.enum([
   'mowercare',
 ])
 
+const projectShape = {
+  slug,
+  title: text,
+  summary: text,
+  technologies,
+  featuredRank: displayOrder.max(3).optional(),
+  illustrationKey,
+  source: projectSourceSchema,
+}
+
 export const projectSchema = z
   .strictObject({
-    slug,
-    title: text,
-    summary: text,
-    technologies,
+    ...projectShape,
     category: text,
     displayOrder,
-    featuredRank: displayOrder.max(3).optional(),
-    illustrationKey,
-    source: projectSourceSchema,
     status: z.enum(['active', 'early-stage', 'archived', 'demonstration']),
     caseStudyPath: z.string(),
   })
@@ -179,6 +186,138 @@ export const projectSchema = z
 function hasUniqueValues<T>(values: readonly T[]) {
   return new Set(values).size === values.length
 }
+
+function findCurrentRole<T extends { id: string; end: string | null }>(
+  experience: readonly T[],
+  currentRoleId: string,
+) {
+  const currentRoles = experience.filter((role) => role.end === null)
+  const [currentRole] = currentRoles
+  if (currentRoles.length === 1 && currentRole?.id === currentRoleId) {
+    return currentRole
+  }
+}
+
+const currentRoleIssue = {
+  code: 'custom' as const,
+  path: ['profile', 'currentRoleId'],
+  message: 'Reference the sole open-ended experience role.',
+}
+
+const homepageProjectSchema = z
+  .strictObject({
+    ...projectShape,
+    featuredRank: displayOrder.max(3),
+    illustrationKey: illustrationKey.extract([
+      'local-pvc-exporter',
+      'openlicensd',
+      'multicloud-gitops',
+    ]),
+  })
+  .refine(({ slug, illustrationKey }) => slug === illustrationKey, {
+    path: ['illustrationKey'],
+    message: 'The artwork key must match the project slug.',
+  })
+
+export const homepageSchema = z
+  .strictObject({
+    profile: profileSchema
+      .omit({ languages: true, links: true, headline: true })
+      .extend({
+        headline: z.tuple([text, text]),
+        introduction: text,
+        currentRoleIntro: text,
+        links: z.strictObject({
+          github: githubUrl(/^\/[\w.-]+\/?$/),
+          linkedin: publicUrl.refine(
+            (value) => URL.parse(value)?.hostname === 'www.linkedin.com',
+            'Use a public LinkedIn profile.',
+          ),
+          repositories: publicUrl.refine((value) => {
+            const url = URL.parse(value)
+            return (
+              url?.hostname === 'github.com' &&
+              /^\/[\w.-]+\/?$/.test(url.pathname) &&
+              url.search === '?tab=repositories' &&
+              !url.hash
+            )
+          }, 'Use a GitHub repositories tab.'),
+        }),
+      }),
+    experience: z
+      .array(
+        z.strictObject(experienceShape).refine(orderedDates, orderedDateIssue),
+      )
+      .min(1),
+    education: z.array(educationSchema),
+    certifications: z.array(certificationSchema),
+    projects: z.array(homepageProjectSchema).length(3),
+  })
+  .transform((homepage, ctx) => {
+    const { projects, profile, experience, education, certifications } =
+      homepage
+    const currentRole = findCurrentRole(experience, profile.currentRoleId)
+    if (!currentRole) {
+      ctx.addIssue(currentRoleIssue)
+    }
+
+    if (!hasUniqueValues(projects.map(({ featuredRank }) => featuredRank))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['projects'],
+        message: 'Feature three projects with distinct ranks 1–3.',
+      })
+    }
+    if (!hasUniqueValues(projects.map(({ slug }) => slug))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['projects'],
+        message: 'Project slugs must be unique.',
+      })
+    }
+    for (const [collection, entries] of Object.entries({
+      experience,
+      education,
+      certifications,
+    })) {
+      if (!hasUniqueValues(entries.map(({ id }) => id))) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [collection],
+          message: 'Entry IDs must be unique.',
+        })
+      }
+    }
+
+    const projectsBySlug = new Map(
+      projects.map((project) => [project.slug, project]),
+    )
+    const educationWithProjects = education.map((entry, index) => {
+      const relatedProjects = (entry.projectSlugs ?? []).flatMap(
+        (slug, position) => {
+          const project = projectsBySlug.get(slug)
+          if (project) return [project]
+          ctx.addIssue({
+            code: 'custom',
+            path: ['education', index, 'projectSlugs', position],
+            message: `Unknown project slug: ${slug}.`,
+          })
+          return []
+        },
+      )
+      return { ...entry, relatedProjects }
+    })
+
+    if (!currentRole) return z.NEVER
+    return {
+      profile,
+      currentEmployer: currentRole.employer,
+      experience,
+      education: educationWithProjects,
+      certifications,
+      projects: projects.toSorted((a, b) => a.featuredRank - b.featuredRank),
+    }
+  })
 
 export const projectManifestSchema = z
   .array(projectSchema)
@@ -229,18 +368,10 @@ export const portfolioSchema = z
     projects: projectManifestSchema,
   })
   .superRefine((portfolio, ctx) => {
-    const currentRoles = portfolio.experience.filter(
-      (role) => role.end === null,
-    )
     if (
-      currentRoles.length !== 1 ||
-      currentRoles[0]?.id !== portfolio.profile.currentRoleId
+      !findCurrentRole(portfolio.experience, portfolio.profile.currentRoleId)
     ) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['profile', 'currentRoleId'],
-        message: 'Reference the sole open-ended experience role.',
-      })
+      ctx.addIssue(currentRoleIssue)
     }
 
     const collections = [
@@ -289,3 +420,5 @@ export type Contribution = z.infer<typeof contributionSchema>
 export type Project = z.infer<typeof projectSchema>
 export type CaseStudy = z.infer<typeof caseStudySchema>
 export type Portfolio = z.infer<typeof portfolioSchema>
+export type Homepage = z.infer<typeof homepageSchema>
+export type HomepageProject = z.infer<typeof homepageProjectSchema>
