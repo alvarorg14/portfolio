@@ -24,7 +24,8 @@ test('uses local progressive enhancements in a complete browser journey', async 
   await page.getByRole('link', { name: 'Back to projects' }).click()
   const search = page.getByRole('searchbox')
   await expect(search).toBeEnabled()
-  await search.fill('pvc')
+  await search.click()
+  await search.pressSequentially('pvc')
   const pvc = page.getByRole('link', {
     name: 'Local PVC Exporter',
     exact: true,

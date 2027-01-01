@@ -59,17 +59,7 @@ test('old tabs offer an explicit reload after a missing case-study chunk', async
     ({ slug }) => slug === 'local-pvc-exporter',
   )!
   const marker = target.article.sections.overview[0]![0]!.text.slice(0, 42)
-  let chunk: string | undefined
-  for (const path of (await distributionFiles(output)).filter(
-    (path) => path.startsWith('_nuxt/') && path.endsWith('.js'),
-  )) {
-    if ((await readFile(join(output, path), 'utf8')).includes(marker)) {
-      chunk = path
-      break
-    }
-  }
-  expect(chunk).toBeDefined()
-  const url = '**/' + chunk
+  const url = await routeChunk(marker)
   let blocked = 0
   await page.route(url, (route) => {
     blocked++
@@ -98,15 +88,11 @@ test('old tabs offer an explicit reload after a missing case-study chunk', async
   ).toBeVisible()
 })
 
-test('offers a direct recovery when a lazy route stylesheet has expired', async ({
+test('offers a direct recovery when a lazy route module has expired', async ({
   page,
 }) => {
   const target = '/projects/local-pvc-exporter/'
-  const stylesheet = (await distributionFiles(output)).find((path) =>
-    /^_nuxt\/_slug_\.[\w-]+\.css$/.test(path),
-  )
-  expect(stylesheet).toBeDefined()
-  const route = '**/' + stylesheet
+  const route = await routeChunk('project-next')
   let blocked = 0
   await page.route(route, (asset) => {
     blocked++
@@ -128,3 +114,14 @@ test('offers a direct recovery when a lazy route stylesheet has expired', async 
     page.getByRole('heading', { name: 'Local PVC Exporter', exact: true }),
   ).toBeVisible()
 })
+
+async function routeChunk(marker: string) {
+  const paths = (await distributionFiles(output)).filter(
+    (path) => path.startsWith('_nuxt/') && path.endsWith('.js'),
+  )
+  for (const path of paths) {
+    if ((await readFile(join(output, path), 'utf8')).includes(marker))
+      return '**/' + path
+  }
+  throw new Error(`The build did not contain a chunk with ${marker}.`)
+}

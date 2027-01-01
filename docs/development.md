@@ -29,12 +29,13 @@ If ESLint cannot find `.nuxt/eslint.config.mjs`, run `pnpm exec nuxt prepare`. I
 
 ## CI review artifacts
 
-The CI job installs Chromium and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
+The CI job installs all three Playwright engines and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
 
 To reproduce the captures after generating, run:
 
 ```sh
-pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts portfolio-interactions-visual.spec.ts portfolio-interactions-a11y.spec.ts
+pnpm test:e2e --project=chromium homepage-visual.spec.ts portfolio-visual.spec.ts portfolio-interactions-visual.spec.ts
+pnpm test:a11y
 ```
 
 Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-visual-*` and `test-results/portfolio-interactions-vis*`. Captures use DPR 1, disabled motion, and exact 1348 × 925 desktop and 390 × 844 phone viewports in both themes. The suite also saves the homepage first viewport and a catalog empty state. Inspect the PDF in a viewer or use `pdftoppm -png -r 120 .output/public/resume.pdf resume-page` to review the printed layout.

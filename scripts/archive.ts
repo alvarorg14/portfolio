@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Readable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
 import { extract, list } from 'tar'
 import { fileManifest, sha256, validFilePath } from './distribution.ts'
 
@@ -11,11 +13,8 @@ export async function verifyArchive(
   manifest: string,
   smoke: (directory: string) => Promise<void>,
 ) {
-  assert.equal(
-    sha256(await readFile(archive)),
-    expectedDigest,
-    'Archive digest mismatch.',
-  )
+  const bytes = await readFile(archive)
+  assert.equal(sha256(bytes), expectedDigest, 'Archive digest mismatch.')
   const paths = new Set<string>()
   for (const line of manifest.trimEnd().split('\n')) {
     const match = /^[a-f0-9]{64} {2}(.+)$/.exec(line)
@@ -27,8 +26,7 @@ export async function verifyArchive(
   }
   const seen = new Set<string>()
   const invalid: string[] = []
-  await list({
-    file: archive,
+  const listing = list({
     strict: true,
     onReadEntry(entry) {
       if (
@@ -42,6 +40,7 @@ export async function verifyArchive(
       seen.add(entry.path)
     },
   })
+  await pipeline(Readable.from([bytes]), listing)
   assert.deepEqual(
     invalid,
     [],
@@ -50,7 +49,10 @@ export async function verifyArchive(
   assert.deepEqual(seen, paths, 'Archive inventory mismatch.')
   const directory = await mkdtemp(join(tmpdir(), 'portfolio-release-'))
   try {
-    await extract({ file: archive, cwd: directory, strict: true })
+    await pipeline(
+      Readable.from([bytes]),
+      extract({ cwd: directory, strict: true }),
+    )
     assert.equal(
       await fileManifest(directory),
       manifest,

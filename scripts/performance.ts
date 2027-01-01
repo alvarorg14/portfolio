@@ -190,29 +190,37 @@ try {
     const group = url === '/' ? 'home' : 'local-pvc-exporter'
     for (let run = 1; run <= 3; run++) {
       const filename = join(reports, `${group}-${run}`)
-      await command(
-        'lighthouse',
-        [
-          server.origin + url,
-          '--quiet',
-          '--output=json',
-          '--output=html',
-          `--output-path=${filename}`,
-          `--only-categories=${categories.join(',')}`,
-          '--throttling-method=simulate',
-          '--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage',
-        ],
-        {
-          env: {
-            ...process.env,
-            TMPDIR: profiles,
-            TMP: profiles,
-            TEMP: profiles,
-            CHROME_PATH: chromium.executablePath(),
-          },
-          timeout: 90_000,
-        },
-      )
+      const profile = await mkdtemp(join(profiles, 'audit-'))
+      const chrome = await chromium.launchPersistentContext(profile, {
+        executablePath: chromium.executablePath(),
+        args: ['--remote-debugging-port=0'],
+      })
+      try {
+        const [port] = (
+          await readFile(join(profile, 'DevToolsActivePort'), 'utf8')
+        ).split('\n')
+        assert(
+          port && /^\d+$/.test(port),
+          'Chromium did not expose a loopback debugging port.',
+        )
+        await command(
+          'lighthouse',
+          [
+            server.origin + url,
+            '--quiet',
+            '--output=json',
+            '--output=html',
+            `--output-path=${filename}`,
+            `--only-categories=${categories.join(',')}`,
+            '--throttling-method=simulate',
+            `--port=${port}`,
+          ],
+          { timeout: 90_000 },
+        )
+      } finally {
+        await chrome.close()
+        await rm(profile, { recursive: true, force: true })
+      }
       const audit = JSON.parse(
         await readFile(filename + '.report.json', 'utf8'),
       ) as Audit
