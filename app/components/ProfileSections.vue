@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Homepage } from '#shared/content/schema'
+import type { Homepage } from '#shared/content/views'
 
 defineProps<{
   experience: Homepage['experience']
@@ -57,15 +57,19 @@ defineProps<{
           <EditorialPeriod :start="degree.start" :end="degree.end" />
           <h3>{{ degree.title }}</h3>
           <p class="row-copy">{{ degree.issuer }}</p>
-          <a
+          <NuxtLink
             v-for="project in degree.relatedProjects"
             :key="project.slug"
             class="portfolio-text-link"
-            :href="project.source.url"
+            :to="project.path"
           >
-            Explore my GitOps thesis
-            <UIcon name="lucide:arrow-up-right" aria-hidden="true" />
-          </a>
+            {{
+              degree.id === 'devops-masters'
+                ? 'Explore my GitOps thesis'
+                : project.title
+            }}
+            <UIcon name="lucide:arrow-right" aria-hidden="true" />
+          </NuxtLink>
         </li>
       </ul>
     </div>

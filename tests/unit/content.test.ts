@@ -21,7 +21,7 @@ const illustrationKeys: Project['illustrationKey'][] = [
 
 function makeProjects(): Project[] {
   return illustrationKeys.map((illustrationKey, index) => {
-    const slug = `example-${index + 1}`
+    const slug = illustrationKey
     return {
       slug,
       title: `Example ${index + 1}`,
@@ -40,13 +40,13 @@ function makeProjects(): Project[] {
 
 const role: ExperienceRole = {
   id: 'example-role',
-  employer: 'Example employer',
+  employerId: 'example-employer',
   title: 'Example role',
   start: '2025-10',
   end: null,
   highlights: ['Example highlight.'],
   technologies: ['Example technology'],
-  projectSlugs: ['example-1'],
+  projectSlugs: ['local-pvc-exporter'],
 }
 
 function makePortfolio(): Portfolio {
@@ -54,13 +54,20 @@ function makePortfolio(): Portfolio {
     profile: {
       displayName: 'Example Name',
       location: 'Example City',
-      headline: 'Example headline',
+      headline: ['Example headline', 'Example specialty'],
+      introduction: 'Example introduction.',
+      currentRoleIntro: 'Currently at',
       currentRoleId: role.id,
-      links: [{ label: 'GitHub', url: 'https://github.com/example' }],
+      links: {
+        github: 'https://github.com/example',
+        linkedin: 'https://www.linkedin.com/in/example/',
+        portfolio: 'https://alvarorg.com/',
+      },
       about: ['Example paragraph.'],
       avatarPath: '/images/portrait.webp',
       languages: [{ name: 'English' }],
     },
+    employers: { 'example-employer': 'Example employer' },
     experience: [role],
     education: [],
     certifications: [],

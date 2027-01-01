@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { HomepageProject } from '#shared/content/schema'
+import type { ProjectCard } from '#shared/content/views'
 
-defineProps<{ projects: HomepageProject[]; repositoriesUrl: string }>()
+defineProps<{ projects: ProjectCard[] }>()
 </script>
 
 <template>
@@ -16,14 +16,14 @@ defineProps<{ projects: HomepageProject[]; repositoriesUrl: string }>()
         <h2 id="projects-heading" class="portfolio-heading">
           Featured projects
         </h2>
-        <a class="portfolio-text-link" :href="repositoriesUrl">
+        <NuxtLink class="portfolio-text-link" to="/projects/">
           <UIcon name="lucide:grid-2x2" aria-hidden="true" />
-          All projects on GitHub
-        </a>
+          All projects
+        </NuxtLink>
       </div>
-      <ul class="projects-grid">
+      <ul class="portfolio-project-grid featured-grid">
         <li v-for="project in projects" :key="project.slug">
-          <ProjectCard :project="project" />
+          <ProjectCard :project="project" heading="h3" />
         </li>
       </ul>
     </div>
@@ -44,18 +44,12 @@ defineProps<{ projects: HomepageProject[]; repositoriesUrl: string }>()
   margin-block-end: 0.75rem;
 }
 
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--portfolio-card-gap);
-}
-
 @media (max-width: 780px) {
   #projects {
     padding-block-start: 1.875rem;
   }
 
-  .projects-grid {
+  .featured-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 

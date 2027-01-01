@@ -1,35 +1,41 @@
-import { existsSync } from 'node:fs'
 import { addTemplate } from 'nuxt/kit'
-import homepageContent from './content/en/homepage.json'
-import { homepageSchema } from './shared/content/schema'
+import { loadContent } from './scripts/content.ts'
+
+const { identity, homepage, catalog, resume, details, routes } = loadContent()
 
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
     '@nuxt/ui',
-    function homepageData() {
+    function portfolioData() {
+      const templates = [
+        ['identity', identity, "PortfolioViews['identity']"],
+        ['homepage', homepage, 'Homepage'],
+        ['catalog', catalog, "PortfolioViews['catalog']"],
+        ['resume', resume, 'Resume'],
+        ...details.map((detail) => [
+          `case-${detail.slug}`,
+          detail,
+          'ProjectDetail',
+        ]),
+      ] as const
+      for (const [name, data, type] of templates) {
+        addTemplate({
+          filename: `${name}.ts`,
+          write: true,
+          getContents: () =>
+            `export default ${JSON.stringify(data)} satisfies import('#shared/content/views').${type}\n`,
+        })
+      }
       addTemplate({
-        filename: 'homepage.ts',
+        filename: 'case-loaders.ts',
         write: true,
-        getContents: () => {
-          const homepage = homepageSchema.parse(homepageContent)
-          const assets = [
-            homepage.profile.avatarPath,
-            ...homepage.projects.map(
-              ({ illustrationKey }) =>
-                `/images/projects/${illustrationKey}.svg`,
-            ),
-          ]
-          for (const asset of assets) {
-            if (!existsSync(new URL(`./public${asset}`, import.meta.url))) {
-              throw new Error(`Missing homepage asset: ${asset}`)
-            }
-          }
-          return `export default ${JSON.stringify(homepage)} satisfies import('#shared/content/schema').Homepage\n`
-        },
+        getContents: () =>
+          `export default {\n${details.map(({ slug }) => `  ${JSON.stringify(slug)}: () => import('./case-${slug}').then((module) => module.default),`).join('\n')}\n} satisfies Record<string, () => Promise<import('#shared/content/views').ProjectDetail>>\n`,
       })
     },
   ],
+  watch: ['content/en/**/*.json', 'content/en/projects/*.md'],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: false },
   ssr: true,
@@ -65,7 +71,7 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       failOnError: true,
-      routes: ['/'],
+      routes,
       ignore: ['/200.html'],
     },
   },

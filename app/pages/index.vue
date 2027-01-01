@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import homepage from '#build/homepage'
+import identity from '#build/identity'
+
+useHead({ link: [{ rel: 'canonical', href: identity.siteUrl }] })
 
 useSeoMeta({
   title: `${homepage.profile.displayName} — ${homepage.profile.headline.join(', ')}`,
@@ -13,10 +16,8 @@ useSeoMeta({
       :profile="homepage.profile"
       :current-employer="homepage.currentEmployer"
     />
-    <FeaturedProjects
-      :projects="homepage.projects"
-      :repositories-url="homepage.profile.links.repositories"
-    />
+    <FeaturedProjects :projects="homepage.projects" />
+    <OpenSourceSection :contributions="homepage.contributions" />
     <ProfileSections
       :experience="homepage.experience"
       :education="homepage.education"

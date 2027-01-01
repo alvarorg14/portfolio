@@ -15,10 +15,12 @@
     "format": "prettier --write .",
     "typecheck": "nuxt typecheck && tsc --project tsconfig.tests.json",
     "test:unit": "vitest run",
-    "generate": "nuxt generate",
+    "generate": "node scripts/generate.ts",
     "preview:static": "sirv .output/public --host 127.0.0.1 --port 4173",
     "test:e2e": "playwright test",
-    "check": "pnpm lint && pnpm typecheck && pnpm test:unit && pnpm generate && pnpm test:e2e"
+    "check": "pnpm lint && pnpm typecheck && pnpm content:check && pnpm test:unit && pnpm generate && pnpm verify:dist && pnpm test:e2e",
+    "content:check": "node scripts/check-content.ts",
+    "verify:dist": "node scripts/verify-dist.ts"
   },
   "dependencies": {
     "@nuxt/ui": "4.13.3",

@@ -1,0 +1,98 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
+import {
+  fixedPages,
+  homeAnchors,
+  projectPath,
+} from '../shared/content/paths.ts'
+import {
+  homepageCopySchema,
+  portfolioSchema,
+} from '../shared/content/schema.ts'
+import {
+  articleSections,
+  selectPortfolio,
+  type ProjectDetail,
+} from '../shared/content/views.ts'
+import { compileStudy } from './markdown.ts'
+
+export const root = fileURLToPath(new URL('../', import.meta.url))
+
+export function loadContent(directory = root) {
+  const locale = join(directory, 'content/en')
+  const read = (file: string) => readFileSync(join(locale, file), 'utf8')
+  const portfolio = portfolioSchema.parse(JSON.parse(read('portfolio.json')))
+  const copy = homepageCopySchema.parse(JSON.parse(read('homepage.json')))
+  const views = selectPortfolio(portfolio, copy)
+  const { sortedProjects, catalog } = views
+  const routes = [...fixedPages, ...catalog.cards.map(({ path }) => path)]
+  const targets = new Map<string, ReadonlySet<string>>([
+    ['/', new Set(homeAnchors)],
+    [
+      '/projects/',
+      new Set([
+        'home',
+        'main-content',
+        ...catalog.cards.map(({ slug }) => `project-${slug}`),
+      ]),
+    ],
+    ['/resume/', new Set(['home', 'main-content'])],
+    ['/resume.pdf', new Set()],
+  ])
+  const caseFiles = new Set(sortedProjects.map(({ slug }) => `${slug}.md`))
+  const files = readdirSync(join(locale, 'projects'), { withFileTypes: true })
+  for (const file of files) {
+    if (!file.isFile() || !caseFiles.delete(file.name)) {
+      throw new Error(`Unexpected case-study file: projects/${file.name}`)
+    }
+  }
+  if (caseFiles.size)
+    throw new Error(`Missing case-study files: ${[...caseFiles].join(', ')}`)
+
+  const assets = [
+    portfolio.profile.avatarPath,
+    ...sortedProjects.map(
+      ({ illustrationKey }) => `/images/projects/${illustrationKey}.svg`,
+    ),
+  ]
+  for (const asset of assets) {
+    if (
+      !statSync(join(directory, 'public', asset), {
+        throwIfNoEntry: false,
+      })?.isFile()
+    ) {
+      throw new Error(`Missing portfolio asset: ${asset}`)
+    }
+  }
+
+  for (const { slug } of sortedProjects) {
+    targets.set(
+      projectPath(slug),
+      new Set([
+        'home',
+        'main-content',
+        'evidence',
+        ...articleSections.map(([key]) =>
+          key === 'tradeOff' ? 'trade-off' : key,
+        ),
+      ]),
+    )
+  }
+  const details = sortedProjects.map((project, index): ProjectDetail => {
+    const card = catalog.cards[index]!
+    const { path, title } = catalog.cards[(index + 1) % catalog.cards.length]!
+    return {
+      ...card,
+      source: project.source,
+      status: project.status,
+      article: compileStudy(
+        read(project.caseStudyPath),
+        project.caseStudyPath,
+        targets,
+      ),
+      next: { path, title },
+    }
+  })
+  return { ...views, details, routes }
+}

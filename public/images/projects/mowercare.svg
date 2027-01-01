@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" color="#a3da7b" style="--shine:#dcffc1">
+  <defs>
+    <radialGradient id="wash" cy=".62" r=".65">
+      <stop stop-color="#a3da7b" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#a3da7b" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M-24 0L24 24 72 0M-24 24L24 0 72 24" fill="none" stroke="#a3da7b" stroke-width=".7" opacity=".18"/>
+    </pattern>
+  </defs>
+  <rect width="400" height="180" fill="#0b111c"/>
+  <rect width="400" height="180" fill="url(#wash)"/>
+  <rect width="400" height="180" fill="url(#grid)"/>
+  <path d="M0 72h53l94 47m-147 5h38l48-24m264-24h-30l-72 36m152 31h-47l-46-23M400 48h-31l-56 29" fill="none" stroke="currentColor" opacity=".42"/>
+  <g fill="currentColor" opacity=".7"><circle cx="53" cy="72" r="2"/><circle cx="38" cy="124" r="2"/><circle cx="350" cy="76" r="2"/><circle cx="353" cy="143" r="2"/><circle cx="369" cy="48" r="2"/></g>
+<defs><g id="mower">
+<path d="M-25 11L4-4l26 13-27 14z" fill="#192b24" stroke="currentColor"/>
+<path d="M-25 11v9l28 14 27-14V9M3 23v11" fill="#10201d" stroke="currentColor"/>
+<path d="M-18 10V3L4-8l18 9v8L2 19z" fill="#263e30" stroke="currentColor"/>
+<path d="M-18 3L2 13l20-12M2 13v6" fill="none" stroke="currentColor" opacity=".75"/>
+<path d="M11 24l5-3m4-2 5-3" stroke="var(--shine)" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M-23 20l5 3v6l-5-3zM-8 28l5 3v6l-5-3z" fill="#0c121d" stroke="currentColor"/>
+</g></defs>
+<path d="M90 105l104-52 120 60-104 53z" fill="#14211e" stroke="currentColor" opacity=".8"/>
+<path d="M90 105v8l120 61 104-53v-8m-104 53v8" fill="#0c121d" stroke="currentColor" opacity=".6"/>
+<path d="M119 107l77-39 87 44-77 39m-70-36 69 35m-44-48 69 35m-44-48 69 35" fill="none" stroke="currentColor" stroke-dasharray="3 5" opacity=".53"/>
+<use href="#mower" x="195" y="61"/>
+<use href="#mower" x="246" y="91"/>
+<use href="#mower" x="153" y="98"/>
+<path d="M181 44q13-12 26 0m-22 4q9-8 18 0" fill="none" stroke="var(--shine)" stroke-linecap="round"/>
+</svg>

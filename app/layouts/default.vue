@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import homepage from '#build/homepage'
+import identity from '#build/identity'
 
 const theme = ref<'dark' | 'light'>('dark')
 
@@ -30,6 +30,6 @@ function toggleTheme() {
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <SiteFooter :display-name="homepage.profile.displayName" />
+    <SiteFooter :display-name="identity.displayName" />
   </div>
 </template>

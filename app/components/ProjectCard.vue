@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import type { HomepageProject } from '#shared/content/schema'
+import type { ProjectCard } from '#shared/content/views'
 
-defineProps<{ project: HomepageProject }>()
+defineProps<{ project: ProjectCard; heading: 'h2' | 'h3' }>()
 </script>
 
 <template>
-  <a
+  <NuxtLink
     class="portfolio-card project-card"
-    :href="project.source.url"
+    :to="project.path"
+    :prefetch="false"
     :aria-labelledby="`project-${project.slug}`"
   >
     <img
@@ -18,18 +19,22 @@ defineProps<{ project: HomepageProject }>()
       loading="lazy"
     />
     <div class="project-details">
-      <h3 :id="`project-${project.slug}`">
+      <component
+        :is="heading"
+        :id="`project-${project.slug}`"
+        class="project-title"
+      >
         {{ project.title }}
-        <UIcon name="lucide:arrow-up-right" aria-hidden="true" />
-      </h3>
+        <UIcon name="lucide:arrow-right" aria-hidden="true" />
+      </component>
       <p>{{ project.summary }}</p>
-      <ul class="portfolio-meta project-tags" aria-label="Technologies">
+      <ul class="portfolio-meta portfolio-tags" aria-label="Technologies">
         <li v-for="technology in project.technologies" :key="technology">
           {{ technology }}
         </li>
       </ul>
     </div>
-  </a>
+  </NuxtLink>
 </template>
 
 <style scoped>
@@ -61,7 +66,7 @@ defineProps<{ project: HomepageProject }>()
   padding: clamp(0.85rem, 1.5vw, 1.25rem);
 }
 
-.project-details h3 {
+.project-title {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -71,7 +76,7 @@ defineProps<{ project: HomepageProject }>()
   line-height: 1.35;
 }
 
-.project-details h3 .iconify {
+.project-title .iconify {
   flex: none;
   color: var(--portfolio-accent);
 }
@@ -83,18 +88,7 @@ defineProps<{ project: HomepageProject }>()
   line-height: 1.55;
 }
 
-.project-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.portfolio-tags {
   margin-block-start: auto;
-  font-size: 0.75rem;
-}
-
-.project-tags li {
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--portfolio-divider);
-  border-radius: 0.35rem;
-  background: var(--portfolio-secondary);
 }
 </style>

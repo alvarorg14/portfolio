@@ -40,11 +40,17 @@
   --portfolio-meta-size: clamp(0.8125rem, 0.77rem + 0.2vw, 0.9375rem);
   --portfolio-card-radius: 0.875rem;
   --portfolio-card-gap: 1.375rem;
+  --portfolio-reading-width: 70ch;
+  --portfolio-print-text: #142031;
+  --portfolio-print-muted: #253044;
+  --portfolio-print-link: #1b469b;
+  --portfolio-print-divider: #a7b3c5;
   --portfolio-button-height: 2.9375rem;
   --portfolio-button-radius: 0.5625rem;
   --portfolio-button-gap: 0.625rem;
   --portfolio-icon-size: 1.125rem;
   --portfolio-target-size: 2.75rem;
+  --portfolio-field-outline: #65748b;
   --portfolio-duration: 175ms;
   --portfolio-card-lift: 0.25rem;
   --portfolio-layer-lift: 0.4375rem;
