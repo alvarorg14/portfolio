@@ -1,0 +1,50 @@
+{
+  "title": "Journey to Kubestronaut",
+  "programUrl": "https://www.cncf.io/training/kubestronaut/",
+  "requirementsUrl": "https://www.cncf.io/training/kubestronaut/kubestronaut-faq/",
+  "requirementsReviewedOn": "2027-01-02",
+  "studyFocus": "cka",
+  "milestones": [
+    {
+      "id": "ckad",
+      "focus": "Deploy and troubleshoot applications."
+    },
+    {
+      "id": "cka",
+      "title": "Certified Kubernetes Administrator",
+      "programUrl": "https://www.cncf.io/training/certification/cka/",
+      "focus": "Operate clusters and diagnose failures."
+    },
+    {
+      "id": "cks",
+      "title": "Certified Kubernetes Security Specialist",
+      "programUrl": "https://www.cncf.io/training/certification/cks/",
+      "focus": "Secure clusters and workloads."
+    },
+    {
+      "id": "kcna",
+      "title": "Kubernetes and Cloud Native Associate",
+      "programUrl": "https://www.cncf.io/training/certification/kcna/",
+      "focus": "Understand cloud native architecture and orchestration."
+    },
+    {
+      "id": "kcsa",
+      "title": "Kubernetes and Cloud Native Security Associate",
+      "programUrl": "https://www.cncf.io/training/certification/kcsa/",
+      "focus": "Recognize risks across the cloud native stack."
+    },
+    {
+      "id": "ckne",
+      "title": "Certified Kubernetes Network Engineer",
+      "programUrl": "https://www.cncf.io/training/certification/ckne/",
+      "focus": "Design and troubleshoot Kubernetes networking."
+    }
+  ],
+  "requirements": [
+    { "ids": ["ckad", "cka", "cks", "kcna", "kcsa"] },
+    {
+      "effectiveFrom": "2027-02-15",
+      "ids": ["ckad", "cka", "cks", "kcna", "kcsa", "ckne"]
+    }
+  ]
+}

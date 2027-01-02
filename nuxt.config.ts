@@ -12,6 +12,9 @@ const {
   previews,
   layers,
   details,
+  certificationCards,
+  certificationDetails,
+  journey,
   routes,
 } = content
 
@@ -25,6 +28,14 @@ export default defineNuxtConfig({
         ['homepage', homepage, 'Homepage'],
         ['catalog', catalog, "PortfolioViews['catalog']"],
         ['resume', resume, 'Resume'],
+        ['certification-links', resume.certifications, 'CertificationLink[]'],
+        ['certification-cards', certificationCards, 'CertificationCard[]'],
+        ['certification-journey', journey, 'CertificationJourney'],
+        ...certificationDetails.map((detail) => [
+          `credential-${detail.id}`,
+          detail,
+          'CertificationDetail',
+        ]),
         ['project-previews', previews, 'ProjectPreview[]'],
         ['layers', layers, 'Layer[]'],
         [
@@ -69,12 +80,19 @@ export default defineNuxtConfig({
         getContents: () =>
           `export default {\n${details.map(({ slug }) => `  ${JSON.stringify(slug)}: () => import('./case-${slug}').then((module) => module.default),`).join('\n')}\n} satisfies Record<string, () => Promise<import('#shared/content/views').ProjectDetail>>\n`,
       })
+      addTemplate({
+        filename: 'certification-loaders.ts',
+        write: true,
+        getContents: () =>
+          `export default {\n${certificationDetails.map(({ id }) => `  ${JSON.stringify(id)}: () => import('./credential-${id}').then((module) => module.default),`).join('\n')}\n} satisfies Record<string, () => Promise<import('#shared/content/views').CertificationDetail>>\n`,
+      })
     },
   ],
   watch: [
     'content/en/**/*.json',
     'content/en/projects/*.md',
     'public/images/platform-stack.svg',
+    'public/images/certifications/*.svg',
     snapshotPath,
   ],
   css: ['~/assets/css/main.css'],

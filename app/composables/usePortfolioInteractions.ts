@@ -1,5 +1,6 @@
 import type { InjectionKey } from 'vue'
 import type { LayerMarker } from '#shared/content/schema'
+import { certificationCatalogPath, journeyPath } from '#shared/content/paths'
 import {
   restoreTheme,
   saveTheme,
@@ -139,7 +140,11 @@ export function providePortfolioInteractions() {
     closeMobile()
     recall.value = []
     selectAnchor(to.hash)
-    if (!focusDestination && to.path === '/' && from.path !== '/' && to.hash) {
+    const homeAnchor = to.path === '/' && from.path !== '/' && to.hash
+    const journeyAnchor =
+      from.path !== certificationCatalogPath &&
+      to.path + to.hash === journeyPath
+    if (!focusDestination && (homeAnchor || journeyAnchor)) {
       focusDestination = to.fullPath
     }
   })

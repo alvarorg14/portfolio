@@ -146,6 +146,7 @@ it('projects approved copy and empty contributions and supports future populated
     populated.identity.displayName,
     'dark',
     populated.identity.hasContributions,
+    populated.resume.certifications,
   )
   expect(
     searchPalette(groups, 'open source')[0]?.options[0]?.destination,

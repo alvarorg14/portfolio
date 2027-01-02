@@ -39,6 +39,12 @@ for (const theme of ['dark', 'light']) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await scan(route)
     }
+    await page.goto('/certifications/#kubestronaut')
+    await page.getByLabel('CKA · In progress', { exact: true }).click()
+    await expect(
+      page.getByRole('link', { name: 'Official program for CKA', exact: true }),
+    ).toBeVisible()
+    await scan('expanded certification milestone')
 
     await page.goto('/')
     await page.getByText('All projects', { exact: true }).click()

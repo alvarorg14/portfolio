@@ -28,7 +28,12 @@ async function navigateClient(page: Page, destination: string) {
 test('replaces client metadata with the branded missing state and recovers on refresh', async ({
   page,
 }) => {
-  for (const missing of ['/projects/nonexistent/', '/other/missing/']) {
+  for (const missing of [
+    '/projects/nonexistent/',
+    '/certifications/cka/',
+    '/certifications/CKAD/',
+    '/other/missing/',
+  ]) {
     await page.goto('/projects/local-pvc-exporter/')
     await expect(
       page.getByRole('button', { name: 'Quick access' }),
@@ -50,6 +55,31 @@ test('replaces client metadata with the branded missing state and recovers on re
     await page.getByRole('link', { name: 'View projects' }).click()
     await expect(page).toHaveURL('/projects/')
   }
+})
+
+test('recovers when a known certification detail chunk is unavailable', async ({
+  page,
+}) => {
+  const [detail] = loadContent().certificationDetails
+  const url = await routeChunk(detail!.preparation!.slice(0, 40))
+  let blocked = 0
+  await page.route(url, (route) => {
+    blocked++
+    return route.fulfill({ status: 404 })
+  })
+  await page.goto('/certifications/')
+  await page.getByRole('link', { name: 'View details for CKAD' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Page temporarily unavailable' }),
+  ).toBeVisible()
+  const retry = page.getByRole('link', { name: 'Reload page' })
+  await expect(retry).toHaveAttribute('href', detail!.path)
+  expect(blocked).toBeGreaterThan(0)
+  await page.unroute(url)
+  await retry.click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: detail!.title }),
+  ).toBeVisible()
 })
 
 test('old tabs offer an explicit reload after a missing case-study chunk', async ({

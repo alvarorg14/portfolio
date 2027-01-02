@@ -1,5 +1,6 @@
 import { normalizeSearch } from './catalog.ts'
 import { displayDate, displayPeriod } from './editorial-date.ts'
+import { journeyPath } from './paths.ts'
 import type { ProjectCard, Resume } from './views.ts'
 
 const simple = [
@@ -158,11 +159,16 @@ export function terminalOutput(
       ]
     case 'certifications':
       return [
-        list(
-          resume.certifications.map(({ title, issuer, issued }) => ({
-            text: `${title} · ${issuer} · ${displayDate(issued)}`,
+        list([
+          ...resume.certifications.map(({ title, issuer, issued, path }) => ({
+            text: `${issuer} · ${displayDate(issued)}`,
+            link: { label: title, href: path },
           })),
-        ),
+          {
+            text: '',
+            link: { label: 'Journey to Kubestronaut', href: journeyPath },
+          },
+        ]),
       ]
     case 'projects':
       return [projectList(projects)]

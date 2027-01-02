@@ -6,7 +6,7 @@ Start with the exact Node.js and pnpm versions in the [README](../README.md). Ru
 
 | Path                             | Responsibility                                                                          |
 | -------------------------------- | --------------------------------------------------------------------------------------- |
-| `app/layouts/`, `app/pages/`     | Shared layout and nine prerendered pages                                                |
+| `app/layouts/`, `app/pages/`     | Shared layout and prerendered pages                                                     |
 | `app/components/`                | Homepage, shared project cards, navigation, and printable résumé document               |
 | `app/assets/css/`                | Fonts, theme tokens, reusable styles, and A4 print rules                                |
 | `content/en/`, `shared/content/` | Editorial records, schemas, case studies, and typed view selectors                      |
@@ -21,7 +21,7 @@ Start with the exact Node.js and pnpm versions in the [README](../README.md). Ru
 1. Run `pnpm install --frozen-lockfile`. The postinstall hook runs `nuxt prepare` to generate build modules, TypeScript settings and ESLint configuration.
 2. Install the three browser engines with `pnpm exec playwright install --with-deps chromium firefox webkit`. Install Poppler’s `pdfinfo`, `pdftotext` and `pdftoppm` for output verification and review.
 3. Run `pnpm dev` for live editing, `pnpm content:check` for authoring checks, and `pnpm format` before linting.
-4. Run `pnpm generate` to prerender the nine routes and generate `.output/public/resume.pdf` from the generated résumé page. The PDF uses Chromium and a temporary loopback-only server on an available port. Use the generated site to try the PDF download.
+4. Run `pnpm generate` to prerender the validated routes and generate `.output/public/resume.pdf` from the generated résumé page. The PDF uses Chromium and a temporary loopback-only server on an available port. Use the generated site to try the PDF download.
 5. Run `pnpm preview:static` to browse `.output/public/`. Unknown paths return HTTP 404. Stop the preview before running `pnpm test:e2e`, which starts its own preview on port 4173.
 6. Run `pnpm check` to reproduce CI locally. It lints, type-checks, validates content, runs unit tests, generates once, verifies the output, then runs Chromium in desktop and Pixel 7 profiles, focused Firefox and mobile WebKit journeys, accessibility, visual and CSP checks, Lighthouse and archive verification. Run `git diff --check` before requesting review.
 
@@ -51,7 +51,7 @@ The terminal accepts the following local commands. Spaces and letter case are fl
 | Command                                                                        | Output                                                                          |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
 | `help`, `whoami`, `contact`                                                    | Usage, public profile and public contact links                                  |
-| `experience`, `skills`, `certifications`                                       | Résumé roles, grouped skills and earned credentials                             |
+| `experience`, `skills`, `certifications`                                       | Résumé roles, grouped skills and links to earned credentials and the journey    |
 | `projects`, `projects --filter <technology>`                                   | All projects or matches for a complete technology tag, including multiword tags |
 | `kubectl get projects`, `kubectl get experience`, `kubectl get certifications` | Aliases for the corresponding lists                                             |
 | `kubectl describe project <slug>`                                              | Summary, technologies and the case-study link                                   |

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import identity from '#build/identity'
 import { primaryActivation } from '#shared/content/interactions'
+import { certificationCatalogPath } from '#shared/content/paths'
 
 const route = useRoute()
 const {
@@ -18,6 +19,11 @@ const sections = [
   { id: 'home', label: 'Home', path: '/' },
   { id: 'projects', label: 'Projects', path: '/projects/' },
   { id: 'experience', label: 'Experience', path: '/#experience' },
+  {
+    id: 'certifications',
+    label: 'Certifications',
+    path: certificationCatalogPath,
+  },
   { id: 'education', label: 'Education', path: '/#education' },
   { id: 'about', label: 'About', path: '/#about' },
 ]
@@ -25,6 +31,7 @@ const tracked = [
   ['projects', 'projects'],
   ...(identity.hasContributions ? [['open-source', 'projects'] as const] : []),
   ['experience', 'experience'],
+  ['certifications', 'certifications'],
   ['education', 'education'],
   ['about', 'about'],
   ['contact', 'about'],
@@ -40,6 +47,8 @@ let anchorPinned = false
 function current(id: string) {
   if (isHome.value && active.value === id) return 'location'
   if (id === 'projects' && /^\/projects(?:\/|$)/.test(route.path)) return 'page'
+  if (id === 'certifications' && /^\/certifications(?:\/|$)/.test(route.path))
+    return 'page'
 }
 
 function closeMenu() {
@@ -267,6 +276,7 @@ onMounted(() => {
 
 <style scoped>
 .site-header {
+  container-type: inline-size;
   position: relative;
   z-index: 2;
   border-block-end: 1px solid var(--portfolio-divider);
@@ -332,17 +342,17 @@ onMounted(() => {
   font: 0.75rem var(--font-mono);
   white-space: nowrap;
 }
-@media (min-width: 1151px) {
+@container (width > 1150px) {
   .quick-access-control {
     padding-inline: 0.65rem;
   }
 }
-@media (max-width: 1150px) {
+@container (width <= 1150px) {
   .quick-access-control kbd {
     display: none;
   }
 }
-@media (780px < width <= 900px) {
+@container (780px < width <= 900px) {
   .primary-nav ul {
     gap: 1rem;
   }
@@ -353,7 +363,7 @@ onMounted(() => {
   display: none;
 }
 
-@media (max-width: 780px) {
+@container (width <= 780px) {
   .header-layout {
     grid-template-columns: 1fr auto auto;
     grid-template-rows: calc(var(--portfolio-header-height) - 1px) auto;

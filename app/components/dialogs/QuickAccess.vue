@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import identity from '#build/identity'
 import catalog from '#build/catalog'
+import certifications from '#build/certification-links'
 import { resumeFilename } from '#shared/content/interactions'
 import {
   paletteIndex,
@@ -21,6 +22,7 @@ const groups = computed(() =>
       identity.displayName,
       theme.value,
       identity.hasContributions,
+      certifications,
     ),
     query.value,
   ),
