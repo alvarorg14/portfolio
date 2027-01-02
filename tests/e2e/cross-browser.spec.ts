@@ -68,7 +68,7 @@ test('uses local progressive enhancements in a complete browser journey', async 
     await expect(menu).toBeFocused()
   }
   await page.goto('/')
-  await page.getByRole('button', { name: 'AI inference' }).click()
+  await page.getByRole('button', { name: 'L2 AI Infrastructure' }).click()
   await expect(
     dialog.getByRole('link', { name: 'View my experience' }),
   ).toBeVisible()

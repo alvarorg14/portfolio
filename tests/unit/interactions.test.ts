@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { loadContent } from '../../scripts/content'
+import { readStackGeometry } from '../../scripts/platform-stack'
 import { layerCopySchema } from '../../shared/content/schema'
 import { selectLayers } from '../../shared/content/views'
 import { paletteIndex, searchPalette } from '../../shared/content/palette'
@@ -39,25 +40,84 @@ test('projects preview the canonical cards and verified sources without article 
   ).toBe('org')
 })
 
-test('resolves all layer destinations and rejects duplicates and broken references', () => {
-  expect(data.layers.map(({ href }) => href)).toEqual([
-    '/projects/multicloud-gitops/',
-    '/#experience',
-    '/projects/local-pvc-exporter/',
+test('keeps canonical layer labels, technology order and destinations even when shuffled', () => {
+  const shuffled = layerCopySchema.parse(layerCopy.toReversed())
+  const layers = selectLayers(shuffled, data)
+  expect(
+    layers.map(({ marker, title, shortTitle, technologies, action, href }) => [
+      marker,
+      title,
+      shortTitle ?? title,
+      technologies,
+      action,
+      href,
+    ]),
+  ).toEqual([
+    [
+      'l3',
+      'Developer Platform',
+      'Developer Platform',
+      ['GitHub', 'GitHub Actions', 'Argo CD', 'Sonar', 'JFrog', 'Backstage'],
+      'Explore Multicloud GitOps',
+      '/projects/multicloud-gitops/',
+    ],
+    [
+      'l2',
+      'AI Infrastructure',
+      'AI Infrastructure',
+      ['vLLM', 'LiteLLM', 'GPUs'],
+      'View my experience',
+      '/#experience',
+    ],
+    [
+      'l1',
+      'Infrastructure & Observability',
+      'Infrastructure',
+      ['Kubernetes', 'Terraform', 'Prometheus', 'Grafana'],
+      'Explore Local PVC Exporter',
+      '/projects/local-pvc-exporter/',
+    ],
+    [
+      'l0',
+      'Cloud & Bare Metal',
+      'Cloud & Bare Metal',
+      ['AWS', 'Google Cloud (GCP)', 'Bare metal'],
+      'View my experience',
+      '/#experience',
+    ],
   ])
+  expect(layers).toEqual(data.layers)
+  expect(layers.every(({ contribution }) => !contribution)).toBe(true)
+  expect(readStackGeometry().plates.map(({ marker }) => marker)).toEqual([
+    'l0',
+    'l1',
+    'l2',
+    'l3',
+  ])
+})
+
+test('rejects invalid layers and broken destinations', () => {
   const copy = layerCopySchema.parse(layerCopy)
-  expect(() => layerCopySchema.parse([copy[0], copy[0], copy[2]])).toThrow(
+  expect(() => layerCopySchema.parse(copy.slice(0, 3))).toThrow()
+  expect(() => layerCopySchema.parse([copy[0], ...copy.slice(0, 3)])).toThrow(
     'unique',
   )
-  expect(() =>
-    layerCopySchema.parse([{ ...copy[0], narrative: ' ' }, ...copy.slice(1)]),
-  ).toThrow()
-  expect(() =>
-    layerCopySchema.parse([
-      { ...copy[0], destination: { kind: 'link' } },
-      ...copy.slice(1),
-    ]),
-  ).toThrow()
+  for (const invalid of [
+    { marker: 'l4' },
+    { title: '' },
+    { shortTitle: ' ' },
+    { shortTitle: 1 },
+    { narrative: ' ' },
+    { action: '' },
+    { technologies: [] },
+    { technologies: [' '] },
+    { destination: { kind: 'link' } },
+    { unknownField: true },
+  ]) {
+    expect(() =>
+      layerCopySchema.parse([{ ...copy[0], ...invalid }, ...copy.slice(1)]),
+    ).toThrow()
+  }
   for (const destination of [
     { kind: 'section', id: 'projects' },
     { kind: 'section', id: 'https://example.com' },

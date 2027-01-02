@@ -153,15 +153,21 @@ it('projects approved copy and empty contributions and supports future populated
     kind: 'link',
     href: '/#open-source',
   })
-  const copyWithContribution = layerCopySchema.parse([
-    layers[0],
-    {
-      ...layers[1],
-      destination: { kind: 'contribution', id: contribution.id },
-    },
-    layers[2],
-  ])
-  expect(selectLayers(copyWithContribution, populated)[1]).toMatchObject({
+  const copyWithContribution = layerCopySchema.parse(
+    layers.map((layer) =>
+      layer.marker === 'l2'
+        ? {
+            ...layer,
+            destination: { kind: 'contribution', id: contribution.id },
+          }
+        : layer,
+    ),
+  )
+  expect(
+    selectLayers(copyWithContribution, populated).find(
+      ({ marker }) => marker === 'l2',
+    ),
+  ).toMatchObject({
     href: '/#open-source',
     contribution,
   })

@@ -1,26 +1,42 @@
 [
   {
-    "marker": "l0",
-    "title": "Kubernetes",
-    "narrative": "A rollout starts with a change to the desired state in Git. Argo CD reconciles the cluster with that change. I check whether the new pods become ready and whether the service stays healthy before treating the rollout as complete.",
-    "technologies": ["Kubernetes", "Helm", "Argo CD"],
+    "marker": "l3",
+    "title": "Developer Platform",
+    "narrative": "I use GitHub Actions to automate builds and checks, Sonar to review code quality and JFrog to manage artifacts. Argo CD reconciles deployments with Git. Backstage gives developers a place to find services, owners and documentation.",
+    "technologies": [
+      "GitHub",
+      "GitHub Actions",
+      "Argo CD",
+      "Sonar",
+      "JFrog",
+      "Backstage"
+    ],
     "action": "Explore Multicloud GitOps",
     "destination": { "kind": "project", "slug": "multicloud-gitops" }
   },
   {
-    "marker": "l1",
-    "title": "AI inference",
-    "narrative": "A gateway routes a request to a model server. The server can batch requests to use the GPU efficiently. Waiting for a batch can also delay the first token, so I look at queue time alongside time to first token.",
-    "technologies": ["LiteLLM", "vLLM", "GPUs"],
+    "marker": "l2",
+    "title": "AI Infrastructure",
+    "narrative": "A gateway routes inference requests to model servers. Batching can improve GPU utilization, but waiting for a batch can delay the first token. I compare queue time with time to first token to understand where latency comes from.",
+    "technologies": ["vLLM", "LiteLLM", "GPUs"],
     "action": "View my experience",
     "destination": { "kind": "section", "id": "experience" }
   },
   {
-    "marker": "l2",
-    "title": "Compute",
-    "narrative": "Two local volumes can share a filesystem. The node tells me how much space remains, while per-claim usage tells me which workload is growing. I need both signals to investigate disk pressure.",
-    "technologies": ["GKE", "Prometheus", "Grafana"],
+    "marker": "l1",
+    "title": "Infrastructure & Observability",
+    "shortTitle": "Infrastructure",
+    "narrative": "I use Terraform to define infrastructure and Kubernetes to run workloads. When several volumes share a filesystem, node metrics tell me how much space is left. Per-volume metrics in Prometheus and Grafana help me identify which workload is using it.",
+    "technologies": ["Kubernetes", "Terraform", "Prometheus", "Grafana"],
     "action": "Explore Local PVC Exporter",
     "destination": { "kind": "project", "slug": "local-pvc-exporter" }
+  },
+  {
+    "marker": "l0",
+    "title": "Cloud & Bare Metal",
+    "narrative": "I work with AWS, Google Cloud and bare metal. On physical servers I manage the machines directly. In the cloud I decide which responsibilities to keep and which to hand over to managed services.",
+    "technologies": ["AWS", "Google Cloud (GCP)", "Bare metal"],
+    "action": "View my experience",
+    "destination": { "kind": "section", "id": "experience" }
   }
 ]

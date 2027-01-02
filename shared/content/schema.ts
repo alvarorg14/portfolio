@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { layerOrder } from './layers.ts'
 
 const text = z.string().trim().min(1)
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -348,7 +349,7 @@ export type CaseStudy = z.infer<typeof caseStudySchema>
 export type Portfolio = z.infer<typeof portfolioSchema>
 export type HomepageCopy = z.infer<typeof homepageCopySchema>
 
-export const layerMarker = z.enum(['l0', 'l1', 'l2'])
+export const layerMarker = z.enum(layerOrder)
 export type LayerMarker = z.infer<typeof layerMarker>
 
 export const layerCopySchema = z
@@ -356,6 +357,7 @@ export const layerCopySchema = z
     z.strictObject({
       marker: layerMarker,
       title: text,
+      shortTitle: text.optional(),
       narrative: text,
       technologies,
       action: text,
@@ -369,9 +371,11 @@ export const layerCopySchema = z
       ]),
     }),
   )
-  .length(3)
+  .length(layerOrder.length)
   .superRefine((layers, context) => {
-    if (new Set(layers.map(({ marker }) => marker)).size !== 3) {
+    if (
+      new Set(layers.map(({ marker }) => marker)).size !== layerOrder.length
+    ) {
       context.addIssue({
         code: 'custom',
         message: 'Layer markers must be unique.',

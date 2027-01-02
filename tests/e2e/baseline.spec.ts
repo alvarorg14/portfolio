@@ -54,7 +54,7 @@ for (const theme of ['dark', 'light']) {
       }
       const dialog = page.getByRole('dialog')
       for (const [name, trigger] of [
-        ['layer', page.getByRole('button', { name: 'AI inference' })],
+        ['layer', page.getByRole('button', { name: 'L2 AI Infrastructure' })],
         [
           'project',
           page.getByRole('link', { name: 'Local PVC Exporter', exact: true }),

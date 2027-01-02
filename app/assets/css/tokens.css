@@ -54,7 +54,6 @@
   --portfolio-field-outline: #65748b;
   --portfolio-duration: 175ms;
   --portfolio-card-lift: 0.25rem;
-  --portfolio-layer-lift: 0.4375rem;
   --portfolio-primary-start: #2459c8;
   --portfolio-primary-end: #17439e;
 }
@@ -74,7 +73,8 @@
   --portfolio-gradient-end: #68beff;
   --portfolio-dot: #83a7e934;
   --portfolio-glow: #173c824d;
-  --portfolio-stack-label-background: var(--portfolio-page);
+  --portfolio-stack-leader: #82caff;
+  --portfolio-stack-outline: #b7eeff;
 }
 
 .light {
@@ -91,7 +91,8 @@
   --portfolio-gradient-end: #0880c1;
   --portfolio-dot: #3871c13d;
   --portfolio-glow: #91b9f459;
-  --portfolio-stack-label-background: transparent;
+  --portfolio-stack-leader: #265cad;
+  --portfolio-stack-outline: #e3f7ff;
 }
 
 :root,
@@ -133,7 +134,6 @@
   :root {
     --portfolio-duration: 0ms;
     --portfolio-card-lift: 0px;
-    --portfolio-layer-lift: 0px;
   }
 }
 

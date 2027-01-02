@@ -1,4 +1,5 @@
 import type { GithubRepository } from './github.ts'
+import { layerOrder } from './layers.ts'
 import type {
   CaseStudy,
   Contribution,
@@ -193,7 +194,12 @@ export function selectLayers(copy: LayerCopy, views: PortfolioViews) {
         throw new Error(`layers: unknown contribution ${destination.id}`)
       return { ...layer, href: '/#open-source', contribution }
     })
-    .toSorted((a, b) => a.marker.localeCompare(b.marker, 'en'))
+    .toSorted(
+      (a, b) => layerOrder.indexOf(a.marker) - layerOrder.indexOf(b.marker),
+    )
 }
 
-export type LayerLabel = Pick<Layer, 'marker' | 'title'>
+export type LayerLabel = Pick<
+  Layer,
+  'marker' | 'title' | 'shortTitle' | 'technologies'
+>

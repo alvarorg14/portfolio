@@ -39,6 +39,15 @@ To publish a contribution again, review the public PR and attribution with the o
 
 ## Interaction content
 
-Edit the three platform layer notes in [layers.json](../content/en/layers.json). Keep the markers `l0`, `l1` and `l2` aligned with the supplied artwork. Each note has a title, narrative, technologies and action label. Kubernetes and Compute use typed project slugs. AI inference links to the explicitly allowed Experience section at `/#experience` and lists LiteLLM, vLLM and GPUs. A contribution destination is valid only when it references a published record. The dialog follows its local destination and moves focus there.
+Edit the four platform layer notes in [layers.json](../content/en/layers.json). The schema requires one entry per marker and the build projects them in top-to-bottom order. The optional `shortTitle` is used on the callout. The dialog uses the full numbered title. Technology names retain editorial order in the hover preview and the dialog. The build sends the label and tool names with the homepage and lazy-loads the narrative and action with the existing dialog.
+
+| Marker | Dialog title                   | Technologies                                             | Primary destination             |
+| ------ | ------------------------------ | -------------------------------------------------------- | ------------------------------- |
+| L3     | Developer Platform             | GitHub, GitHub Actions, Argo CD, Sonar, JFrog, Backstage | `/projects/multicloud-gitops/`  |
+| L2     | AI Infrastructure              | vLLM, LiteLLM, GPUs                                      | `/#experience`                  |
+| L1     | Infrastructure & Observability | Kubernetes, Terraform, Prometheus, Grafana               | `/projects/local-pvc-exporter/` |
+| L0     | Cloud & Bare Metal             | AWS, Google Cloud (GCP), Bare metal                      | `/#experience`                  |
+
+Project destinations use validated slugs and the Experience destination uses its section ID. A contribution destination is valid only when it references a published record. The dialog moves focus to the selected local destination.
 
 Project previews are a small projection of the validated project cards and source links. Quick access indexes all catalog technologies, and the terminal reads project cards and the existing résumé view for roles, skills and earned credentials. The six article bodies stay in their individual case-study modules. Internal résumé links use local paths on screen and canonical public URLs in the printed document.
