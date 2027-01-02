@@ -81,13 +81,15 @@ test('uses local progressive enhancements in a complete browser journey', async 
   ).toBeVisible()
   await dialog.getByRole('link', { name: 'Explore my work at Unicaja' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Software Engineer, Platform & AI Infrastructure',
+    'Platform Engineer & AI Infrastructure',
   )
   await page.getByRole('link', { name: 'All experience' }).click()
   await expect(page).toHaveURL('/experience/')
   await page.getByRole('link', { name: 'Back to homepage' }).click()
   await expect(page).toHaveURL('/#experience')
   await page.goto('/education/')
+  // Quick access appears when the shared navigation handlers are ready.
+  await expect(palette).toBeVisible()
   await page
     .getByRole('link', { name: 'Master’s in DevOps Engineering' })
     .click()
@@ -97,6 +99,7 @@ test('uses local progressive enhancements in a complete browser journey', async 
     .click()
   await expect(page).toHaveURL('/projects/multicloud-gitops/')
   await page.goto('/#about')
+  await expect(palette).toBeVisible()
   await page.getByRole('link', { name: 'Read my full story' }).click()
   await expect(page).toHaveURL('/about/')
   await expect(
@@ -110,6 +113,7 @@ test('uses local progressive enhancements in a complete browser journey', async 
   await expect(page).toHaveURL('/#about')
   await expect(page.locator('#about')).toBeFocused()
   await page.goto('/')
+  await expect(palette).toBeVisible()
   await page
     .getByRole('link', { name: 'Local PVC Exporter', exact: true })
     .click()

@@ -116,7 +116,7 @@ test('records policy violations across navigation, lazy interfaces and print', a
   await page.goto('/experience/')
   await page
     .getByRole('link', {
-      name: 'Software Engineer, Platform & AI Infrastructure',
+      name: 'Platform Engineer & AI Infrastructure',
     })
     .click()
   await expect(page.locator('main h1')).toBeFocused()
