@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { layerOrder } from './layers.ts'
 
 const text = z.string().trim().min(1)
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
@@ -348,7 +349,6 @@ export type CaseStudy = z.infer<typeof caseStudySchema>
 export type Portfolio = z.infer<typeof portfolioSchema>
 export type HomepageCopy = z.infer<typeof homepageCopySchema>
 
-export const layerOrder = ['l3', 'l2', 'l1', 'l0'] as const
 export const layerMarker = z.enum(layerOrder)
 export type LayerMarker = z.infer<typeof layerMarker>
 

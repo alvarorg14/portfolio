@@ -1,4 +1,5 @@
 import type { GithubRepository } from './github.ts'
+import { layerOrder } from './layers.ts'
 import type {
   CaseStudy,
   Contribution,
@@ -8,7 +9,6 @@ import type {
   Project,
 } from './schema.ts'
 import { projectPath } from './paths.ts'
-import { layerOrder } from './schema.ts'
 
 export type ProjectCard = Pick<
   Project,

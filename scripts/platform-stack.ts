@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { SaxesParser } from 'saxes'
-import {
-  layerMarker,
-  layerOrder,
-  type LayerMarker,
-} from '../shared/content/schema.ts'
+import { layerOrder } from '../shared/content/layers.ts'
+import { layerMarker, type LayerMarker } from '../shared/content/schema.ts'
 
 // Use the painted outlines as the source for hit regions and focus outlines.
 export function readStackGeometry() {
