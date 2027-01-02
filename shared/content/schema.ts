@@ -61,6 +61,13 @@ export const editorialDateSchema = z
   .string()
   .regex(/^[1-9]\d{3}(?:-(?:0[1-9]|1[0-2]))?$/)
 
+export const calendarDateSchema = z.iso
+  .date()
+  .refine(
+    (value) => /^[1-9]\d{3}-/.test(value),
+    'Use a real calendar day in YYYY-MM-DD format.',
+  )
+
 const period = {
   start: editorialDateSchema,
   end: editorialDateSchema.nullable(),
@@ -128,13 +135,143 @@ export const educationSchema = z
   })
   .refine(orderedDates, orderedDateIssue)
 
-export const certificationSchema = z.strictObject({
-  id: slug,
-  issuer: text,
-  title: text,
-  issued: editorialDateSchema,
-  verificationUrl: publicUrl.optional(),
-})
+const verificationUrl = publicUrl.refine(
+  (value) =>
+    /^https:\/\/www\.credly\.com\/badges\/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\/public_url$/.test(
+      value,
+    ),
+  'Use the confirmed public Credly credential URL.',
+)
+
+export const certificationSchema = z
+  .strictObject({
+    id: slug,
+    issuer: text,
+    title: text,
+    issued: editorialDateSchema,
+    code: text.regex(/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/),
+    programUrl: publicUrl,
+    verificationUrl: verificationUrl.optional(),
+    certificatePath: z
+      .string()
+      .regex(/^\/documents\/certifications\/[a-z0-9]+(?:-[a-z0-9]+)*\.pdf$/)
+      .optional(),
+    badgePath: z
+      .string()
+      .regex(/^\/images\/certifications\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/)
+      .optional(),
+    summary: text.optional(),
+    topics: highlights.optional(),
+    application: text.optional(),
+    preparation: text.optional(),
+    projectSlugs: z
+      .array(slug)
+      .min(1)
+      .refine(hasUniqueValues, 'Project links must be unique.')
+      .optional(),
+    validFrom: calendarDateSchema.optional(),
+    validThrough: calendarDateSchema.optional(),
+  })
+  .superRefine(({ issued, validFrom, validThrough }, ctx) => {
+    for (const [field, day] of [
+      ['validFrom', validFrom],
+      ['validThrough', validThrough],
+    ] as const) {
+      if (day && day.slice(0, issued.length) < issued) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [field],
+          message: 'Validity cannot precede the award.',
+        })
+      }
+    }
+    if (validFrom && validThrough && validFrom > validThrough) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['validThrough'],
+        message: 'Validity ends before it starts.',
+      })
+    }
+  })
+
+export const journeySchema = z
+  .strictObject({
+    title: text,
+    programUrl: publicUrl,
+    requirementsUrl: publicUrl,
+    requirementsReviewedOn: calendarDateSchema,
+    studyFocus: slug.optional(),
+    milestones: z
+      .array(
+        z.strictObject({
+          id: slug,
+          title: text.optional(),
+          programUrl: publicUrl.optional(),
+          focus: text,
+        }),
+      )
+      .min(1),
+    requirements: z
+      .array(
+        z.strictObject({
+          effectiveFrom: calendarDateSchema.optional(),
+          ids: z
+            .array(slug)
+            .min(1)
+            .refine(
+              hasUniqueValues,
+              'Requirements must contain unique milestone IDs.',
+            ),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine(({ milestones, requirements, studyFocus }, ctx) => {
+    const known = new Set(milestones.map(({ id }) => id))
+    if (known.size !== milestones.length)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['milestones'],
+        message: 'Milestone IDs must be unique.',
+      })
+    if (studyFocus && !known.has(studyFocus))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['studyFocus'],
+        message: `Unknown milestone: ${studyFocus}.`,
+      })
+    requirements.forEach(({ effectiveFrom, ids }, index) => {
+      const previous = requirements[index - 1]?.effectiveFrom
+      if (
+        index === 0
+          ? effectiveFrom !== undefined
+          : !effectiveFrom || (previous && effectiveFrom <= previous)
+      )
+        ctx.addIssue({
+          code: 'custom',
+          path: ['requirements', index, 'effectiveFrom'],
+          message:
+            'Start with one undated default rule, followed by strictly increasing effective dates.',
+        })
+      ids.forEach((id, position) => {
+        if (!known.has(id))
+          ctx.addIssue({
+            code: 'custom',
+            path: ['requirements', index, 'ids', position],
+            message: `Unknown milestone: ${id}.`,
+          })
+      })
+    })
+    const requiredIds = new Set(requirements.flatMap(({ ids }) => ids))
+    milestones.forEach(({ id }, index) => {
+      if (!requiredIds.has(id))
+        ctx.addIssue({
+          code: 'custom',
+          path: ['milestones', index, 'id'],
+          message: `Milestone ${id} must appear in a requirement set.`,
+        })
+    })
+  })
 
 export const skillGroupSchema = z.strictObject({
   id: slug,
@@ -322,7 +459,18 @@ export const portfolioSchema = z
     const knownProjects = new Set(
       portfolio.projects.map((project) => project.slug),
     )
-    for (const collection of ['experience', 'education'] as const) {
+    if (!hasUniqueValues(portfolio.certifications.map(({ code }) => code))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['certifications'],
+        message: 'Certification codes must be unique.',
+      })
+    }
+    for (const collection of [
+      'experience',
+      'education',
+      'certifications',
+    ] as const) {
       portfolio[collection].forEach((entry, index) => {
         entry.projectSlugs?.forEach((reference, position) => {
           if (!knownProjects.has(reference)) {
@@ -342,6 +490,7 @@ export type Profile = z.infer<typeof profileSchema>
 export type ExperienceRole = z.infer<typeof experienceRoleSchema>
 export type Education = z.infer<typeof educationSchema>
 export type Certification = z.infer<typeof certificationSchema>
+export type Journey = z.infer<typeof journeySchema>
 export type SkillGroup = z.infer<typeof skillGroupSchema>
 export type Contribution = z.infer<typeof contributionSchema>
 export type Project = z.infer<typeof projectSchema>

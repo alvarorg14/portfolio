@@ -55,10 +55,16 @@ See [development](development.md) for review screenshots and the PDF inspection 
 
 ## Interaction surfaces
 
-The header keeps the five primary links and uses compact controls for Quick access, the terminal, and the theme. The native mobile disclosure works in generated HTML. After hydration, explicit destinations receive focus and section tracking follows ordinary scrolling without changing the address.
+The header keeps the six primary links and uses compact controls for Quick access, the terminal, and the theme. The native mobile disclosure works in generated HTML. After hydration, explicit destinations receive focus and section tracking follows ordinary scrolling without changing the address.
 
 One native modal hosts layer notes, project and résumé previews, Quick access, and the terminal. The dialog keeps Close visible above its scrollable content. The modal uses the page's surface and field tokens, fits the dynamic viewport, and allows text selection. Keyboard openings focus the heading or the ready input. Dismissal restores the opener, and a destination handoff focuses the named section or page heading. Project and résumé preview triggers remain conventional links for modified activations and script-free access.
 
 ## Sharing and error design
 
 The generator composes the 1200 × 630 social PNG from the approved monogram, stack artwork, public role and name, using the local Inter face. The 32 × 32 PNG favicon uses the same monogram. The error page uses the existing display, secondary action and theme treatments. Review the sharing image and both error themes alongside the regular page baselines.
+
+## Certification marks and roadmap
+
+The homepage uses the existing profile columns and a compact 64 px program mark. The catalog pairs a larger mark with an editorial row, and the detail page uses the case-study reading width. The roadmap connects native disclosures with a thin circuit line. It uses text and distinct shapes for earned, studying and planned milestones, with a separate upcoming requirement before its effective date. The connected track runs vertically at phone widths. Both themes preserve the program mark’s original colors.
+
+`public/images/certifications/ckad.svg` derives from CNCF’s CKAD color program mark at revision `61532d8121546117e3383c3c1654a22c9eec49a7`. The supplied source SHA-256 is `a72c31ec49a5b71541f27d94268ea98d4174ba568cd5e9fc46e351f9985f9f88`. The app copy removes the unused export style and translates the two class fills to matching SVG presentation attributes for CSP. Its geometry, colors, and view box are preserved. The mark identifies the certification program. Personal credential verification has its own optional link. [Pinned artwork](https://github.com/cncf/artwork/blob/61532d8121546117e3383c3c1654a22c9eec49a7/other/ckad/color/kubernetes-ckad-color.svg) · [Upstream notice](https://github.com/cncf/artwork/blob/61532d8121546117e3383c3c1654a22c9eec49a7/LICENSE.md) · [Linux Foundation trademark guidelines](https://www.linuxfoundation.org/trademark-usage/)

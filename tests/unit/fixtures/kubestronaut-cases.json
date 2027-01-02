@@ -1,0 +1,106 @@
+[
+  {
+    "case": "Before the change",
+    "asOf": "2027-02-14",
+    "earnedIds": ["ckad"],
+    "earned": 1,
+    "required": 5,
+    "confirmedActive": 0,
+    "upcoming": ["ckne"]
+  },
+  {
+    "case": "First day of new rule",
+    "asOf": "2027-02-15",
+    "earnedIds": ["ckad"],
+    "earned": 1,
+    "required": 6,
+    "confirmedActive": 0,
+    "upcoming": []
+  },
+  {
+    "case": "Early CKNE and unrelated award",
+    "asOf": "2027-02-14",
+    "earnedIds": ["ckad", "ckne", "other"],
+    "earned": 1,
+    "required": 5,
+    "confirmedActive": 0,
+    "upcoming": ["ckne"]
+  },
+  {
+    "case": "Early CKNE now counts",
+    "asOf": "2027-02-15",
+    "earnedIds": ["ckad", "ckne", "other"],
+    "earned": 2,
+    "required": 6,
+    "confirmedActive": 0,
+    "upcoming": []
+  },
+  {
+    "case": "No awards",
+    "asOf": "2027-03-01",
+    "earnedIds": [],
+    "earned": 0,
+    "required": 6,
+    "confirmedActive": 0,
+    "upcoming": []
+  },
+  {
+    "case": "End date inclusive",
+    "asOf": "2027-03-15",
+    "earnedIds": ["ckad"],
+    "validity": { "ckad": ["2026-03-16", "2027-03-15"] },
+    "earned": 1,
+    "required": 6,
+    "confirmedActive": 1,
+    "upcoming": []
+  },
+  {
+    "case": "Expired",
+    "asOf": "2027-03-16",
+    "earnedIds": ["ckad"],
+    "validity": { "ckad": ["2026-03-16", "2027-03-15"] },
+    "earned": 1,
+    "required": 6,
+    "confirmedActive": 0,
+    "upcoming": []
+  },
+  {
+    "case": "Renewed record",
+    "asOf": "2027-03-16",
+    "earnedIds": ["ckad"],
+    "validity": { "ckad": ["2027-03-16", "2029-03-15"] },
+    "earned": 1,
+    "required": 6,
+    "confirmedActive": 1,
+    "upcoming": []
+  },
+  {
+    "case": "All earned but unconfirmed",
+    "asOf": "2027-04-15",
+    "earnedIds": ["ckad", "cka", "cks", "kcna", "kcsa", "ckne"],
+    "earned": 6,
+    "required": 6,
+    "confirmedActive": 0,
+    "upcoming": []
+  },
+  {
+    "case": "All active before change",
+    "asOf": "2027-02-14",
+    "earnedIds": ["ckad", "cka", "cks", "kcna", "kcsa"],
+    "validityForAll": ["2027-01-01", "2028-01-01"],
+    "earned": 5,
+    "required": 5,
+    "confirmedActive": 5,
+    "upcoming": ["ckne"]
+  },
+  {
+    "case": "All active after change",
+    "asOf": "2027-02-15",
+    "earnedIds": ["ckad", "cka", "cks", "kcna", "kcsa", "ckne"],
+    "validityForAll": ["2027-01-01", "2028-01-01"],
+    "earned": 6,
+    "required": 6,
+    "confirmedActive": 6,
+    "upcoming": []
+  }
+]

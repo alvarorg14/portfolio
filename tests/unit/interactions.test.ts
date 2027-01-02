@@ -19,6 +19,7 @@ const groups = paletteIndex(
   data.identity.displayName,
   'dark',
   data.identity.hasContributions,
+  data.resume.certifications,
 )
 const results = (query: string) =>
   searchPalette(groups, query).flatMap(({ options }) => options)
@@ -156,6 +157,18 @@ test('normalizes palette aliases and all tags and ranks exact matches first', ()
       .map(({ slug }) => slug),
   ).toEqual(['local-pvc-exporter', 'multicloud-gitops', 'kubewattch'])
   expect(results('reviewforge')[0]?.slug).toBe('reviewforge')
+  expect(results('ckad')[0]?.destination).toEqual({
+    kind: 'link',
+    href: '/certifications/ckad/',
+  })
+  expect(results('certifications')[0]?.destination).toEqual({
+    kind: 'link',
+    href: '/certifications/',
+  })
+  expect(results('kubestronaut')[0]?.destination).toEqual({
+    kind: 'link',
+    href: '/certifications/#kubestronaut',
+  })
   expect(results('')).not.toHaveLength(0)
   expect(results('[?')).toEqual([])
 })
@@ -272,6 +285,11 @@ test('renders deterministic public output for every terminal form', () => {
   })
   expect(serialized('experience')).toContain('Oct 2026 – Present')
   expect(serialized('certifications')).toContain('CKAD')
+  expect(serialized('certifications')).toContain('/certifications/ckad/')
+  expect(serialized('certifications')).toContain(
+    '/certifications/#kubestronaut',
+  )
+  expect(serialized('certifications')).not.toContain('CKA ·')
   expect(serialized('kubectl get certifications')).toBe(
     serialized('certifications'),
   )

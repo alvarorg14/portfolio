@@ -1,10 +1,10 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import config from '../../cloudflare.config.ts'
 import { cloudflareTarget } from '../../scripts/build-cloudflare.ts'
-import { loadContent } from '../../scripts/content.ts'
+import { loadContent, root } from '../../scripts/content.ts'
 import { distributionFiles } from '../../scripts/distribution.ts'
 import { makeHeaders, parseHeaders } from '../../scripts/headers.ts'
 import { verifyStaticOutput } from '../../scripts/verify-static-output.ts'
@@ -80,6 +80,13 @@ describe('Cloudflare static output', () => {
     )
     await write('_nuxt/main.Abcdefgh.js', 'export {}')
     await write('resume.pdf', '%PDF-1.4')
+    for (const { certificatePath } of content.certificationDetails) {
+      if (certificatePath)
+        await write(
+          certificatePath,
+          await readFile(join(root, 'public', certificatePath)),
+        )
+    }
     await write(
       'sitemap.xml',
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

@@ -1,7 +1,14 @@
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-const navigation = ['Home', 'Projects', 'Experience', 'Education', 'About']
+const navigation = [
+  'Home',
+  'Projects',
+  'Experience',
+  'Certifications',
+  'Education',
+  'About',
+]
 const projects = [
   [
     'Local PVC Exporter',
@@ -144,7 +151,7 @@ test.describe('prerendered page', () => {
     await nav.getByRole('link', { name: 'Education' }).click()
     await expect(page).toHaveURL(/#education$/)
     await expect(
-      page.getByRole('heading', { name: 'Education & certifications' }),
+      page.getByRole('heading', { name: 'Education' }),
     ).toBeInViewport()
 
     await page.goto('/')
@@ -167,7 +174,8 @@ test.describe('prerendered page', () => {
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Featured projects',
       'Experience',
-      'Education & certifications',
+      'Certifications',
+      'Education',
       'About me',
     ])
   })
@@ -416,7 +424,8 @@ test('reflows across the layout breakpoint and honors reduced motion and forced 
   for (const theme of ['dark', 'light'] as const) {
     await expectTheme(page, theme)
     for (const width of [
-      320, 390, 768, 779, 780, 781, 900, 901, 1024, 1348, 1440,
+      320, 390, 768, 779, 780, 781, 900, 901, 1024, 1080, 1081, 1150, 1151,
+      1348, 1440,
     ]) {
       await page.setViewportSize({ width, height: 925 })
       await expectNoOverflow(page)

@@ -5,6 +5,8 @@ const views = [
   ['catalog', '/projects/'],
   ['case', '/projects/local-pvc-exporter/'],
   ['resume', '/resume/'],
+  ['certifications', '/certifications/'],
+  ['ckad', '/certifications/ckad/'],
   ['404', '/missing/visual/path/'],
 ] as const
 
@@ -16,6 +18,7 @@ for (const theme of ['dark', 'light']) {
     test(`matches ${profile} ${theme} pages and dialogs`, async ({ page }) => {
       test.setTimeout(120_000)
       await page.setViewportSize({ width, height })
+      await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'))
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.addInitScript(
         (theme) => localStorage.setItem('portfolio.theme', theme),
@@ -50,8 +53,24 @@ for (const theme of ['dark', 'light']) {
       }
       for (const [name, path] of views) {
         await page.goto(path)
+        if (name === 'home' || name === 'certifications')
+          await expect(
+            page.getByText(/1\s+of\s+5 required certifications earned/),
+          ).toBeVisible()
         await capture(name)
       }
+      await page.goto('/certifications/#kubestronaut')
+      await page.getByLabel('CKA · In progress', { exact: true }).click()
+      await expect(
+        page.getByRole('link', {
+          name: 'Official program for CKA',
+          exact: true,
+        }),
+      ).toBeVisible()
+      await page
+        .locator('#kubestronaut')
+        .evaluate((section) => section.scrollIntoView())
+      await capture('journey', false)
       const dialog = page.getByRole('dialog')
       for (const [name, trigger] of [
         ['layer', page.getByRole('button', { name: 'L2 AI Infrastructure' })],

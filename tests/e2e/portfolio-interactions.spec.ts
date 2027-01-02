@@ -579,9 +579,7 @@ test('tracks ordinary scrolling without changing URL and honors explicit and rep
     .getByRole('navigation', { name: 'Primary' })
     .getByRole('link', { name: 'Education' })
     .click()
-  await expect(
-    page.getByRole('region', { name: 'Education & certifications' }),
-  ).toBeFocused()
+  await expect(page.getByRole('region', { name: 'Education' })).toBeFocused()
   await expect(current).toHaveText('Education')
   expect((await urlState(page)).historyLength).toBe(state.historyLength + 1)
 })

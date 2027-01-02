@@ -106,7 +106,23 @@
       "id": "ckad",
       "issuer": "Cloud Native Computing Foundation / The Linux Foundation",
       "title": "Certified Kubernetes Application Developer (CKAD)",
-      "issued": "2026"
+      "issued": "2026",
+      "validFrom": "2026-02-24",
+      "validThrough": "2028-02-24",
+      "code": "CKAD",
+      "programUrl": "https://www.cncf.io/training/certification/ckad/",
+      "certificatePath": "/documents/certifications/ckad.pdf",
+      "badgePath": "/images/certifications/ckad.svg",
+      "summary": "Designing, deploying and troubleshooting applications on Kubernetes.",
+      "topics": [
+        "Choosing workload resources and building container images",
+        "Rolling out application changes and managing configuration",
+        "Using probes, logs and metrics to diagnose failures",
+        "Working with services, networking and application security"
+      ],
+      "application": "When I build a developer platform, I want to understand what happens to an application after a team deploys it. A container can be running while the application still fails its readiness checks. Knowing how to inspect the workload helps me decide which checks to automate and what feedback to give the developer.",
+      "preparation": "I combined hands-on exercises with timed practice exams. KodeKloud and Killer.sh were part of my preparation.",
+      "projectSlugs": ["local-pvc-exporter", "kubewattch"]
     }
   ],
   "projects": [

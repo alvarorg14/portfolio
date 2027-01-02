@@ -2,13 +2,34 @@ import type { GithubRepository } from './github.ts'
 import { layerOrder } from './layers.ts'
 import type {
   CaseStudy,
+  Certification,
   Contribution,
   HomepageCopy,
   LayerCopy,
   Portfolio,
   Project,
 } from './schema.ts'
-import { projectPath } from './paths.ts'
+import { certificationPath, projectPath } from './paths.ts'
+import type { JourneyData } from './certifications.ts'
+
+export type CertificationLink = Pick<
+  Certification,
+  'id' | 'title' | 'code' | 'issuer' | 'issued'
+> & {
+  path: ReturnType<typeof certificationPath>
+}
+export type CertificationMarkView = CertificationLink &
+  Pick<Certification, 'badgePath' | 'validFrom' | 'validThrough'>
+export type CertificationCard = CertificationMarkView &
+  Pick<
+    Certification,
+    'programUrl' | 'verificationUrl' | 'certificatePath' | 'summary'
+  >
+export type CertificationDetail = CertificationCard &
+  Pick<Certification, 'topics' | 'application' | 'preparation'> & {
+    relatedProjects: Pick<ProjectCard, 'slug' | 'title' | 'path'>[]
+  }
+export type CertificationJourney = JourneyData & { buildDate: string }
 
 export type ProjectCard = Pick<
   Project,
@@ -55,6 +76,57 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
   )
   const cards = sortedProjects.map(projectCard)
   const cardsBySlug = new Map(cards.map((card) => [card.slug, card]))
+  const credentials = certifications
+    .toSorted(
+      (a, b) => b.issued.localeCompare(a.issued) || a.id.localeCompare(b.id),
+    )
+    .map(
+      ({
+        id,
+        title,
+        code,
+        issuer,
+        issued,
+        badgePath,
+        validFrom,
+        validThrough,
+      }) => ({
+        link: { id, title, code, issuer, issued, path: certificationPath(id) },
+        badgePath,
+        validFrom,
+        validThrough,
+      }),
+    )
+  const certificationCards = credentials.map(
+    ({ link, ...mark }): CertificationCard => {
+      const { programUrl, verificationUrl, certificatePath, summary } =
+        certifications.find(({ id }) => id === link.id)!
+      return {
+        ...link,
+        ...mark,
+        programUrl,
+        verificationUrl,
+        certificatePath,
+        summary,
+      }
+    },
+  )
+  const certificationDetails = certificationCards.map(
+    (card): CertificationDetail => {
+      const { topics, application, preparation, projectSlugs } =
+        certifications.find(({ id }) => id === card.id)!
+      return {
+        ...card,
+        topics,
+        application,
+        preparation,
+        relatedProjects: (projectSlugs ?? []).map((reference) => {
+          const { slug, title, path } = cardsBySlug.get(reference)!
+          return { slug, title, path }
+        }),
+      }
+    },
+  )
   const degrees = education.map((degree) => ({
     ...degree,
     relatedProjects: (degree.projectSlugs ?? []).map((slug) =>
@@ -80,6 +152,8 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
 
   return {
     sortedProjects,
+    certificationCards,
+    certificationDetails,
     previews: sortedProjects.map((project, index): ProjectPreview => ({
       ...cards[index]!,
       source: project.source,
@@ -110,7 +184,12 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
           return role
         }),
       education: degrees,
-      certifications,
+      certifications: credentials
+        .slice(0, 3)
+        .map<CertificationMarkView>(({ link, ...mark }) => ({
+          ...link,
+          ...mark,
+        })),
       contributions,
       projects: cards.filter(({ featuredRank }) => featuredRank !== undefined),
     },
@@ -127,7 +206,7 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
       currentRoleIntro: profile.currentRoleIntro,
       experience,
       education: degrees,
-      certifications,
+      certifications: credentials.map(({ link }) => link),
       contributions,
       skills,
       projects: cards.filter(({ featuredRank }) => featuredRank !== undefined),

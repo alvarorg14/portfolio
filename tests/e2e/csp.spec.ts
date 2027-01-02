@@ -103,6 +103,16 @@ test('records policy violations across navigation, lazy interfaces and print', a
   await expect(
     page.getByRole('heading', { name: 'Local PVC Exporter', exact: true }),
   ).toBeVisible()
+  await page.goto('/certifications/#kubestronaut')
+  await page.getByLabel(/^CKAD · /).click()
+  await page.getByRole('link', { name: 'CKAD details', exact: true }).click()
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    'https://alvarorg.com/certifications/ckad/',
+  )
+  await page
+    .locator('img[src="/images/certifications/ckad.svg"]')
+    .evaluate((image: HTMLImageElement) => image.decode())
   await page.goto('/resume/')
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

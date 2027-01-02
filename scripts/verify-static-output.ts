@@ -39,6 +39,19 @@ export async function verifyStaticOutput(
   )
   const pdf = await readFile(join(directory, 'resume.pdf'))
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-', 'Invalid résumé PDF.')
+  for (const { certificatePath } of content.certificationDetails) {
+    if (!certificatePath) continue
+    const asset = certificatePath.slice(1)
+    assert(paths.includes(asset), `Missing public file: ${asset}`)
+    const original = await readFile(
+      new URL(`../public/${asset}`, import.meta.url),
+    )
+    const copy = await readFile(join(directory, asset))
+    assert(
+      copy.equals(original),
+      `Certificate PDF changed during generation: ${asset}`,
+    )
+  }
   await verifyDiscovery(directory, content)
   const headers = await readFile(join(directory, '_headers'), 'utf8')
   const global = parseHeaders(headers).get('/*')

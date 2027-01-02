@@ -24,7 +24,7 @@ import { verifyStaticOutput } from './verify-static-output.ts'
 const { values } = parseArgs({ options: { preview: { type: 'boolean' } } })
 const preview = values.preview ?? false
 const content = loadContent()
-const { routes, identity, details, resume } = content
+const { routes, identity, details, certificationDetails, resume } = content
 const paths = await verifyStaticOutput(output, content, preview)
 const retiredContent =
   /litellm-websockets|BerriAI\/litellm\/(?:pull\/59927|commit\/d4d92ad7af55462eb8246691c291294f1258967f)|real-time speech over WebSockets more resilient|I build Kubernetes platforms|building Kubernetes platforms, automating software delivery|Portfolio Cloudflare deployment smoke test/i
@@ -123,7 +123,9 @@ for (const term of [
   ]),
   ...resume.experience.flatMap(({ title, employer }) => [title, employer]),
   ...resume.education.flatMap(({ title, issuer }) => [title, issuer]),
-  ...resume.certifications.map(({ title }) => title),
+  'Education',
+  ...(resume.certifications.length ? ['Certifications'] : []),
+  ...resume.certifications.flatMap(({ title, issuer }) => [title, issuer]),
   ...resume.contributions.map(({ title }) => title),
 ]) {
   assert(text.includes(term), `Missing PDF text: ${term}`)
@@ -132,6 +134,11 @@ assert.equal(
   text.split(identity.displayName).length - 1,
   1,
   'Duplicate résumé title.',
+)
+assert(
+  !/Journey to Kubestronaut|Currently studying|required certifications earned/.test(
+    text,
+  ),
 )
 for (const project of resume.projects) {
   const count = resume.education.filter(({ relatedProjects }) =>
@@ -149,6 +156,9 @@ const urls = annotations.match(/https:\/\/[^\s]+/g) ?? []
 const expectedPdfLinks = [
   ...Object.values(resume.profile.links),
   ...resume.projects.map(({ path }) => new URL(path, identity.siteUrl).href),
+  ...resume.certifications.map(
+    ({ path }) => new URL(path, identity.siteUrl).href,
+  ),
   ...resume.education.flatMap(({ relatedProjects }) =>
     relatedProjects.map(({ path }) => new URL(path, identity.siteUrl).href),
   ),
@@ -181,6 +191,17 @@ try {
       stableCache,
     ],
     ['/projects/_payload.json', 200, 'application/json', stableCache],
+    ['/certifications/', 200, 'text/html; charset=utf-8', stableCache],
+    ...certificationDetails.flatMap(({ path, badgePath, certificatePath }) => [
+      [path, 200, 'text/html; charset=utf-8', stableCache] as const,
+      [`${path}_payload.json`, 200, 'application/json', stableCache] as const,
+      ...(badgePath
+        ? [[badgePath, 200, 'image/svg+xml', stableCache] as const]
+        : []),
+      ...(certificatePath
+        ? [[certificatePath, 200, 'application/pdf', stableCache] as const]
+        : []),
+    ]),
     [
       '/' + paths.find(fingerprinted)!,
       200,
@@ -189,6 +210,12 @@ try {
     ],
     ['/nested/unknown/path/', 404, 'text/html; charset=utf-8', 'no-store'],
     ['/projects/nonexistent/', 404, 'text/html; charset=utf-8', 'no-store'],
+    [
+      '/certifications/nonexistent/',
+      404,
+      'text/html; charset=utf-8',
+      'no-store',
+    ],
     ['/_nuxt/missing.js', 404, null, 'no-store'],
     ['/images/missing.png', 404, null, 'no-store'],
     ['/deployment-smoke.txt', 404, null, 'no-store'],
@@ -261,7 +288,9 @@ try {
       const description = verifyPageMetadata(raw, path, content)
       assert(!descriptions.has(description), `Duplicate description at ${path}`)
       descriptions.add(description)
-      const expected = details.find((project) => project.path === path)?.title
+      const expected = [...details, ...certificationDetails].find(
+        (entry) => entry.path === path,
+      )?.title
       assert(
         raw.includes(expected ?? identity.displayName),
         `Missing expected content in ${path}`,

@@ -7,6 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
 import { artifactDirectory, distributionFiles } from './distribution.ts'
 import { loadContent } from './content.ts'
+import { certificationCatalogPath } from '../shared/content/paths.ts'
 import { output, serveOutput } from './static-server.ts'
 
 const command = promisify(execFile)
@@ -27,7 +28,17 @@ const categories = [
   'seo',
   'best-practices',
 ] as const
-const routes = ['/', '/projects/local-pvc-exporter/'] as const
+const content = loadContent()
+const routes = [
+  '/',
+  '/projects/local-pvc-exporter/',
+  ...(baseline
+    ? []
+    : [
+        certificationCatalogPath,
+        ...content.certificationDetails.slice(0, 1).map(({ path }) => path),
+      ]),
+]
 const budgets = {
   performance: 90,
   accessibility: 95,
@@ -133,10 +144,18 @@ try {
     const deferredChunks = new Set<string>()
     const markers = [
       'terminal-command',
-      ...loadContent().details.map(({ article }) => {
+      ...content.details.map(({ article }) => {
         const text = article.sections.overview[0]![0]!.text
         return text.slice(0, 42)
       }),
+      ...(baseline
+        ? []
+        : content.certificationDetails.flatMap(
+            ({ application, preparation, topics }) => {
+              const detail = application ?? preparation ?? topics?.[0]
+              return detail ? [detail.slice(0, 42)] : []
+            },
+          )),
     ]
     const unmatched = new Set(markers)
     for (const path of (await distributionFiles(directory)).filter(
@@ -153,7 +172,7 @@ try {
     assert.deepEqual(
       [...unmatched],
       [],
-      'Failed to identify lazy terminal or case study chunks.',
+      'Failed to identify a lazy terminal, project, or certification chunk.',
     )
     for (const request of planned)
       assert(
@@ -187,7 +206,7 @@ try {
       tbtMs: number
       cls: number
     }[] = []
-    const group = url === '/' ? 'home' : 'local-pvc-exporter'
+    const group = url === '/' ? 'home' : url.slice(1, -1).replaceAll('/', '-')
     for (let run = 1; run <= 3; run++) {
       const filename = join(reports, `${group}-${run}`)
       const profile = await mkdtemp(join(profiles, 'audit-'))

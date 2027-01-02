@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { SaxesParser } from 'saxes'
-import { socialImage } from '../shared/content/production.ts'
+import {
+  selectPageMetadata,
+  socialImage,
+} from '../shared/content/production.ts'
 import type { loadContent } from './content.ts'
 import { attr, htmlElements, textContent, type Element } from './html.ts'
 
@@ -30,6 +33,11 @@ export function verifyPageMetadata(
   const description = meta('name', 'description')
   assert(description?.trim())
   const title = textContent(one('title'))
+  if (path.startsWith('/certifications/')) {
+    const expected = selectPageMetadata(content).pages[path]
+    assert.equal(title, expected?.title)
+    assert.equal(description, expected?.description)
+  }
   const canonical = new URL(path, identity.siteUrl).href
   const image = new URL(socialImage.path, identity.siteUrl).href
   assert.equal(attr(one('html'), 'lang'), 'en')
@@ -169,7 +177,7 @@ export async function verifyDiscovery(
     locations,
     routes.map((path) => new URL(path, identity.siteUrl).href),
   )
-  assert.equal(new Set(locations).size, 9)
+  assert.equal(new Set(locations).size, routes.length)
   const robots = await readFile(join(directory, 'robots.txt'), 'utf8')
   assert.equal(
     robots,

@@ -123,7 +123,12 @@ test('captures the interaction review states at both approved viewport sizes', a
 
         await palette(page).click()
         await fillPalette(page, 'kubernetes')
-        await expect(dialog(page).getByRole('option')).toHaveCount(3)
+        await expect(dialog(page).getByRole('option')).toHaveText([
+          'Local PVC Exporter',
+          'Multicloud GitOps Platform',
+          'KubeWattch',
+          'Certified Kubernetes Application Developer (CKAD)',
+        ])
         await capture('quick-access')
         await dismiss()
 

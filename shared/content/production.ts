@@ -1,4 +1,6 @@
 import type { PortfolioViews } from './views.ts'
+import { certificationTitleWithoutCode } from './certifications.ts'
+import { certificationCatalogPath } from './paths.ts'
 
 export const socialImage = {
   path: '/images/social.png',
@@ -41,6 +43,7 @@ export function selectPageMetadata({
   identity,
   homepage,
   previews,
+  certificationCards,
 }: PortfolioViews) {
   const origin = identity.siteUrl
   const { profile, currentEmployer } = homepage
@@ -72,6 +75,20 @@ export function selectPageMetadata({
       title: `Résumé — ${displayName}`,
       description: `Professional experience, education, skills and open-source work by ${displayName}.`,
     },
+    [certificationCatalogPath]: {
+      title: `Certifications — ${displayName}`,
+      description: `Explore ${displayName}’s professional certifications and his progress toward CNCF Kubestronaut recognition.`,
+    },
+  }
+  for (const certification of certificationCards) {
+    const name = certificationTitleWithoutCode(certification)
+    pages[certification.path] = {
+      title: `${certification.code} — ${name} — ${displayName}`,
+      description:
+        certification.id === 'ckad'
+          ? `How ${displayName} prepared for CKAD and applies Kubernetes application design, deployment and troubleshooting skills.`
+          : `${displayName}’s ${name} certification from ${certification.issuer}.`,
+    }
   }
   for (const project of previews) {
     const url = new URL(project.path, origin).href

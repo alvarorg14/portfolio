@@ -64,11 +64,44 @@ function portfolioLink(path: string) {
       </ul>
     </section>
 
+    <section v-if="resume.certifications.length">
+      <component
+        :is="sectionHeading"
+        class="portfolio-heading resume-section-title"
+        >Certifications</component
+      >
+      <ul class="resume-entries">
+        <li
+          v-for="certification in resume.certifications"
+          :key="certification.id"
+        >
+          <div class="resume-row">
+            <component :is="itemHeading" class="resume-item-title">
+              <a
+                :href="certification.path"
+                class="resume-screen-link"
+                @click="follow($event, certification.path)"
+                >{{ certification.title }}</a
+              >
+              <a
+                v-if="!preview"
+                :href="portfolioLink(certification.path)"
+                class="resume-print-link"
+                >{{ certification.title }}</a
+              >
+            </component>
+            <EditorialPeriod :start="certification.issued" />
+          </div>
+          <p>{{ certification.issuer }}</p>
+        </li>
+      </ul>
+    </section>
+
     <section>
       <component
         :is="sectionHeading"
         class="portfolio-heading resume-section-title"
-        >Education &amp; certifications</component
+        >Education</component
       >
       <ul class="resume-entries">
         <li v-for="degree in resume.education" :key="degree.id">
@@ -99,18 +132,6 @@ function portfolioLink(path: string) {
               >{{ project.title }}</a
             >
           </template>
-        </li>
-        <li
-          v-for="certification in resume.certifications"
-          :key="certification.id"
-        >
-          <div class="resume-row">
-            <component :is="itemHeading" class="resume-item-title">{{
-              certification.title
-            }}</component>
-            <EditorialPeriod :start="certification.issued" />
-          </div>
-          <p>{{ certification.issuer }}</p>
         </li>
       </ul>
     </section>

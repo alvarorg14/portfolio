@@ -1,13 +1,29 @@
 <script setup lang="ts">
+import journey from '#build/certification-journey'
 import type { Homepage } from '#shared/content/views'
+import {
+  credentialValidity,
+  displayCalendarDate,
+  selectJourney,
+} from '#shared/content/certifications'
+import { certificationCatalogPath, journeyPath } from '#shared/content/paths'
 
-defineProps<{
+const props = defineProps<{
   experience: Homepage['experience']
   education: Homepage['education']
   certifications: Homepage['certifications']
   about: Homepage['profile']['about']
   links: Homepage['profile']['links']
 }>()
+const asOf = useCertificationDate(journey.buildDate)
+const progress = computed(() =>
+  selectJourney(journey.awards, journey, asOf.value),
+)
+const earned = computed(() =>
+  props.certifications.filter(
+    (credential) => credentialValidity(credential, asOf.value) !== 'unearned',
+  ),
+)
 </script>
 
 <template>
@@ -38,21 +54,80 @@ defineProps<{
   </section>
 
   <section
+    id="certifications"
+    class="portfolio-section"
+    aria-labelledby="certifications-heading"
+    tabindex="-1"
+  >
+    <div class="portfolio-container profile-layout">
+      <h2 id="certifications-heading" class="portfolio-heading">
+        Certifications
+      </h2>
+      <div>
+        <ul v-if="earned.length" class="profile-rows" role="list">
+          <li
+            v-for="certification in earned"
+            :key="certification.id"
+            class="home-certification"
+          >
+            <CertificationMark
+              :badge-path="certification.badgePath"
+              :code="certification.code"
+            />
+            <div>
+              <h3>
+                <NuxtLink
+                  :to="certification.path"
+                  class="portfolio-text-link"
+                  >{{ certification.title }}</NuxtLink
+                >
+              </h3>
+              <p class="row-copy">{{ certification.issuer }}</p>
+              <CertificationStatus :award="certification" :as-of="asOf" />
+            </div>
+          </li>
+        </ul>
+        <div class="home-journey">
+          <NuxtLink :to="journeyPath" class="portfolio-text-link">
+            {{ journey.title }}
+            <UIcon name="lucide:arrow-right" aria-hidden="true" />
+          </NuxtLink>
+          <div class="home-progress" aria-hidden="true">
+            <span
+              v-for="node in progress.required"
+              :key="node.id"
+              :data-state="node.state"
+            />
+          </div>
+          <p>
+            {{ progress.earned }} of {{ progress.required.length }} required
+            certifications earned
+            <template v-if="progress.focus">
+              · Currently studying {{ progress.focus.code }}</template
+            >
+          </p>
+          <p class="portfolio-meta">
+            As of
+            <time :datetime="asOf">{{ displayCalendarDate(asOf) }}</time> (UTC)
+          </p>
+        </div>
+        <NuxtLink :to="certificationCatalogPath" class="portfolio-text-link">
+          View all certifications
+          <UIcon name="lucide:arrow-right" aria-hidden="true" />
+        </NuxtLink>
+      </div>
+    </div>
+  </section>
+
+  <section
     id="education"
     class="portfolio-section"
     aria-labelledby="education-heading"
     tabindex="-1"
   >
     <div class="portfolio-container profile-layout">
-      <h2 id="education-heading" class="portfolio-heading">
-        Education &amp; certifications
-      </h2>
+      <h2 id="education-heading" class="portfolio-heading">Education</h2>
       <ul class="profile-rows">
-        <li v-for="certification in certifications" :key="certification.id">
-          <EditorialPeriod :start="certification.issued" />
-          <h3>{{ certification.title }}</h3>
-          <p class="row-copy">{{ certification.issuer }}</p>
-        </li>
         <li v-for="degree in education" :key="degree.id">
           <EditorialPeriod :start="degree.start" :end="degree.end" />
           <h3>{{ degree.title }}</h3>
@@ -136,6 +211,47 @@ defineProps<{
 
 .profile-rows h3 span {
   font-weight: 500;
+}
+
+.home-certification {
+  --certification-mark-size: 4rem;
+  display: grid;
+  grid-template-columns: var(--certification-mark-size) minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.home-certification h3 {
+  margin: 0;
+}
+
+.home-certification h3 a {
+  font-size: inherit;
+  margin: 0;
+}
+
+.home-journey {
+  margin-block-start: 1.15rem;
+  padding-block-start: 0.45rem;
+  border-block-start: 1px solid var(--portfolio-divider);
+  color: var(--portfolio-muted);
+}
+
+.home-progress {
+  display: flex;
+  gap: 0.25rem;
+  width: min(100%, 12rem);
+  margin-block: 0.2rem 0.6rem;
+}
+
+.home-progress span {
+  flex: 1;
+  min-width: 0;
+  border-block-start: 2px solid var(--portfolio-field-outline);
+}
+
+.home-progress span[data-state='earned'] {
+  border-color: var(--portfolio-accent);
 }
 
 .row-copy {

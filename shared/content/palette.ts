@@ -1,6 +1,7 @@
 import { normalizeSearch } from './catalog.ts'
 import type { Theme } from './interactions.ts'
-import type { ProjectCard } from './views.ts'
+import type { CertificationLink, ProjectCard } from './views.ts'
+import { certificationCatalogPath, journeyPath } from './paths.ts'
 
 type Destination =
   { kind: 'link'; href: string } | { kind: 'theme' | 'terminal' | 'download' }
@@ -29,7 +30,7 @@ const sections: readonly (readonly [string, string])[] = [
   ['home', 'Home'],
   ['projects', 'Featured projects'],
   ['experience', 'Experience'],
-  ['education', 'Education and certifications'],
+  ['education', 'Education'],
   ['about', 'About'],
   ['contact', 'Contact'],
 ] as const
@@ -39,6 +40,7 @@ export function paletteIndex(
   displayName: string,
   theme: Theme,
   hasContributions: boolean,
+  certifications: readonly CertificationLink[],
 ): Group[] {
   const sectionEntries = hasContributions
     ? sections.toSpliced(2, 0, contributionSection)
@@ -64,6 +66,17 @@ export function paletteIndex(
           label: 'Open terminal',
           aliases: ['Terminal', 'Shell'],
           destination: { kind: 'terminal' },
+        },
+        {
+          id: 'certifications',
+          label: 'Certifications',
+          destination: { kind: 'link', href: certificationCatalogPath },
+        },
+        {
+          id: 'kubestronaut',
+          label: 'Journey to Kubestronaut',
+          aliases: ['Kubestronaut'],
+          destination: { kind: 'link', href: journeyPath },
         },
         {
           id: 'download',
@@ -95,6 +108,15 @@ export function paletteIndex(
         label: title,
         slug,
         aliases: [summary, ...technologies],
+        destination: { kind: 'link', href: path },
+      })),
+    },
+    {
+      label: 'Earned certifications',
+      options: certifications.map(({ id, title, code, path }) => ({
+        id: `certification-${id}`,
+        label: title,
+        aliases: [code, 'Certifications'],
         destination: { kind: 'link', href: path },
       })),
     },

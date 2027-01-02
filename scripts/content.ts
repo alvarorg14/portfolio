@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import {
   contributionAnchors,
+  certificationCatalogPath,
   fixedPages,
   homeAnchors,
   projectPath,
@@ -17,7 +18,14 @@ import {
   selectPortfolio,
   selectLayers,
   type ProjectDetail,
+  type CertificationJourney,
 } from '../shared/content/views.ts'
+import { utcDay } from '../shared/content/certifications.ts'
+import {
+  certificationTargets,
+  resolveJourney,
+  validateCertificationMark,
+} from './certification-content.ts'
 import { compileStudy } from './markdown.ts'
 import { readSnapshot, snapshotPath } from './read-snapshot.ts'
 
@@ -25,15 +33,27 @@ export { snapshotPath }
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 
-export function loadContent(directory = root) {
+export function loadContent(directory = root, buildDate = utcDay(new Date())) {
   const locale = join(directory, 'content/en')
   const read = (file: string) => readFileSync(join(locale, file), 'utf8')
   const portfolio = portfolioSchema.parse(JSON.parse(read('portfolio.json')))
   const copy = homepageCopySchema.parse(JSON.parse(read('homepage.json')))
   const snapshot = readSnapshot(directory, portfolio)
   const views = selectPortfolio(portfolio, copy)
-  const { sortedProjects, catalog } = views
-  const routes = [...fixedPages, ...catalog.cards.map(({ path }) => path)]
+  const { sortedProjects, catalog, certificationDetails } = views
+  const journey: CertificationJourney = {
+    ...resolveJourney(
+      JSON.parse(read('kubestronaut.json')),
+      portfolio.certifications,
+      buildDate,
+    ),
+    buildDate,
+  }
+  const routes = [
+    ...fixedPages,
+    ...catalog.cards.map(({ path }) => path),
+    ...certificationDetails.map(({ path }) => path),
+  ]
   const targets = new Map<string, ReadonlySet<string>>([
     [
       '/',
@@ -52,6 +72,16 @@ export function loadContent(directory = root) {
     ],
     ['/resume/', new Set(['home', 'main-content'])],
     ['/resume.pdf', new Set()],
+    [
+      certificationCatalogPath,
+      new Set([
+        'home',
+        'main-content',
+        'earned-certifications',
+        'kubestronaut',
+      ]),
+    ],
+    ...portfolio.certifications.map(certificationTargets),
   ])
   const caseFiles = new Set(sortedProjects.map(({ slug }) => `${slug}.md`))
   const files = readdirSync(join(locale, 'projects'), { withFileTypes: true })
@@ -63,19 +93,40 @@ export function loadContent(directory = root) {
   if (caseFiles.size)
     throw new Error(`Missing case-study files: ${[...caseFiles].join(', ')}`)
 
+  const badgePaths = new Set(
+    certificationDetails.flatMap(({ badgePath }) =>
+      badgePath ? [badgePath] : [],
+    ),
+  )
+  const certificatePaths = new Set(
+    certificationDetails.flatMap(({ certificatePath }) =>
+      certificatePath ? [certificatePath] : [],
+    ),
+  )
   const assets = [
     portfolio.profile.avatarPath,
+    ...badgePaths,
+    ...certificatePaths,
     ...sortedProjects.map(
       ({ illustrationKey }) => `/images/projects/${illustrationKey}.svg`,
     ),
   ]
   for (const asset of assets) {
+    const filename = join(directory, 'public', asset)
     if (
-      !statSync(join(directory, 'public', asset), {
+      !statSync(filename, {
         throwIfNoEntry: false,
       })?.isFile()
     ) {
       throw new Error(`Missing portfolio asset: ${asset}`)
+    }
+    if (badgePaths.has(asset))
+      validateCertificationMark(readFileSync(filename, 'utf8'), asset)
+    if (
+      certificatePaths.has(asset) &&
+      readFileSync(filename).subarray(0, 5).toString() !== '%PDF-'
+    ) {
+      throw new Error(`Invalid certification PDF: ${asset}`)
     }
   }
 
@@ -120,5 +171,5 @@ export function loadContent(directory = root) {
     layerCopySchema.parse(JSON.parse(read('layers.json'))),
     views,
   )
-  return { ...views, details, layers, routes }
+  return { ...views, details, layers, journey, routes }
 }

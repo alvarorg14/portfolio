@@ -25,7 +25,7 @@ pnpm check
 git diff --check
 ```
 
-`pnpm check` builds nine canonical pages, a branded 404 and the PDF, then verifies them through HTTP, browser and accessibility journeys, visual comparisons, Lighthouse and a checked archive round trip. Use `pnpm generate` and `pnpm preview:static` for local review at [127.0.0.1:4173](http://127.0.0.1:4173/).
+`pnpm check` builds eleven canonical pages at launch, a branded 404 and the PDF, then verifies them through HTTP, browser and accessibility journeys, visual comparisons, Lighthouse and a checked archive round trip. Use `pnpm generate` and `pnpm preview:static` for local review at [127.0.0.1:4173](http://127.0.0.1:4173/).
 
 ## Project documentation
 
