@@ -1,6 +1,6 @@
 # Álvaro Rodríguez González · Portfolio
 
-A static Nuxt 4 portfolio for [alvarorg.com](https://alvarorg.com/). It includes a searchable catalog, six engineering case studies, experience and education catalogs, certifications, and an HTML résumé with a downloadable PDF. The public pages and links work without JavaScript.
+A static Nuxt 4 portfolio for [alvarorg.com](https://alvarorg.com/). It includes a personal About page, a searchable project catalog, six engineering case studies, experience and education catalogs, certifications, and an HTML résumé with a downloadable PDF. The public pages and links work without JavaScript.
 
 ## Getting started
 
@@ -25,7 +25,7 @@ pnpm check
 git diff --check
 ```
 
-`pnpm check` builds nineteen canonical pages in the current dataset, a branded 404 and the PDF, then verifies them through HTTP, browser and accessibility journeys, visual comparisons, Lighthouse and a checked archive round trip. Use `pnpm generate` and `pnpm preview:static` for local review at [127.0.0.1:4173](http://127.0.0.1:4173/).
+`pnpm check` builds twenty canonical pages in the current dataset, a branded 404 and the PDF, then verifies them through HTTP, browser and accessibility journeys, visual comparisons, Lighthouse and a checked archive round trip. Use `pnpm generate` and `pnpm preview:static` for local review at [127.0.0.1:4173](http://127.0.0.1:4173/).
 
 ## Project documentation
 

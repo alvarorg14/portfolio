@@ -1,7 +1,9 @@
 import type { PortfolioViews } from './views.ts'
 import { certificationTitleWithoutCode } from './certifications.ts'
 import type { EducationCatalog, ExperienceCatalog } from './background.ts'
+import type { AboutPage } from './about.ts'
 import {
+  aboutPath,
   certificationCatalogPath,
   educationCatalogPath,
   experienceCatalogPath,
@@ -51,7 +53,9 @@ export function selectPageMetadata({
   certificationCards,
   experience,
   education,
+  about,
 }: PortfolioViews & {
+  about: Pick<AboutPage, 'description'>
   experience: ExperienceCatalog
   education: EducationCatalog
 }) {
@@ -84,6 +88,10 @@ export function selectPageMetadata({
     '/resume/': {
       title: `Résumé — ${displayName}`,
       description: `Professional experience, education, skills and open-source work by ${displayName}.`,
+    },
+    [aboutPath]: {
+      title: `About me — ${displayName}`,
+      description: about.description,
     },
     [certificationCatalogPath]: {
       title: `Certifications — ${displayName}`,

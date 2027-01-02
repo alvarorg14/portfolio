@@ -1,3 +1,4 @@
+export const aboutPath = '/about/'
 export const experienceCatalogPath = '/experience/'
 export const educationCatalogPath = '/education/'
 export const certificationCatalogPath = '/certifications/'
@@ -10,6 +11,7 @@ export const fixedPages = [
   certificationCatalogPath,
   experienceCatalogPath,
   educationCatalogPath,
+  aboutPath,
 ] as const
 
 export function certificationPath(id: string): `/certifications/${string}/` {

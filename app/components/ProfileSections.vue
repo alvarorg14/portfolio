@@ -8,6 +8,7 @@ import {
   selectJourney,
 } from '#shared/content/certifications'
 import {
+  aboutPath,
   certificationCatalogPath,
   educationCatalogPath,
   experienceCatalogPath,
@@ -219,24 +220,14 @@ const earned = computed(() =>
       <h2 id="about-heading" class="portfolio-heading">About me</h2>
       <div class="about-copy">
         <p v-for="paragraph in about" :key="paragraph">{{ paragraph }}</p>
-        <div id="contact" class="contact-actions" tabindex="-1">
-          <UButton
-            :to="links.linkedin"
-            icon="lucide:linkedin"
-            variant="ghost"
-            class="portfolio-button portfolio-button--secondary"
-          >
-            Connect on LinkedIn
-          </UButton>
-          <UButton
-            :to="links.github"
-            icon="lucide:github"
-            variant="ghost"
-            class="portfolio-button portfolio-button--secondary"
-          >
-            GitHub
-          </UButton>
-        </div>
+        <PortfolioDestination
+          :href="aboutPath"
+          class="portfolio-text-link profile-catalog-link"
+        >
+          Read my full story
+          <UIcon name="lucide:arrow-right" aria-hidden="true" />
+        </PortfolioDestination>
+        <ProfileContactLinks id="contact" :links="links" tabindex="-1" />
       </div>
     </div>
   </section>
@@ -344,13 +335,6 @@ const earned = computed(() =>
 
 .about-copy p + p {
   margin-block-start: 0.85rem;
-}
-
-.contact-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-block-start: 1.25rem;
 }
 
 @media (max-width: 780px) {

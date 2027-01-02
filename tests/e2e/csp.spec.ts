@@ -128,6 +128,19 @@ test('records policy violations across navigation, lazy interfaces and print', a
     'href',
     'https://alvarorg.com/education/devops-masters/',
   )
+  const primary = page.locator('#primary-navigation')
+  if (await menu.isVisible()) await menu.click()
+  await primary.getByRole('link', { name: 'About', exact: true }).click()
+  await expect(page).toHaveURL('/about/')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    'https://alvarorg.com/about/',
+  )
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(
+    0,
+  )
+  await page.getByRole('link', { name: 'Back to homepage' }).click()
+  await expect(page.locator('#about')).toBeFocused()
   await page.goto('/resume/')
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

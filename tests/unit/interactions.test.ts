@@ -11,6 +11,7 @@ import {
   saveTheme,
 } from '../../shared/content/interactions'
 import layerCopy from '../../content/en/layers.json' with { type: 'json' }
+import aboutReview from './fixtures/about-review.json'
 
 const data = loadContent()
 const cards = data.catalog.cards
@@ -143,7 +144,9 @@ test('rejects invalid layers and broken destinations', () => {
 })
 
 test('normalizes palette aliases and all tags and ranks exact matches first', () => {
-  expect(results(' ALVARO ')[0]?.id).toBe('home')
+  for (const query of [' ALVARO ', 'Álvaro']) {
+    expect(results(query).map(({ id }) => id)).toEqual(['home'])
+  }
   expect(results('resume')[0]?.id).toBe('resume')
   expect(results('litellm')).toEqual([])
   expect(results('open source')).toEqual([])
@@ -198,6 +201,38 @@ test('normalizes palette aliases and all tags and ranks exact matches first', ()
   expect(results('[?')).toEqual([])
 })
 
+test('indexes the story only as a page action and preserves section destinations', () => {
+  for (const { query, label, href } of [
+    ...aboutReview.palette,
+    ...[' BIOGRAPHY ', ' My   story '].map((query) => ({
+      ...aboutReview.palette[0]!,
+      query,
+    })),
+  ]) {
+    expect(results(query)).toMatchObject([
+      { label, destination: { kind: 'link', href } },
+    ])
+  }
+  expect(
+    groups
+      .find(({ label }) => label === 'Actions')
+      ?.options.map(({ id }) => id),
+  ).toContain('about')
+  const withContributions = paletteIndex(
+    cards,
+    data.identity.displayName,
+    'dark',
+    true,
+    data.resume.certifications,
+    data.backgroundLinks,
+  )
+  expect(
+    withContributions
+      .find(({ label }) => label === 'Sections')
+      ?.options.map(({ id }) => id),
+  ).toEqual(['home', 'projects', 'open-source', 'contact'])
+})
+
 test('reads only a valid theme, tolerates failed access and saves an explicit choice', () => {
   expect(restoreTheme(() => 'light')).toBe('light')
   for (const value of ['dark', 'LIGHT', 'sepia', null])
@@ -240,6 +275,7 @@ test('parses only complete allowed commands and yields bounded errors', () => {
   for (const command of [
     'help',
     'whoami',
+    'about',
     'contact',
     'experience',
     'education',
@@ -287,6 +323,7 @@ test('parses only complete allowed commands and yields bounded errors', () => {
     '<img src=x>',
     'help\nexit',
     'help extra',
+    'kubectl get about',
   ]) {
     expect(parseCommand(command)).toMatchObject({
       kind: 'error',
@@ -302,11 +339,19 @@ test('parses only complete allowed commands and yields bounded errors', () => {
 test('renders deterministic public output for every terminal form', () => {
   const serialized = (command: string) => JSON.stringify(output(command))
   expect(serialized('help')).toContain('exit')
+  expect(serialized('help')).toContain('whoami (about)')
   expect(serialized('whoami')).toContain('Álvaro')
   expect(output('whoami')[1]).toEqual({
     kind: 'text',
     text: 'I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure. Currently working on AI infrastructure at Unicaja.',
   })
+  const { label, href } = aboutReview.terminal
+  expect(output('whoami')).toMatchObject([
+    { kind: 'text' },
+    { kind: 'text' },
+    { kind: 'list', items: [{ text: '', link: { label, href } }] },
+  ])
+  expect(output('about')).toEqual(output('whoami'))
   expect(serialized('contact')).toContain('https://www.linkedin.com/')
   expect(serialized('kubectl get experience')).toBe(serialized('experience'))
   expect(output('experience')[0]).toMatchObject({

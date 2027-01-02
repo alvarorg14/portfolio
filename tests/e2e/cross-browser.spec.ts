@@ -96,6 +96,19 @@ test('uses local progressive enhancements in a complete browser journey', async 
     .getByRole('link', { name: 'Explore the Multicloud GitOps Platform' })
     .click()
   await expect(page).toHaveURL('/projects/multicloud-gitops/')
+  await page.goto('/#about')
+  await page.getByRole('link', { name: 'Read my full story' }).click()
+  await expect(page).toHaveURL('/about/')
+  await expect(
+    page.getByRole('heading', { name: 'About me', level: 1 }),
+  ).toBeFocused()
+  await page.getByRole('link', { name: 'KubeWattch', exact: true }).click()
+  await expect(page).toHaveURL('/projects/kubewattch/')
+  await page.goBack()
+  await expect(page).toHaveTitle('About me — Álvaro Rodríguez González')
+  await page.getByRole('link', { name: 'Back to homepage' }).click()
+  await expect(page).toHaveURL('/#about')
+  await expect(page.locator('#about')).toBeFocused()
   await page.goto('/')
   await page
     .getByRole('link', { name: 'Local PVC Exporter', exact: true })

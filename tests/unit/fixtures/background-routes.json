@@ -1,6 +1,6 @@
 {
-  "basePageCount": 11,
-  "expectedPageCount": 19,
+  "basePageCount": 12,
+  "expectedPageCount": 20,
   "homeRows": [
     ["unicaja-platform-ai"],
     ["empathy-platform"],

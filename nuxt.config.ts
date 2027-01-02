@@ -18,6 +18,7 @@ const {
   backgroundLinks,
   experience,
   education,
+  about,
   roleDetails,
   degreeDetails,
   routes,
@@ -105,6 +106,12 @@ export default defineNuxtConfig({
         write: true,
         getContents: () =>
           `export default ${JSON.stringify(readStackGeometry())} as const\n`,
+      })
+      addTemplate({
+        filename: 'about.ts',
+        write: true,
+        getContents: () =>
+          `export default ${JSON.stringify(about)} satisfies import('#shared/content/about').AboutPage\n`,
       })
       addTemplate({
         filename: 'page-metadata.ts',

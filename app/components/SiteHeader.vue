@@ -2,6 +2,7 @@
 import identity from '#build/identity'
 import { primaryActivation } from '#shared/content/interactions'
 import {
+  aboutPath,
   certificationCatalogPath,
   educationCatalogPath,
   experienceCatalogPath,
@@ -29,7 +30,7 @@ const sections = [
     path: certificationCatalogPath,
   },
   { id: 'education', label: 'Education', path: educationCatalogPath },
-  { id: 'about', label: 'About', path: '/#about' },
+  { id: 'about', label: 'About', path: aboutPath },
 ]
 const tracked = [
   ['projects', 'projects'],
@@ -49,7 +50,11 @@ let frame = 0
 let anchorPinned = false
 
 function current(id: string) {
-  if (isHome.value && active.value === id) return 'location'
+  if (isHome.value) return active.value === id ? 'location' : undefined
+  if (id === 'about')
+    return route.path === aboutPath || route.path === aboutPath.slice(0, -1)
+      ? 'page'
+      : undefined
   const path = sections.find((section) => section.id === id)?.path
   if (
     path &&
@@ -147,7 +152,9 @@ watch(anchorRevision, () => {
   const hash = explicitAnchor.value.slice(1)
   anchorPinned = Boolean(hash)
   if (anchorPinned)
-    active.value = tracked.find(([id]) => id === hash)?.[1] ?? 'home'
+    active.value =
+      tracked.find(([id]) => id === hash || `${id}-heading` === hash)?.[1] ??
+      'home'
   else scheduleMeasure()
 })
 

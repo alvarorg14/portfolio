@@ -57,9 +57,13 @@ See [development](development.md) for review screenshots and the PDF inspection 
 
 The experience index groups adjacent positions by employer. Its connected timeline uses a narrow date rail on desktop and puts dates above the role titles on phones. A written Current role label accompanies the decorative markers. Education uses two editorial rows with thin dividers. Details share the case-study reading width and use explicit titles and periods in the introduction. Independent-project links sit below the professional example in a dedicated panel. The homepage groups the two Empathy.co backend roles in one row with separately focusable links.
 
+## About page
+
+The homepage links from its two-paragraph About section to the essay. The dedicated page places the local portrait, name and location beside the opening on wide screens and above it at widths of 780 px and below. The essay uses the shared reading width. The two homelab questions form a single list with a thin divider and direct case-study links, followed by the shared contact buttons.
+
 ## Interaction surfaces
 
-The header keeps the six primary links and uses compact controls for Quick access, the terminal, and the theme. The native mobile disclosure works in generated HTML. After hydration, explicit destinations receive focus and section tracking follows ordinary scrolling without changing the address.
+The header keeps the six primary links and uses compact controls for Quick access, the terminal, and the theme. About leads to the homepage section on home and to the essay from interior pages. The native mobile disclosure works in generated HTML. After hydration, explicit destinations receive focus and section tracking follows ordinary scrolling without changing the address.
 
 One native modal hosts layer notes, project and résumé previews, Quick access, and the terminal. The dialog keeps Close visible above its scrollable content. The modal uses the page's surface and field tokens, fits the dynamic viewport, and allows text selection. Keyboard openings focus the heading or the ready input. Dismissal restores the opener, and a destination handoff focuses the named section or page heading. Project and résumé preview triggers remain conventional links for modified activations and script-free access.
 

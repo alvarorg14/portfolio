@@ -5,6 +5,7 @@ import { expect, test } from 'vitest'
 import journey from '../../content/en/kubestronaut.json' with { type: 'json' }
 import portfolio from '../../content/en/portfolio.json' with { type: 'json' }
 import cases from './fixtures/kubestronaut-cases.json' with { type: 'json' }
+import aboutReview from './fixtures/about-review.json' with { type: 'json' }
 import {
   resolveJourney,
   validateCertificationMark,
@@ -245,7 +246,7 @@ test('generates only earned routes and keeps other-provider qualifications out o
     const saveAwards = (certifications: unknown[]) =>
       writeFileSync(original, JSON.stringify({ ...portfolio, certifications }))
     const launch = loadContent(directory, '2027-01-02')
-    expect(launch.routes).toHaveLength(19)
+    expect(launch.routes).toHaveLength(aboutReview.expectedPageCount)
     expect(launch.routes).toContain('/certifications/ckad/')
     expect(launch.routes).not.toContain('/certifications/cka/')
     saveAwards([ckad, { ...other, verificationUrl }])
