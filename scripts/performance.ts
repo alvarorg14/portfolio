@@ -147,8 +147,11 @@ try {
     const markers = [
       'terminal-command',
       ...content.details.map(({ article }) => {
-        const text = article.sections.overview[0]![0]!.text
-        return text.slice(0, 42)
+        // Current summaries may reuse case-study introductions.
+        const section = baseline
+          ? article.sections.overview
+          : article.sections.decision
+        return section[0]![0]!.text.slice(0, 42)
       }),
       ...(baseline
         ? []
