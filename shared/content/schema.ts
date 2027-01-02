@@ -152,6 +152,10 @@ export const certificationSchema = z
     code: text.regex(/^[A-Z0-9]+(?:-[A-Z0-9]+)*$/),
     programUrl: publicUrl,
     verificationUrl: verificationUrl.optional(),
+    certificatePath: z
+      .string()
+      .regex(/^\/documents\/certifications\/[a-z0-9]+(?:-[a-z0-9]+)*\.pdf$/)
+      .optional(),
     badgePath: z
       .string()
       .regex(/^\/images\/certifications\/[a-z0-9]+(?:-[a-z0-9]+)*\.svg$/)

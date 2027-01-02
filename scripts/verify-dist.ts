@@ -192,11 +192,14 @@ try {
     ],
     ['/projects/_payload.json', 200, 'application/json', stableCache],
     ['/certifications/', 200, 'text/html; charset=utf-8', stableCache],
-    ...certificationDetails.flatMap(({ path, badgePath }) => [
+    ...certificationDetails.flatMap(({ path, badgePath, certificatePath }) => [
       [path, 200, 'text/html; charset=utf-8', stableCache] as const,
       [`${path}_payload.json`, 200, 'application/json', stableCache] as const,
       ...(badgePath
         ? [[badgePath, 200, 'image/svg+xml', stableCache] as const]
+        : []),
+      ...(certificatePath
+        ? [[certificatePath, 200, 'application/pdf', stableCache] as const]
         : []),
     ]),
     [

@@ -93,6 +93,7 @@ export default defineNuxtConfig({
     'content/en/projects/*.md',
     'public/images/platform-stack.svg',
     'public/images/certifications/*.svg',
+    'public/documents/certifications/*.pdf',
     snapshotPath,
   ],
   css: ['~/assets/css/main.css'],

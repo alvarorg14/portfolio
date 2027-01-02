@@ -104,9 +104,7 @@ test('records policy violations across navigation, lazy interfaces and print', a
     page.getByRole('heading', { name: 'Local PVC Exporter', exact: true }),
   ).toBeVisible()
   await page.goto('/certifications/#kubestronaut')
-  await page
-    .getByLabel('CKAD · Earned · Validity not confirmed', { exact: true })
-    .click()
+  await page.getByLabel(/^CKAD · /).click()
   await page.getByRole('link', { name: 'CKAD details', exact: true }).click()
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
     'href',

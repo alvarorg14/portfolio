@@ -4,6 +4,8 @@ const catalog = '/certifications/'
 const journey = '/certifications/#kubestronaut'
 const detail = '/certifications/ckad/'
 const title = 'Certified Kubernetes Application Developer (CKAD)'
+const certificatePath = '/documents/certifications/ckad.pdf'
+const certificateLabel = 'View certificate for CKAD (PDF)'
 const progress = /1\s+of\s+5 required certifications earned/
 
 test('navigates between home, catalog, earned detail and journey without JavaScript', async ({
@@ -26,6 +28,9 @@ test('navigates between home, catalog, earned detail and journey without JavaScr
       detail,
     )
     await expect(
+      home.getByRole('link', { name: certificateLabel }),
+    ).toHaveCount(0)
+    await expect(
       home.getByRole('link', { name: 'Journey to Kubestronaut' }),
     ).toHaveAttribute('href', journey)
     await expect(
@@ -38,6 +43,9 @@ test('navigates between home, catalog, earned detail and journey without JavaScr
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Certifications',
     )
+    await expect(
+      page.getByRole('link', { name: certificateLabel }),
+    ).toHaveAttribute('href', certificatePath)
     await page.getByRole('link', { name: 'View details for CKAD' }).click()
     await expect(page).toHaveURL(detail)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
@@ -54,9 +62,20 @@ test('navigates between home, catalog, earned detail and journey without JavaScr
       'https://www.cncf.io/training/certification/ckad/',
     )
     await expect(
+      page.getByRole('link', { name: certificateLabel }),
+    ).toHaveAttribute('href', certificatePath)
+    await expect(
       page.getByRole('link', { name: /verify credential/i }),
     ).toHaveCount(0)
-    await expect(page.getByText('Validity not confirmed')).toBeVisible()
+    await expect(page.locator('time[datetime="2026-02-24"]')).toHaveText(
+      'February 24, 2026',
+    )
+    await expect(page.locator('time[datetime="2028-02-24"]')).toHaveText(
+      'February 24, 2028',
+    )
+    const certificate = await page.request.head(certificatePath)
+    expect(certificate.status()).toBe(200)
+    expect(certificate.headers()['content-type']).toBe('application/pdf')
     await expect(
       page.getByRole('link', { name: 'Local PVC Exporter' }),
     ).toHaveAttribute('href', '/projects/local-pvc-exporter/')
@@ -172,7 +191,7 @@ test('operates every roadmap disclosure with keyboard or touch and reflows the p
   const required = region.getByRole('list', { name: 'Required certifications' })
   await expect(required.getByRole('listitem')).toHaveCount(5)
   const states = [
-    ['CKAD', /Earned.*Validity not confirmed/],
+    ['CKAD', /^CKAD · Earned · Active$/],
     ['CKA', /In progress/],
     ['CKS', /Planned/],
     ['KCNA', /Planned/],

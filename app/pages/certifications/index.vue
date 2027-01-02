@@ -56,6 +56,7 @@ const credentials = computed<CertificationCard[]>(() =>
               <CertificationActions
                 :program-url="credential.programUrl"
                 :verification-url="credential.verificationUrl"
+                :certificate-path="credential.certificatePath"
                 :code="credential.code"
               />
             </div>

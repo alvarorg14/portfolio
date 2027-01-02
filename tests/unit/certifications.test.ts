@@ -22,7 +22,12 @@ import {
   portfolioSchema,
 } from '../../shared/content/schema.ts'
 
-const ckad = certificationSchema.parse(portfolio.certifications[0])
+const {
+  validFrom: _validFrom,
+  validThrough: _validThrough,
+  verificationUrl: _verificationUrl,
+  ...ckad
+} = certificationSchema.parse(portfolio.certifications[0])
 const other = {
   id: 'github-actions',
   title: 'GitHub Actions',
@@ -113,12 +118,8 @@ test('keeps coarse award dates independent from confirmed validity', () => {
   expect(
     credentialValidity({ ...ckad, validFrom: '2026-03-16' }, '2027-01-02'),
   ).toBe('unknown')
-  expect(
-    credentialValidity(
-      { ...ckad, verificationUrl } as typeof ckad,
-      '2027-01-02',
-    ),
-  ).toBe('unknown')
+  const verified = certificationSchema.parse({ ...ckad, verificationUrl })
+  expect(credentialValidity(verified, '2027-01-02')).toBe('unknown')
   expect(() =>
     resolveJourney(journey, [{ ...ckad, issued: '2027-02' }], '2027-01-02'),
   ).toThrow('ckad.issued')
@@ -128,7 +129,7 @@ test('only accepts canonical public verification destinations', () => {
   expect(
     certificationSchema.parse({ ...ckad, verificationUrl }).verificationUrl,
   ).toBe(verificationUrl)
-  expect(ckad.verificationUrl).toBeUndefined()
+  expect(certificationSchema.parse(ckad).verificationUrl).toBeUndefined()
   for (const url of [
     ckad.programUrl,
     verificationUrl + '?token=sample',
@@ -153,6 +154,9 @@ test('rejects invalid date order, slug, local mark paths and duplicate reference
     { validFrom: '2025-12-31' },
     { validFrom: '2027-03-16', validThrough: '2027-03-15' },
     { badgePath: '/images/certifications/../ckad.svg' },
+    { certificatePath: '/documents/certifications/../ckad.pdf' },
+    { certificatePath: 'https://www.cncf.io/ckad.pdf' },
+    { certificatePath: '/documents/certifications/ckad.html' },
     { id: 'CKAD' },
     { code: 'ckad' },
     { projectSlugs: ['kubewattch', 'kubewattch'] },
@@ -265,6 +269,16 @@ test('generates only earned routes and keeps other-provider qualifications out o
     ).toBe(1)
     expect(JSON.stringify(expanded.homepage)).not.toContain(ckad.preparation)
     expect(JSON.stringify(expanded.resume)).not.toContain(verificationUrl)
+    const certificate = join(directory, 'public', ckad.certificatePath!)
+    writeFileSync(certificate, 'Invalid PDF fixture')
+    expect(() => loadContent(directory, '2027-01-02')).toThrow(
+      'Invalid certification PDF: /documents/certifications/ckad.pdf',
+    )
+    rmSync(certificate)
+    expect(() => loadContent(directory, '2027-01-02')).toThrow(
+      'Missing portfolio asset: /documents/certifications/ckad.pdf',
+    )
+    cpSync(join(root, 'public', ckad.certificatePath!), certificate)
     const badge = join(directory, 'public', ckad.badgePath!)
     rmSync(badge)
     expect(() => loadContent(directory, '2027-01-02')).toThrow(

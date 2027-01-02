@@ -107,8 +107,11 @@
       "issuer": "Cloud Native Computing Foundation / The Linux Foundation",
       "title": "Certified Kubernetes Application Developer (CKAD)",
       "issued": "2026",
+      "validFrom": "2026-02-24",
+      "validThrough": "2028-02-24",
       "code": "CKAD",
       "programUrl": "https://www.cncf.io/training/certification/ckad/",
+      "certificatePath": "/documents/certifications/ckad.pdf",
       "badgePath": "/images/certifications/ckad.svg",
       "summary": "Designing, deploying and troubleshooting applications on Kubernetes.",
       "topics": [

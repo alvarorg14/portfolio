@@ -21,7 +21,10 @@ export type CertificationLink = Pick<
 export type CertificationMarkView = CertificationLink &
   Pick<Certification, 'badgePath' | 'validFrom' | 'validThrough'>
 export type CertificationCard = CertificationMarkView &
-  Pick<Certification, 'programUrl' | 'verificationUrl' | 'summary'>
+  Pick<
+    Certification,
+    'programUrl' | 'verificationUrl' | 'certificatePath' | 'summary'
+  >
 export type CertificationDetail = CertificationCard &
   Pick<Certification, 'topics' | 'application' | 'preparation'> & {
     relatedProjects: Pick<ProjectCard, 'slug' | 'title' | 'path'>[]
@@ -96,10 +99,16 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
     )
   const certificationCards = credentials.map(
     ({ link, ...mark }): CertificationCard => {
-      const { programUrl, verificationUrl, summary } = certifications.find(
-        ({ id }) => id === link.id,
-      )!
-      return { ...link, ...mark, programUrl, verificationUrl, summary }
+      const { programUrl, verificationUrl, certificatePath, summary } =
+        certifications.find(({ id }) => id === link.id)!
+      return {
+        ...link,
+        ...mark,
+        programUrl,
+        verificationUrl,
+        certificatePath,
+        summary,
+      }
     },
   )
   const certificationDetails = certificationCards.map(

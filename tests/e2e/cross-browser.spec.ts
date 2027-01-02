@@ -18,9 +18,7 @@ test('uses local progressive enhancements in a complete browser journey', async 
       unexpected.push(message.text())
   })
   await page.goto('/certifications/#kubestronaut')
-  await page
-    .getByLabel('CKAD · Earned · Validity not confirmed', { exact: true })
-    .click()
+  await page.getByLabel(/^CKAD · /).click()
   await page.getByRole('link', { name: 'CKAD details', exact: true }).click()
   await expect(page).toHaveURL('/certifications/ckad/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(

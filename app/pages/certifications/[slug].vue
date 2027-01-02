@@ -50,6 +50,7 @@ const credential = await load().catch((error: unknown) => {
           <CertificationActions
             :program-url="credential.programUrl"
             :verification-url="credential.verificationUrl"
+            :certificate-path="credential.certificatePath"
             :code="credential.code"
           />
         </div>

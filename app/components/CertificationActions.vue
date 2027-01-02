@@ -1,8 +1,22 @@
 <script setup lang="ts">
-defineProps<{ programUrl: string; verificationUrl?: string; code: string }>()
+defineProps<{
+  programUrl: string
+  verificationUrl?: string
+  certificatePath?: string
+  code: string
+}>()
 </script>
 
 <template>
+  <a
+    v-if="certificatePath"
+    class="portfolio-text-link"
+    :aria-label="`View certificate for ${code} (PDF)`"
+    :href="certificatePath"
+  >
+    View certificate (PDF)
+    <UIcon name="lucide:file-text" aria-hidden="true" />
+  </a>
   <a
     class="portfolio-text-link"
     :aria-label="`Official program for ${code}`"

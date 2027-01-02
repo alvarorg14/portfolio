@@ -98,26 +98,36 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
       badgePath ? [badgePath] : [],
     ),
   )
+  const certificatePaths = new Set(
+    certificationDetails.flatMap(({ certificatePath }) =>
+      certificatePath ? [certificatePath] : [],
+    ),
+  )
   const assets = [
     portfolio.profile.avatarPath,
     ...badgePaths,
+    ...certificatePaths,
     ...sortedProjects.map(
       ({ illustrationKey }) => `/images/projects/${illustrationKey}.svg`,
     ),
   ]
   for (const asset of assets) {
+    const filename = join(directory, 'public', asset)
     if (
-      !statSync(join(directory, 'public', asset), {
+      !statSync(filename, {
         throwIfNoEntry: false,
       })?.isFile()
     ) {
       throw new Error(`Missing portfolio asset: ${asset}`)
     }
     if (badgePaths.has(asset))
-      validateCertificationMark(
-        readFileSync(join(directory, 'public', asset), 'utf8'),
-        asset,
-      )
+      validateCertificationMark(readFileSync(filename, 'utf8'), asset)
+    if (
+      certificatePaths.has(asset) &&
+      readFileSync(filename).subarray(0, 5).toString() !== '%PDF-'
+    ) {
+      throw new Error(`Invalid certification PDF: ${asset}`)
+    }
   }
 
   for (const { slug } of sortedProjects) {
