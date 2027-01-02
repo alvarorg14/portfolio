@@ -10,13 +10,14 @@ import {
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { z } from 'zod'
 import {
-  contributionNumber,
-  contributionRepository,
+  approvedContributions,
+  contributionPath,
   githubContribution,
   githubRepository,
   githubSnapshot,
   repositoryNames,
   validateEditorialSnapshot,
+  type GithubContribution,
   type GithubRepository,
 } from '../shared/content/github.ts'
 import type { Portfolio } from '../shared/content/schema.ts'
@@ -121,10 +122,9 @@ export async function syncGithub({
     try {
       const entry = acceptedCache.parse(JSON.parse(cached))
       if (entry.digest === digest(previousBytes)) {
-        const accepted: Record<string, unknown> = {
-          [`/repos/${contributionRepository}/pulls/${contributionNumber}`]:
-            previous.contribution,
-        }
+        const accepted: Record<string, unknown> = {}
+        for (const contribution of previous.contributions)
+          accepted[contributionPath(contribution)] = contribution
         for (const { latestRelease, ...repository } of previous.repositories) {
           accepted[`/repos/${repository.fullName}`] = {
             ...repository,
@@ -204,33 +204,38 @@ export async function syncGithub({
     }
     repositories.push({ ...repository, latestRelease })
   }
-  const contribution = await client.get(
-    `/repos/${contributionRepository}/pulls/${contributionNumber}`,
-    (input) => {
-      const value = record(input)
-      const repository = record(record(value.base).repo)
-      if (
-        repository.full_name !== contributionRepository ||
-        repository.private !== false ||
-        value.merged !== true
-      )
-        throw new Error('Contribution identity or merge state changed.')
-      return githubContribution.parse({
-        fullName: repository.full_name,
-        number: value.number,
-        url: value.html_url,
-        mergedAt: value.merged_at,
-        mergeCommitSha: value.merge_commit_sha,
-      })
-    },
-  )
+  const contributions: GithubContribution[] = []
+  for (const identity of approvedContributions) {
+    const contribution = await client.get(
+      contributionPath(identity),
+      (input) => {
+        const value = record(input)
+        const repository = record(record(value.base).repo)
+        if (
+          repository.full_name !== identity.fullName ||
+          repository.private !== false ||
+          value.number !== identity.number ||
+          value.merged !== true
+        )
+          throw new Error('Contribution identity or merge state changed.')
+        return githubContribution.parse({
+          fullName: repository.full_name,
+          number: value.number,
+          url: value.html_url,
+          mergedAt: value.merged_at,
+          mergeCommitSha: value.merge_commit_sha,
+        })
+      },
+    )
+    contributions.push(contribution!)
+  }
   const checkedAt = new Date((options.now ?? Date.now)()).toISOString()
   const candidate = validateEditorialSnapshot(
     githubSnapshot.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       snapshotAt: previous?.snapshotAt ?? checkedAt,
       repositories,
-      contribution,
+      contributions,
     }),
     portfolio,
   )

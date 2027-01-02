@@ -1,12 +1,14 @@
+import { createHash } from 'node:crypto'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, test, vi } from 'vitest'
+import acceptedSnapshot from '../../data/github.snapshot.json'
 import editorial from '../../content/en/portfolio.json'
 import { portfolioSchema } from '../../shared/content/schema.ts'
 import {
-  contributionRepository,
-  contributionUrl,
+  githubSnapshotSchema,
+  validateEditorialSnapshot,
   repositoryNames,
   repositoryUrl,
 } from '../../shared/content/github.ts'
@@ -19,6 +21,8 @@ const date = '2026-12-23T12:00:00Z'
 const first = repositoryNames[0]
 const releasePath = `/repos/${first}/releases/latest`
 const firstPath = `/repos/${first}`
+const retiredPath = '/repos/BerriAI/litellm/pulls/59927'
+const cachePath = '.cache/github-snapshot.json'
 const directories: string[] = []
 const json = (value: unknown) =>
   Response.json(value, { headers: { etag: '"fixture"' } })
@@ -41,17 +45,6 @@ const release = {
 }
 const response = (url: string) => {
   const path = new URL(url).pathname
-  if (path.endsWith('/pulls/59927')) {
-    return json({
-      base: { repo: { full_name: contributionRepository, private: false } },
-      merged: true,
-      number: 59927,
-      html_url: contributionUrl,
-      merged_at: date,
-      merge_commit_sha:
-        portfolio.contributions[0]!.mergeCommitUrl!.split('/').at(-1),
-    })
-  }
   if (path === releasePath) return json(release)
   if (path.endsWith('/releases/latest'))
     return new Response(null, { status: 404 })
@@ -84,6 +77,14 @@ test('normalizes the exact allowlist, validates encoded release tags and preserv
   const filename = join(options.directory, snapshotPath)
   const bytes = await readFile(filename, 'utf8')
   const snapshot = parseSnapshot(bytes, portfolio)
+  expect(snapshot.schemaVersion).toBe(2)
+  expect(snapshot.contributions).toEqual([])
+  expect(vi.mocked(options.fetch).mock.calls.map(([url]) => url)).toEqual(
+    repositoryNames.flatMap((name) => [
+      `https://api.github.com/repos/${name}`,
+      `https://api.github.com/repos/${name}/releases/latest`,
+    ]),
+  )
   expect(snapshot.repositories.map(({ fullName }) => fullName)).toEqual(
     repositoryNames,
   )
@@ -105,7 +106,19 @@ test('normalizes the exact allowlist, validates encoded release tags and preserv
     ).changed,
   ).toBe(false)
   expect(await readFile(filename, 'utf8')).toBe(bytes)
-  expect(conditional).toHaveBeenCalledTimes(11)
+  expect(conditional).toHaveBeenCalledTimes(10)
+  const conditionalPaths = vi
+    .mocked(conditional)
+    .mock.calls.filter(
+      ([, init]) =>
+        new Headers(init?.headers).get('if-none-match') === '"fixture"',
+    )
+    .map(([url]) => new URL(String(url)).pathname)
+  expect(conditionalPaths).toEqual([
+    firstPath,
+    releasePath,
+    ...repositoryNames.slice(1).map((name) => `/repos/${name}`),
+  ])
 })
 
 test('retries an unbound 304 once without a validator', async () => {
@@ -178,11 +191,6 @@ test.each([
     '/repos/alvarorg14/reviewforge',
     () => new Response(null, { status: 503 }),
   ],
-  [
-    'missing pull request',
-    `/repos/${contributionRepository}/pulls/59927`,
-    () => new Response(null, { status: 404 }),
-  ],
 ] as const)(
   'rejects %s without replacing the accepted snapshot',
   async (_label, target, failure) => {
@@ -190,6 +198,7 @@ test.each([
     await syncGithub(options)
     const filename = join(options.directory, snapshotPath)
     const bytes = await readFile(filename, 'utf8')
+    const cache = await readFile(join(options.directory, cachePath), 'utf8')
     await expect(
       syncGithub({
         ...options,
@@ -199,6 +208,9 @@ test.each([
       }),
     ).rejects.toThrow('GitHub')
     expect(await readFile(filename, 'utf8')).toBe(bytes)
+    await expect(
+      readFile(join(options.directory, cachePath), 'utf8'),
+    ).resolves.toBe(cache)
   },
 )
 
@@ -227,7 +239,7 @@ test('writes only a validated candidate, and dry run writes nothing', async () =
       await readFile(join(options.directory, output), 'utf8'),
       portfolio,
     ).schemaVersion,
-  ).toBe(1)
+  ).toBe(2)
   await expect(readFile(join(options.directory, snapshotPath))).rejects.toThrow(
     'ENOENT',
   )
@@ -240,4 +252,171 @@ test('writes only a validated candidate, and dry run writes nothing', async () =
   expect(await readFile(join(options.directory, snapshotPath), 'utf8')).toBe(
     '{}',
   )
+})
+
+test('rejects retired, unapproved and noncanonical endpoints before fetching', async () => {
+  const fetch = mock()
+  const client = githubClient({ fetch })
+  for (const path of [
+    retiredPath,
+    firstPath + '/pulls/1',
+    '/repos/unir-tfm-devops/infra-github',
+    firstPath + '?per_page=1',
+    firstPath + '/',
+  ]) {
+    await expect(client.get(path, () => null)).rejects.toThrow(
+      'Unapproved GitHub endpoint',
+    )
+  }
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('ignores a v1 cache digest and discards unapproved validators even with the accepted digest', async () => {
+  const options = await fixture()
+  await syncGithub(options)
+  const bytes = await readFile(join(options.directory, snapshotPath), 'utf8')
+  const { contributions: _removed, ...parsed } = parseSnapshot(bytes, portfolio)
+  const oldBytes = JSON.stringify({
+    ...parsed,
+    schemaVersion: 1,
+    contribution: {},
+  })
+  const digest = (value: string) =>
+    createHash('sha256').update(value).digest('hex')
+  const cache = join(options.directory, cachePath)
+  const endpoints = {
+    [firstPath]: { etag: '"stale"' },
+    [retiredPath]: { etag: '"retired"' },
+    [`/repos/${repositoryNames[1]}/releases/latest`]: {
+      etag: '"missing-release"',
+    },
+  }
+  await writeFile(
+    cache,
+    JSON.stringify({ digest: digest(oldBytes), endpoints }),
+  )
+  const fetch = mock()
+  await syncGithub({ ...options, fetch, dryRun: true })
+  expect(vi.mocked(fetch).mock.calls).toHaveLength(10)
+  expect(
+    vi
+      .mocked(fetch)
+      .mock.calls.every(
+        ([, init]) => !new Headers(init?.headers).has('if-none-match'),
+      ),
+  ).toBe(true)
+  expect(await readFile(cache, 'utf8')).toBe(
+    JSON.stringify({ digest: digest(oldBytes), endpoints }),
+  )
+  expect(await readFile(join(options.directory, snapshotPath), 'utf8')).toBe(
+    bytes,
+  )
+
+  await writeFile(cache, JSON.stringify({ digest: digest(bytes), endpoints }))
+  vi.mocked(fetch).mockClear()
+  await syncGithub({ ...options, fetch })
+  const validators = vi.mocked(fetch).mock.calls.flatMap(([url, init]) => {
+    const etag = new Headers(init?.headers).get('if-none-match')
+    return etag ? [[new URL(String(url)).pathname, etag]] : []
+  })
+  expect(validators).toEqual([[firstPath, '"stale"']])
+  expect(await readFile(cache, 'utf8')).not.toContain(retiredPath)
+})
+
+const githubPR = (number: number) => ({
+  fullName: 'example/fixture',
+  number,
+  url: `https://github.com/example/fixture/pull/${number}`,
+  mergedAt: date,
+  mergeCommitSha: 'a'.repeat(40),
+})
+const editorialPR = (number: number) => ({
+  id: `example-${number}`,
+  title: 'Synthetic contribution',
+  summary: 'Synthetic change for contribution validation.',
+  attribution: 'co-author',
+  pullRequestUrl: githubPR(number).url,
+  mergeCommitUrl: `https://github.com/example/fixture/commit/${githubPR(number).mergeCommitSha}`,
+})
+
+test('requires a strict v2 snapshot and rejects unapproved editorial or snapshot records', () => {
+  const { contributions: _removed, ...snapshot } = acceptedSnapshot
+  const read = (input: unknown) =>
+    parseSnapshot(JSON.stringify(input), portfolio)
+  expect(() =>
+    read({ ...snapshot, schemaVersion: 1, contribution: githubPR(1) }),
+  ).toThrow(/version 2.*regenerate/i)
+  expect(() => read(snapshot)).toThrow()
+  expect(() => read({ ...snapshot, contributions: null })).toThrow()
+  expect(() =>
+    read({ ...acceptedSnapshot, contribution: githubPR(1) }),
+  ).toThrow()
+  expect(() => read({ ...snapshot, contributions: [githubPR(1)] })).toThrow(
+    'approved',
+  )
+  expect(() =>
+    read({
+      ...acceptedSnapshot,
+      repositories: acceptedSnapshot.repositories.toReversed(),
+    }),
+  ).toThrow('canonical order')
+  const unapproved = portfolioSchema.parse({
+    ...portfolio,
+    contributions: [editorialPR(1)],
+  })
+  expect(() =>
+    parseSnapshot(JSON.stringify(acceptedSnapshot), unapproved),
+  ).toThrow('editorial merge record')
+})
+
+test('matches synthetic approved contributions in canonical order with unique URLs and merge evidence', () => {
+  const entries = [githubPR(1), githubPR(2)]
+  const schema = githubSnapshotSchema(
+    entries.map(({ fullName, number }) => ({ fullName, number })),
+  )
+  const candidate = schema.parse({
+    ...acceptedSnapshot,
+    contributions: entries,
+  })
+  const input = portfolioSchema.parse({
+    ...portfolio,
+    contributions: [editorialPR(1), editorialPR(2)],
+  })
+  expect(validateEditorialSnapshot(candidate, input).contributions).toEqual(
+    entries,
+  )
+  for (const contributions of [
+    entries.toReversed(),
+    [entries[0], entries[0]],
+    [entries[0]],
+    [entries[0], githubPR(3)],
+    [
+      { ...entries[0], url: 'https://github.com/example/other/pull/1' },
+      entries[1],
+    ],
+    [{ ...entries[0], mergedAt: null }, entries[1]],
+  ]) {
+    expect(
+      schema.safeParse({ ...acceptedSnapshot, contributions }).success,
+    ).toBe(false)
+  }
+  for (const contributions of [
+    [editorialPR(1)],
+    [editorialPR(1), { ...editorialPR(1), id: 'other' }],
+    [editorialPR(1), { ...editorialPR(2), mergeCommitUrl: undefined }],
+    [
+      editorialPR(1),
+      {
+        ...editorialPR(2),
+        mergeCommitUrl: `https://github.com/example/fixture/commit/${'b'.repeat(40)}`,
+      },
+    ],
+  ]) {
+    expect(() =>
+      validateEditorialSnapshot(
+        candidate,
+        portfolioSchema.parse({ ...input, contributions }),
+      ),
+    ).toThrow('editorial merge record')
+  }
 })

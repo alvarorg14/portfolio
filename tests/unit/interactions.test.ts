@@ -13,7 +13,12 @@ import layerCopy from '../../content/en/layers.json' with { type: 'json' }
 
 const data = loadContent()
 const cards = data.catalog.cards
-const groups = paletteIndex(cards, data.identity.displayName, 'dark')
+const groups = paletteIndex(
+  cards,
+  data.identity.displayName,
+  'dark',
+  data.identity.hasContributions,
+)
 const results = (query: string) =>
   searchPalette(groups, query).flatMap(({ options }) => options)
 const output = (command: string) =>
@@ -37,7 +42,7 @@ test('projects preview the canonical cards and verified sources without article 
 test('resolves all layer destinations and rejects duplicates and broken references', () => {
   expect(data.layers.map(({ href }) => href)).toEqual([
     '/projects/multicloud-gitops/',
-    '/#open-source',
+    '/#experience',
     '/projects/local-pvc-exporter/',
   ])
   const copy = layerCopySchema.parse(layerCopy)
@@ -54,6 +59,15 @@ test('resolves all layer destinations and rejects duplicates and broken referenc
     ]),
   ).toThrow()
   for (const destination of [
+    { kind: 'section', id: 'projects' },
+    { kind: 'section', id: 'https://example.com' },
+    { kind: 'section', id: 'experience', url: '/projects/' },
+  ]) {
+    expect(() =>
+      layerCopySchema.parse([{ ...copy[0], destination }, ...copy.slice(1)]),
+    ).toThrow()
+  }
+  for (const destination of [
     { kind: 'project', slug: 'missing' },
     { kind: 'contribution', id: 'missing' },
   ]) {
@@ -68,7 +82,11 @@ test('resolves all layer destinations and rejects duplicates and broken referenc
 test('normalizes palette aliases and all tags and ranks exact matches first', () => {
   expect(results(' ALVARO ')[0]?.id).toBe('home')
   expect(results('resume')[0]?.id).toBe('resume')
-  expect(results('litellm')[0]?.id).toBe('open-source')
+  expect(results('litellm')).toEqual([])
+  expect(results('open source')).toEqual([])
+  expect(results('projects').map(({ id }) => id)).toEqual(
+    expect.arrayContaining(['catalog', 'projects']),
+  )
   expect(results(' spring    boot ').map(({ label }) => label)).toEqual([
     'MowerCare',
   ])
@@ -181,6 +199,10 @@ test('renders deterministic public output for every terminal form', () => {
   const serialized = (command: string) => JSON.stringify(output(command))
   expect(serialized('help')).toContain('exit')
   expect(serialized('whoami')).toContain('Álvaro')
+  expect(output('whoami')[1]).toEqual({
+    kind: 'text',
+    text: 'I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure. Currently working on AI infrastructure at Unicaja.',
+  })
   expect(serialized('contact')).toContain('https://www.linkedin.com/')
   expect(serialized('kubectl get experience')).toBe(serialized('experience'))
   expect(output('experience')[0]).toMatchObject({
@@ -193,7 +215,16 @@ test('renders deterministic public output for every terminal form', () => {
   expect(serialized('kubectl get certifications')).toBe(
     serialized('certifications'),
   )
-  expect(serialized('skills')).toContain(data.resume.skills[0]!.label)
+  expect(output('skills')[0]).toMatchObject({
+    items: expect.arrayContaining([
+      {
+        text: 'Platform & Cloud: AWS, Google Cloud, Kubernetes, Terraform, Helm',
+      },
+      {
+        text: 'Delivery & Observability: GitOps, Argo CD, GitHub Actions, Prometheus, Grafana',
+      },
+    ]),
+  })
   expect(serialized('projects')).toBe(serialized('kubectl get projects'))
   expect(output('projects --filter kubernetes')[0]).toMatchObject({
     items: ['local-pvc-exporter', 'multicloud-gitops', 'kubewattch'].map(

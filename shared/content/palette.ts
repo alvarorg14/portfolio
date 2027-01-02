@@ -24,10 +24,10 @@ const common = new Set([
   'download',
   'theme',
 ])
-const sections = [
+const contributionSection = ['open-source', 'Open source'] as const
+const sections: readonly (readonly [string, string])[] = [
   ['home', 'Home'],
   ['projects', 'Featured projects'],
-  ['open-source', 'Open source'],
   ['experience', 'Experience'],
   ['education', 'Education and certifications'],
   ['about', 'About'],
@@ -38,7 +38,11 @@ export function paletteIndex(
   cards: readonly ProjectCard[],
   displayName: string,
   theme: Theme,
+  hasContributions: boolean,
 ): Group[] {
+  const sectionEntries = hasContributions
+    ? sections.toSpliced(2, 0, contributionSection)
+    : sections
   return [
     {
       label: 'Actions',
@@ -77,15 +81,10 @@ export function paletteIndex(
     },
     {
       label: 'Sections',
-      options: sections.map(([id, label]) => ({
+      options: sectionEntries.map(([id, label]) => ({
         id,
         label,
-        aliases:
-          id === 'home'
-            ? [displayName]
-            : id === 'open-source'
-              ? ['LiteLLM']
-              : [],
+        aliases: id === 'home' ? [displayName] : [],
         destination: { kind: 'link', href: `/#${id}` },
       })),
     },

@@ -39,12 +39,14 @@ for (const theme of ['dark', 'light']) {
             }),
           )
         })
-        await expect(page).toHaveScreenshot(`${profile}-${theme}-${name}.png`, {
-          fullPage,
-          animations: 'disabled',
-          caret: 'hide',
-          maxDiffPixels: 0,
-        })
+        await expect
+          .soft(page)
+          .toHaveScreenshot(`${profile}-${theme}-${name}.png`, {
+            fullPage,
+            animations: 'disabled',
+            caret: 'hide',
+            maxDiffPixels: 0,
+          })
       }
       for (const [name, path] of views) {
         await page.goto(path)
@@ -68,7 +70,11 @@ for (const theme of ['dark', 'light']) {
         await page.goto('/')
         await trigger.click()
         const textbox = dialog.getByRole('textbox')
-        if (name === 'terminal') {
+        if (name === 'layer') {
+          await expect(
+            dialog.getByRole('link', { name: 'View my experience' }),
+          ).toBeVisible()
+        } else if (name === 'terminal') {
           await textbox.fill('kubectl get projects')
           await textbox.press('Enter')
           await expect(

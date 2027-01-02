@@ -26,6 +26,9 @@ const preview = values.preview ?? false
 const content = loadContent()
 const { routes, identity, details, resume } = content
 const paths = await verifyStaticOutput(output, content, preview)
+const retiredContent =
+  /litellm-websockets|BerriAI\/litellm\/(?:pull\/59927|commit\/d4d92ad7af55462eb8246691c291294f1258967f)|real-time speech over WebSockets more resilient|I build Kubernetes platforms|building Kubernetes platforms, automating software delivery|Portfolio Cloudflare deployment smoke test/i
+assert(!paths.includes('deployment-smoke.txt'), 'Retired smoke marker')
 const expectedHtml = [
   ...routes.map((path) => path.slice(1) + 'index.html'),
   '404.html',
@@ -58,6 +61,7 @@ for (const path of paths) {
   assert(!/\.(?:map|tmp|md)$|github\.snapshot\.json/.test(path))
   if (/\.(?:json|css|js|html|xml|txt|svg)$/.test(path)) {
     const value = await readFile(join(output, path), 'utf8')
+    assert(!retiredContent.test(value), `Retired content: ${path}`)
     assert(
       !/gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\bfile:\/\/\/|(?:\/home\/|\/tmp\/)alvarorg\b|workers\.dev\//.test(
         value,
@@ -109,6 +113,14 @@ const text = poppler('pdftotext', filename, '-').replaceAll(/\s+/gu, ' ').trim()
 for (const term of [
   identity.displayName,
   resume.profile.location,
+  `${resume.introduction} ${resume.currentRoleIntro} ${resume.currentEmployer}.`,
+  resume.contributions.length
+    ? 'Open source & selected projects'
+    : 'Selected projects',
+  ...resume.skills.flatMap(({ label, technologies }) => [
+    label,
+    technologies.join(', '),
+  ]),
   ...resume.experience.flatMap(({ title, employer }) => [title, employer]),
   ...resume.education.flatMap(({ title, issuer }) => [title, issuer]),
   ...resume.certifications.map(({ title }) => title),
@@ -132,7 +144,8 @@ for (const project of resume.projects) {
   )
 }
 const annotations = poppler('pdfinfo', '-url', filename)
-const urls = new Set(annotations.match(/https:\/\/[^\s]+/g) ?? [])
+assert(!retiredContent.test(`${text}\n${annotations}`), 'Retired PDF content')
+const urls = annotations.match(/https:\/\/[^\s]+/g) ?? []
 const expectedPdfLinks = [
   ...Object.values(resume.profile.links),
   ...resume.projects.map(({ path }) => new URL(path, identity.siteUrl).href),
@@ -142,8 +155,8 @@ const expectedPdfLinks = [
   ...resume.contributions.map(({ pullRequestUrl }) => pullRequestUrl),
 ]
 assert.deepEqual(
-  urls,
-  new Set(expectedPdfLinks),
+  urls.toSorted(),
+  expectedPdfLinks.toSorted(),
   'Unexpected or missing PDF link.',
 )
 const privateText =
@@ -178,6 +191,7 @@ try {
     ['/projects/nonexistent/', 404, 'text/html; charset=utf-8', 'no-store'],
     ['/_nuxt/missing.js', 404, null, 'no-store'],
     ['/images/missing.png', 404, null, 'no-store'],
+    ['/deployment-smoke.txt', 404, null, 'no-store'],
     ['/_headers', 404, null, 'no-store'],
   ] as const) {
     const response = await fetch(server.origin + path, { method: 'HEAD' })

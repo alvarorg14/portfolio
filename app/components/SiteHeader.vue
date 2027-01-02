@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import identity from '#build/identity'
 import { primaryActivation } from '#shared/content/interactions'
 
 const route = useRoute()
@@ -22,7 +23,7 @@ const sections = [
 ]
 const tracked = [
   ['projects', 'projects'],
-  ['open-source', 'projects'],
+  ...(identity.hasContributions ? [['open-source', 'projects'] as const] : []),
   ['experience', 'experience'],
   ['education', 'education'],
   ['about', 'about'],

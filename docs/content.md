@@ -6,7 +6,7 @@ The English portfolio lives in [`content/en/portfolio.json`](../content/en/portf
 
 Update an employer name in `employers` and refer to it by ID from experience records. Update titles, dates, and highlights on the corresponding role. The profile points to the one open-ended role. Its employer appears in the homepage and résumé introductions. The homepage groups the two Empathy backend roles by ID and takes their combined dates from those records. The résumé lists the four roles individually. The homepage-specific title treatment and compact backend copy live in [`homepage.json`](../content/en/homepage.json).
 
-Use `YYYY` or `YYYY-MM` according to the source’s precision. Use `null` for the one current role. Supply known issuers and degree dates, and leave credential verification links and language levels absent until confirmed. The LiteLLM record includes the public PR, co-author attribution and the merge commit. The website and PDF share the résumé component. Regenerate after changing any published fact.
+Use `YYYY` or `YYYY-MM` according to the source’s precision. Use `null` for the one current role. Supply known issuers and degree dates, and leave credential verification links and language levels absent until confirmed. The website and PDF share the résumé component. Regenerate after changing any published fact.
 
 ## Project manifest
 
@@ -31,8 +31,14 @@ Use prose paragraphs separated by blank lines and inline `[label](destination)` 
 
 Run `pnpm content:check` to check references, Markdown and local assets. File and section names identify Markdown errors. Review external sources during editing. Builds use the checked-in records, and require a valid checked-in GitHub snapshot. Repository facts appear on detail pages. The [snapshot workflow](production-readiness.md#refresh-public-github-facts) maintains them separately from editorial status and project summaries.
 
+## External contributions
+
+The editorial `contributions` array is empty. Omitting the key also produces an empty list. The homepage goes directly from Featured projects to Experience, Quick Access omits Open source, and the résumé and PDF show Selected projects.
+
+To publish a contribution again, review the public PR and attribution with the owner. Add its exact identity to the code allowlist and supply its editorial ID, summary, attribution, PR URL and verified merge commit URL. Update the version 2 snapshot in the same change and validate that the editorial and snapshot records match. A populated list restores the homepage section, Quick Access entry and résumé contribution list. See the [snapshot guide](production-readiness.md#refresh-public-github-facts).
+
 ## Interaction content
 
-Edit the three platform layer notes in [layers.json](../content/en/layers.json). Keep the markers `l0`, `l1` and `l2` aligned with the supplied artwork. Each note has a title, narrative, technologies and action label. Use a typed project slug or public contribution ID for the destination. Content validation checks the reference and the build derives its link from the corresponding record.
+Edit the three platform layer notes in [layers.json](../content/en/layers.json). Keep the markers `l0`, `l1` and `l2` aligned with the supplied artwork. Each note has a title, narrative, technologies and action label. Kubernetes and Compute use typed project slugs. AI inference links to the explicitly allowed Experience section at `/#experience` and lists LiteLLM, vLLM and GPUs. A contribution destination is valid only when it references a published record. The dialog follows its local destination and moves focus there.
 
 Project previews are a small projection of the validated project cards and source links. Quick access indexes all catalog technologies, and the terminal reads project cards and the existing résumé view for roles, skills and earned credentials. The six article bodies stay in their individual case-study modules. Internal résumé links use local paths on screen and canonical public URLs in the printed document.

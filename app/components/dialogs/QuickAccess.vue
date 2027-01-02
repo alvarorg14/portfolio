@@ -16,7 +16,12 @@ const download = useTemplateRef('download')
 const active = ref(0)
 const groups = computed(() =>
   searchPalette(
-    paletteIndex(catalog.cards, identity.displayName, theme.value),
+    paletteIndex(
+      catalog.cards,
+      identity.displayName,
+      theme.value,
+      identity.hasContributions,
+    ),
     query.value,
   ),
 )

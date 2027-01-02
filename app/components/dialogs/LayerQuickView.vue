@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import DialogDestination from './DialogDestination.vue'
 import layers from '#build/layers'
-import { contributionAction } from '#shared/content/views'
+import { contributionAction, type Layer } from '#shared/content/views'
 import type { Overlay } from '~/composables/usePortfolioInteractions'
 
 const { selection } = defineProps<{ selection: Overlay }>()
-const layer = computed(() =>
+const layer = computed<Layer | undefined>(() =>
   selection.kind === 'layer'
     ? layers.find(({ marker }) => marker === selection.marker)
     : undefined,
