@@ -2,6 +2,8 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
+import background from '../../content/en/background.json'
+import portfolio from '../../content/en/portfolio.json'
 import { loadContent, root } from '../../scripts/content'
 import { compileStudy } from '../../scripts/markdown'
 import { articleSections } from '../../shared/content/views'
@@ -56,7 +58,8 @@ test.each([
 })
 
 test('loads the checked-in assets and fails on missing and unreferenced files', () => {
-  expect(loadContent().details).toHaveLength(6)
+  const shipped = loadContent()
+  expect(shipped.details).toHaveLength(6)
   const directory = mkdtempSync(join(tmpdir(), 'portfolio-content-'))
   try {
     cpSync(join(root, 'content'), join(directory, 'content'), {
@@ -64,6 +67,40 @@ test('loads the checked-in assets and fails on missing and unreferenced files', 
     })
     cpSync(join(root, 'data'), join(directory, 'data'), { recursive: true })
     cpSync(join(root, 'public'), join(directory, 'public'), { recursive: true })
+    const newRole = {
+      ...portfolio.experience[3]!,
+      id: 'example-role',
+      start: '2021',
+      end: '2022',
+    }
+    const route = '/experience/example-role/'
+    writeFileSync(
+      join(directory, 'content/en/portfolio.json'),
+      JSON.stringify({
+        ...portfolio,
+        experience: [...portfolio.experience, newRole],
+      }),
+    )
+    expect(() => loadContent(directory)).toThrow('missing role ID example-role')
+    writeFileSync(
+      join(directory, 'content/en/background.json'),
+      JSON.stringify({
+        ...background,
+        roles: [
+          { ...background.roles[3], id: newRole.id },
+          ...background.roles,
+        ],
+      }),
+    )
+    const expanded = loadContent(directory)
+    expect(expanded.routes).toHaveLength(shipped.routes.length + 1)
+    expect(expanded.routes).toEqual(
+      expect.arrayContaining([...shipped.routes, route]),
+    )
+    expect(expanded.roleDetails.at(-1)).toMatchObject({
+      path: route,
+      neighbors: { newer: { id: 'empathy-associate-backend' } },
+    })
     const unexpected = join(directory, 'content/en/projects/extra.md')
     writeFileSync(unexpected, markdown)
     expect(() => loadContent(directory)).toThrow('Unexpected case-study file')

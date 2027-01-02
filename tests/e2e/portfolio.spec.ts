@@ -89,6 +89,11 @@ test.describe('script-free portfolio', () => {
         'Trade-off',
         'Limitations',
         'Evidence',
+        ...(portfolio.education.some((degree) =>
+          degree.projectSlugs?.includes(project.slug),
+        )
+          ? ['Academic context']
+          : []),
       ])
       const sourceName =
         project.source.kind === 'org'
@@ -237,13 +242,17 @@ test('navigates from nested routes, preserves theme in-app and downloads and pri
     'page',
   )
   const experience = nav.getByRole('link', { name: 'Experience' })
-  await expect(experience).toHaveAttribute('href', '/#experience')
+  await expect(experience).toHaveAttribute('href', '/experience/')
   await experience.click()
-  await expect(page).toHaveURL(/\/#experience$/)
-  await expect(page.getByRole('region', { name: 'Experience' })).toBeFocused()
+  await expect(page).toHaveURL('/experience/')
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Professional experience' }),
+  ).toBeFocused()
   if (isMobile) await expect(nav).toBeHidden()
   await expect(page.locator('html')).toHaveClass('light')
 
+  await page.getByRole('link', { name: 'Back to homepage' }).click()
+  await expect(page).toHaveURL('/#experience')
   const resumeLink = page.getByRole('link', { name: 'Résumé', exact: true })
   if (!isMobile) {
     const [newTab] = await Promise.all([
@@ -252,7 +261,7 @@ test('navigates from nested routes, preserves theme in-app and downloads and pri
     ])
     await newTab.waitForLoadState()
     await expect(newTab).toHaveURL(/\/resume\/$/)
-    await expect(page).toHaveURL(/#experience$/)
+    await expect(page).toHaveURL('/#experience')
     await newTab.close()
   }
   await resumeLink.click()

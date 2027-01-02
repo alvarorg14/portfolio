@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import DialogDestination from './DialogDestination.vue'
 import resume from '#build/resume'
 import { resumeFilename } from '#shared/content/interactions'
 
@@ -9,8 +8,8 @@ const { navigate } = usePortfolioInteractions()
 <template>
   <div>
     <div class="dialog-actions mb-3">
-      <DialogDestination href="/resume/" class="portfolio-text-link"
-        >Open full résumé</DialogDestination
+      <PortfolioDestination href="/resume/" class="portfolio-text-link"
+        >Open full résumé</PortfolioDestination
       >
       <a
         href="/resume.pdf"

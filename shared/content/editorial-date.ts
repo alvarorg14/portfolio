@@ -16,3 +16,17 @@ export function displayPeriod(start: string, end: string | null) {
     ? first
     : `${first} – ${end === null ? 'Present' : displayDate(end)}`
 }
+
+// A year-only date can be anywhere within that year.
+export function orderedDates({
+  start,
+  end,
+}: {
+  start: string
+  end: string | null
+}) {
+  if (end === null) return true
+  const earliestStart = start.length === 4 ? `${start}-01` : start
+  const latestEnd = end.length === 4 ? `${end}-12` : end
+  return earliestStart <= latestEnd
+}

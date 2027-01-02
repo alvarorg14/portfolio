@@ -29,8 +29,8 @@ const layers = [
     title: 'L2 AI Infrastructure',
     tools: ['vLLM', 'LiteLLM', 'GPUs'],
     narrative: 'time to first token',
-    action: 'View my experience',
-    href: '/#experience',
+    action: 'Explore my work at Unicaja',
+    href: '/experience/unicaja-platform-ai/',
     points: [
       [330, 235],
       [172, 205],
@@ -59,8 +59,8 @@ const layers = [
     title: 'L0 Cloud & Bare Metal',
     tools: ['AWS', 'Google Cloud (GCP)', 'Bare metal'],
     narrative: 'On physical servers',
-    action: 'View my experience',
-    href: '/#experience',
+    action: 'View full experience',
+    href: '/experience/',
     points: [
       [330, 428],
       [145, 402],
@@ -132,7 +132,7 @@ test('tabs through four labels and follows each dialog destination', async ({
         context.waitForEvent('page'),
         action.click({ modifiers: ['ControlOrMeta'] }),
       ])
-      await expect(newTab).toHaveURL(/#experience$/)
+      await expect(newTab).toHaveURL(layer.href)
       await expect(dialog(page)).toBeVisible()
       await expect(page).toHaveURL('/')
       await newTab.close()
@@ -140,10 +140,7 @@ test('tabs through four labels and follows each dialog destination', async ({
     await action.press('Enter')
     await expect(page).toHaveURL(new RegExp(`${layer.href}$`))
     await expect(dialog(page)).toHaveCount(0)
-    if (layer.href.includes('#')) {
-      await expect(page.locator('#experience')).toBeFocused()
-      await expect(page.locator('#experience-heading')).toBeInViewport()
-    } else await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
     await page.goBack()
     await expect(page).toHaveURL('/')
     await expect(dialog(page)).toHaveCount(0)

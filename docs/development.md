@@ -29,7 +29,7 @@ If ESLint cannot find `.nuxt/eslint.config.mjs`, run `pnpm exec nuxt prepare`. I
 
 ## CI review artifacts
 
-The CI job installs all three Playwright engines and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
+The CI job installs all three Playwright engines and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF, the career and education indexes, and all six new detail pages in both themes and viewports. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
 
 To reproduce the captures after generating, run:
 
@@ -48,14 +48,14 @@ The site stores explicit theme choices under `portfolio.theme`. Clear that key t
 
 The terminal accepts the following local commands. Spaces and letter case are flexible. Up and Down recall input on the current page, Enter or Run submits it, `clear` resets the transcript, and `exit` returns focus to the opener. No commands or transcripts are persisted or sent over the network. The browser only navigates to a result after the visitor chooses its link.
 
-| Command                                                                        | Output                                                                          |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `help`, `whoami`, `contact`                                                    | Usage, public profile and public contact links                                  |
-| `experience`, `skills`, `certifications`                                       | Résumé roles, grouped skills and links to earned credentials and the journey    |
-| `projects`, `projects --filter <technology>`                                   | All projects or matches for a complete technology tag, including multiword tags |
-| `kubectl get projects`, `kubectl get experience`, `kubectl get certifications` | Aliases for the corresponding lists                                             |
-| `kubectl describe project <slug>`                                              | Summary, technologies and the case-study link                                   |
-| `kubectl get skills -o yaml`                                                   | Grouped skills as selectable YAML                                               |
-| `clear`, `exit`                                                                | Clear the transcript or close the dialog                                        |
+| Command                                                                                                 | Output                                                                            |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `help`, `whoami`, `contact`                                                                             | Usage, public profile and public contact links                                    |
+| `experience`, `education`, `skills`, `certifications`                                                   | Linked roles and degrees, grouped skills and links to credentials and the journey |
+| `projects`, `projects --filter <technology>`                                                            | All projects or matches for a complete technology tag, including multiword tags   |
+| `kubectl get projects`, `kubectl get experience`, `kubectl get education`, `kubectl get certifications` | Aliases for the corresponding lists                                               |
+| `kubectl describe project <slug>`                                                                       | Summary, technologies and the case-study link                                     |
+| `kubectl get skills -o yaml`                                                                            | Grouped skills as selectable YAML                                                 |
+| `clear`, `exit`                                                                                         | Clear the transcript or close the dialog                                          |
 
 The [production readiness guide](production-readiness.md) documents the full quality suite, screenshot baselines, artifact locations, and isolated GitHub maintenance.

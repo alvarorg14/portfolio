@@ -4,6 +4,8 @@ import { join } from 'node:path'
 import {
   contributionAnchors,
   certificationCatalogPath,
+  educationCatalogPath,
+  experienceCatalogPath,
   fixedPages,
   homeAnchors,
   projectPath,
@@ -20,6 +22,10 @@ import {
   type ProjectDetail,
   type CertificationJourney,
 } from '../shared/content/views.ts'
+import {
+  backgroundSchema,
+  selectBackground,
+} from '../shared/content/background.ts'
 import { utcDay } from '../shared/content/certifications.ts'
 import {
   certificationTargets,
@@ -41,6 +47,12 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
   const snapshot = readSnapshot(directory, portfolio)
   const views = selectPortfolio(portfolio, copy)
   const { sortedProjects, catalog, certificationDetails } = views
+  const { academicReferences, ...background } = selectBackground(
+    backgroundSchema.parse(JSON.parse(read('background.json'))),
+    portfolio,
+    views,
+  )
+  const { roleDetails, degreeDetails } = background
   const journey: CertificationJourney = {
     ...resolveJourney(
       JSON.parse(read('kubestronaut.json')),
@@ -53,6 +65,8 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
     ...fixedPages,
     ...catalog.cards.map(({ path }) => path),
     ...certificationDetails.map(({ path }) => path),
+    ...roleDetails.map(({ path }) => path),
+    ...degreeDetails.map(({ path }) => path),
   ]
   const targets = new Map<string, ReadonlySet<string>>([
     [
@@ -82,6 +96,12 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
       ]),
     ],
     ...portfolio.certifications.map(certificationTargets),
+    ...[
+      experienceCatalogPath,
+      educationCatalogPath,
+      ...roleDetails.map(({ path }) => path),
+      ...degreeDetails.map(({ path }) => path),
+    ].map((path) => [path, new Set(['home', 'main-content'])] as const),
   ])
   const caseFiles = new Set(sortedProjects.map(({ slug }) => `${slug}.md`))
   const files = readdirSync(join(locale, 'projects'), { withFileTypes: true })
@@ -165,11 +185,12 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
         targets,
       ),
       next: { path, title },
+      academicDegrees: academicReferences.get(project.slug) ?? [],
     }
   })
   const layers = selectLayers(
     layerCopySchema.parse(JSON.parse(read('layers.json'))),
     views,
   )
-  return { ...views, details, layers, journey, routes }
+  return { ...views, ...background, details, layers, journey, routes }
 }

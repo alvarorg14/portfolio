@@ -15,6 +15,11 @@ const {
   certificationCards,
   certificationDetails,
   journey,
+  backgroundLinks,
+  experience,
+  education,
+  roleDetails,
+  degreeDetails,
   routes,
 } = content
 
@@ -28,6 +33,7 @@ export default defineNuxtConfig({
         ['homepage', homepage, 'Homepage'],
         ['catalog', catalog, "PortfolioViews['catalog']"],
         ['resume', resume, 'Resume'],
+        ['background-links', backgroundLinks, 'BackgroundLinks'],
         ['certification-links', resume.certifications, 'CertificationLink[]'],
         ['certification-cards', certificationCards, 'CertificationCard[]'],
         ['certification-journey', journey, 'CertificationJourney'],
@@ -60,6 +66,38 @@ export default defineNuxtConfig({
           write: true,
           getContents: () =>
             `export default ${JSON.stringify(data)} satisfies import('#shared/content/views').${type}\n`,
+        })
+      }
+      for (const [name, data, type] of [
+        ['experience-catalog', experience, 'ExperienceCatalog'],
+        ['education-catalog', education, 'EducationCatalog'],
+        ...roleDetails.map((detail) => [
+          `role-${detail.id}`,
+          detail,
+          'RoleDetail',
+        ]),
+        ...degreeDetails.map((detail) => [
+          `degree-${detail.id}`,
+          detail,
+          'DegreeDetail',
+        ]),
+      ] as const) {
+        addTemplate({
+          filename: `${name}.ts`,
+          write: true,
+          getContents: () =>
+            `export default ${JSON.stringify(data)} satisfies import('#shared/content/background').${type}\n`,
+        })
+      }
+      for (const [kind, records, type] of [
+        ['role', roleDetails, 'RoleDetail'],
+        ['degree', degreeDetails, 'DegreeDetail'],
+      ] as const) {
+        addTemplate({
+          filename: `${kind}-loaders.ts`,
+          write: true,
+          getContents: () =>
+            `export default {\n${records.map(({ id }) => `  ${JSON.stringify(id)}: () => import('./${kind}-${id}').then((module) => module.default),`).join('\n')}\n} satisfies Record<string, () => Promise<import('#shared/content/background').${type}>>\n`,
         })
       }
       addTemplate({

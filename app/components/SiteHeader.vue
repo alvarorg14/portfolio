@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import identity from '#build/identity'
 import { primaryActivation } from '#shared/content/interactions'
-import { certificationCatalogPath } from '#shared/content/paths'
+import {
+  certificationCatalogPath,
+  educationCatalogPath,
+  experienceCatalogPath,
+} from '#shared/content/paths'
 
 const route = useRoute()
 const {
@@ -18,13 +22,13 @@ const isHome = computed(() => route.path === '/')
 const sections = [
   { id: 'home', label: 'Home', path: '/' },
   { id: 'projects', label: 'Projects', path: '/projects/' },
-  { id: 'experience', label: 'Experience', path: '/#experience' },
+  { id: 'experience', label: 'Experience', path: experienceCatalogPath },
   {
     id: 'certifications',
     label: 'Certifications',
     path: certificationCatalogPath,
   },
-  { id: 'education', label: 'Education', path: '/#education' },
+  { id: 'education', label: 'Education', path: educationCatalogPath },
   { id: 'about', label: 'About', path: '/#about' },
 ]
 const tracked = [
@@ -46,8 +50,13 @@ let anchorPinned = false
 
 function current(id: string) {
   if (isHome.value && active.value === id) return 'location'
-  if (id === 'projects' && /^\/projects(?:\/|$)/.test(route.path)) return 'page'
-  if (id === 'certifications' && /^\/certifications(?:\/|$)/.test(route.path))
+  const path = sections.find((section) => section.id === id)?.path
+  if (
+    path &&
+    path !== '/' &&
+    !path.includes('#') &&
+    (route.path.startsWith(path) || route.path === path.slice(0, -1))
+  )
     return 'page'
 }
 

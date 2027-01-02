@@ -37,6 +37,8 @@ const routes = [
     : [
         certificationCatalogPath,
         ...content.certificationDetails.slice(0, 1).map(({ path }) => path),
+        ...content.roleDetails.slice(0, 1).map(({ path }) => path),
+        ...content.degreeDetails.slice(0, 1).map(({ path }) => path),
       ]),
 ]
 const budgets = {
@@ -150,12 +152,20 @@ try {
       }),
       ...(baseline
         ? []
-        : content.certificationDetails.flatMap(
-            ({ application, preparation, topics }) => {
-              const detail = application ?? preparation ?? topics?.[0]
-              return detail ? [detail.slice(0, 42)] : []
-            },
-          )),
+        : [
+            ...content.roleDetails.map(({ example }) =>
+              example.paragraphs[0]!.slice(0, 42),
+            ),
+            ...content.degreeDetails.map(({ capstone }) =>
+              capstone.paragraphs[0]!.slice(0, 42),
+            ),
+            ...content.certificationDetails.flatMap(
+              ({ application, preparation, topics }) => {
+                const detail = application ?? preparation ?? topics?.[0]
+                return detail ? [detail.slice(0, 42)] : []
+              },
+            ),
+          ]),
     ]
     const unmatched = new Set(markers)
     for (const path of (await distributionFiles(directory)).filter(
@@ -172,7 +182,7 @@ try {
     assert.deepEqual(
       [...unmatched],
       [],
-      'Failed to identify a lazy terminal, project, or certification chunk.',
+      'Failed to identify a lazy terminal or detail chunk.',
     )
     for (const request of planned)
       assert(
@@ -305,6 +315,12 @@ try {
     '',
     `Homepage ${kib(transfers.reportedJs)} KiB gzip JS, ${kib(transfers.reportedTransfer)} KiB measured HTTP transfer, ${kib(transfers.gzipEstimate)} KiB estimated gzip bodies, ${transfers.requests.length} requests.`,
     '',
+    ...(baseline
+      ? []
+      : [
+          `Change from Phase 1I (167.3 KiB JS, 293.3 KiB transfer): ${(transfers.reportedJs / 1024 - 167.3).toFixed(1)} KiB JS, ${(transfers.reportedTransfer / 1024 - 293.3).toFixed(1)} KiB transfer.`,
+          '',
+        ]),
     summary.settings,
   ].join('\n')
   await writeFile(join(reports, 'summary.md'), details + '\n')

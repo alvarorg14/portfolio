@@ -20,6 +20,7 @@ const groups = paletteIndex(
   'dark',
   data.identity.hasContributions,
   data.resume.certifications,
+  data.backgroundLinks,
 )
 const results = (query: string) =>
   searchPalette(groups, query).flatMap(({ options }) => options)
@@ -67,8 +68,8 @@ test('keeps canonical layer labels, technology order and destinations even when 
       'AI Infrastructure',
       'AI Infrastructure',
       ['vLLM', 'LiteLLM', 'GPUs'],
-      'View my experience',
-      '/#experience',
+      'Explore my work at Unicaja',
+      '/experience/unicaja-platform-ai/',
     ],
     [
       'l1',
@@ -83,8 +84,8 @@ test('keeps canonical layer labels, technology order and destinations even when 
       'Cloud & Bare Metal',
       'Cloud & Bare Metal',
       ['AWS', 'Google Cloud (GCP)', 'Bare metal'],
-      'View my experience',
-      '/#experience',
+      'View full experience',
+      '/experience/',
     ],
   ])
   expect(layers).toEqual(data.layers)
@@ -131,6 +132,7 @@ test('rejects invalid layers and broken destinations', () => {
   for (const destination of [
     { kind: 'project', slug: 'missing' },
     { kind: 'contribution', id: 'missing' },
+    { kind: 'role', id: 'devops-masters' },
   ]) {
     const bad = layerCopySchema.parse([
       { ...copy[0], destination },
@@ -169,7 +171,30 @@ test('normalizes palette aliases and all tags and ranks exact matches first', ()
     kind: 'link',
     href: '/certifications/#kubestronaut',
   })
-  expect(results('')).not.toHaveLength(0)
+  expect(results('Empathy.co').map(({ id }) => id)).toEqual([
+    'role-empathy-platform',
+    'role-empathy-backend',
+    'role-empathy-associate-backend',
+  ])
+  expect(results('Backend Software Engineer')[0]?.id).toBe(
+    'role-empathy-backend',
+  )
+  expect(results('Unicaja')[0]?.id).toBe('role-unicaja-platform-ai')
+  expect(results('UNIR')[0]?.id).toBe('degree-devops-masters')
+  expect(results('Oviedo')[0]?.id).toBe('degree-software-engineering-bachelors')
+  expect(results('Education')[0]?.destination).toEqual({
+    kind: 'link',
+    href: '/education/',
+  })
+  expect(results('').map(({ id }) => id)).toEqual([
+    'resume',
+    'catalog',
+    'experience',
+    'terminal',
+    'download',
+    'theme',
+    'home',
+  ])
   expect(results('[?')).toEqual([])
 })
 
@@ -217,6 +242,7 @@ test('parses only complete allowed commands and yields bounded errors', () => {
     'whoami',
     'contact',
     'experience',
+    'education',
     'skills',
     'certifications',
     'projects',
@@ -227,7 +253,12 @@ test('parses only complete allowed commands and yields bounded errors', () => {
       kind: command,
     })
   }
-  for (const kind of ['projects', 'experience', 'certifications']) {
+  for (const kind of [
+    'projects',
+    'experience',
+    'education',
+    'certifications',
+  ]) {
     expect(parseCommand(`KUBECTL  get  ${kind}`)).toEqual({ kind })
   }
   expect(parseCommand('kubectl get skills -o yaml')).toEqual({ kind: 'yaml' })
@@ -279,11 +310,19 @@ test('renders deterministic public output for every terminal form', () => {
   expect(serialized('contact')).toContain('https://www.linkedin.com/')
   expect(serialized('kubectl get experience')).toBe(serialized('experience'))
   expect(output('experience')[0]).toMatchObject({
-    items: data.resume.experience.map(({ title }) => ({
-      text: expect.stringContaining(title),
+    items: data.resume.experience.map(({ title, path, employer }) => ({
+      link: { label: title, href: path },
+      text: expect.stringContaining(employer),
     })),
   })
   expect(serialized('experience')).toContain('Oct 2026 – Present')
+  expect(serialized('kubectl get education')).toBe(serialized('education'))
+  expect(output('education')[0]).toMatchObject({
+    items: data.resume.education.map(({ title, path, issuer }) => ({
+      link: { label: title, href: path },
+      text: expect.stringContaining(issuer),
+    })),
+  })
   expect(serialized('certifications')).toContain('CKAD')
   expect(serialized('certifications')).toContain('/certifications/ckad/')
   expect(serialized('certifications')).toContain(

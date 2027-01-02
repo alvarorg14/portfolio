@@ -105,6 +105,21 @@ const statusLabels = {
         </ul>
       </section>
 
+      <section v-if="project.academicDegrees.length">
+        <h2 class="portfolio-heading">Academic context</h2>
+        <ul role="list">
+          <li v-for="degree in project.academicDegrees" :key="degree.id">
+            <PortfolioDestination
+              :href="degree.path"
+              class="portfolio-text-link"
+            >
+              {{ degree.title }}
+              <UIcon name="lucide:arrow-right" aria-hidden="true" />
+            </PortfolioDestination>
+          </li>
+        </ul>
+      </section>
+
       <nav class="project-next" aria-label="Next project">
         <NuxtLink :to="project.next.path" class="portfolio-text-link">
           Next project <span>{{ project.next.title }}</span>

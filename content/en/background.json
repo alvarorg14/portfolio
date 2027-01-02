@@ -1,0 +1,137 @@
+{
+  "experienceIntro": "I started out building search APIs. Over time, my work expanded to how teams ship software, operate their services and run AI workloads.",
+  "educationIntro": "My degree projects took me from building an application for a fleet of robotic mowers to designing a platform for deploying applications across clouds.",
+  "roles": [
+    {
+      "id": "unicaja-platform-ai",
+      "summary": "I work on the infrastructure that serves language models, from GPU workloads to the gateways that receive application requests.",
+      "overview": "My focus is the reliability of AI workloads on Google Kubernetes Engine. A request passes through several parts of the platform before the application receives its first token. I work on the serving infrastructure and the observability that helps us understand that journey.",
+      "work": [
+        "Operate GPU-backed workloads on Kubernetes and support the services that run inference.",
+        "Work on AI gateways that connect applications to language models.",
+        "Use serving and infrastructure metrics to investigate latency and reliability."
+      ],
+      "example": {
+        "heading": "Where did the request spend its time?",
+        "paragraphs": [
+          "A slow first token can have several causes. The request might spend time at the gateway, wait in a queue or take longer to process once the model starts working. A single end-to-end latency number hides those differences.",
+          "I look at time to first token alongside queue time and GPU utilization. Together, they help me decide whether to investigate request handling, model serving or capacity first."
+        ]
+      },
+      "independentWork": [
+        {
+          "slug": "local-pvc-exporter",
+          "context": "I explored a similar observability question in a personal storage project. A node-level total can hide which individual volume is growing."
+        }
+      ]
+    },
+    {
+      "id": "empathy-platform",
+      "summary": "I helped build a private AI platform and worked on the Kubernetes and delivery workflows behind it.",
+      "overview": "Moving into the platform team changed the unit of work for me. I had spent years shipping individual services. I was now working on the infrastructure and automation that other engineers relied on to ship theirs.",
+      "work": [
+        "Helped deploy and operate a private environment for model serving and inference.",
+        "Worked on Kubernetes reliability and resource use.",
+        "Automated delivery through GitHub Actions and Argo CD."
+      ],
+      "example": {
+        "heading": "Following a deployment from Git to a running service",
+        "paragraphs": [
+          "A successful build answers one question. It tells me that the pipeline produced an artifact. To understand a rollout, I also need to know which version the environment should run and whether that version became ready.",
+          "I used GitHub Actions for automation and Argo CD for reconciliation. When investigating a rollout, I could follow the change from the workflow run to the desired state in Git and then check the workload in Kubernetes."
+        ]
+      },
+      "independentWork": [
+        {
+          "slug": "kubewattch",
+          "context": "In this early-stage personal project, I use a Kubernetes operator to manage collectors and reporting schedules."
+        }
+      ]
+    },
+    {
+      "id": "empathy-backend",
+      "summary": "I built e-commerce search services and led the migration from Jenkins to GitHub Actions.",
+      "overview": "My work expanded from individual APIs to the way teams built, delivered and observed a group of search services. I also worked on AI applications that combined retrieval, tools and conversational interfaces.",
+      "work": [
+        "Designed and maintained backend microservices for e-commerce search.",
+        "Led the migration from Jenkins to GitHub Actions and worked on deployment automation.",
+        "Worked on observability tooling and on applications using retrieval-augmented generation and agent workflows."
+      ],
+      "example": {
+        "heading": "What a pipeline needs to preserve",
+        "paragraphs": [
+          "When moving a service between CI systems, I start by asking what the team relies on before a release. Which checks must pass? Which artifact is being deployed? Where will an engineer look when a step fails?",
+          "Leading the migration made those questions part of my everyday backend work. It also drew me toward platform engineering, where a delivery decision can affect many teams."
+        ]
+      },
+      "independentWork": [
+        {
+          "slug": "reviewforge",
+          "context": "My own developer tool brings pull requests from selected GitHub repositories into one view."
+        }
+      ]
+    },
+    {
+      "id": "empathy-associate-backend",
+      "summary": "I started my engineering career building Java and Spring APIs for e-commerce search.",
+      "overview": "Search was my introduction to distributed applications. An API request connected work in the service layer with the way data was stored, indexed and returned to the caller.",
+      "work": [
+        "Developed REST endpoints with Java and Spring.",
+        "Integrated Elasticsearch into search functionality.",
+        "Worked with PostgreSQL and MongoDB on the persistence side of the services."
+      ],
+      "example": {
+        "heading": "Tracing a search result back to its source",
+        "paragraphs": [
+          "When a search response looks wrong, I find it useful to follow one request from the API to the query and back. That gives me a way to distinguish a problem in the request handling from one in the indexed data or the response mapping.",
+          "That habit of following a request across components stayed with me as my responsibilities grew."
+        ]
+      },
+      "independentWork": [
+        {
+          "slug": "openlicensd",
+          "context": "A later personal project where I designed a service API and used PostgreSQL to store licensing state."
+        }
+      ]
+    }
+  ],
+  "degrees": [
+    {
+      "id": "devops-masters",
+      "summary": "For my master’s thesis, I worked on a self-service workflow for deploying REST APIs to Kubernetes on AWS and Azure.",
+      "overview": "The project started with a developer asking for a new service. We explored how much of the path from that request to a running application could be expressed through reusable templates and reviewed changes in Git.",
+      "focusAreas": [
+        "Infrastructure as code and repository provisioning",
+        "Continuous delivery and GitOps",
+        "Kubernetes deployment across AWS and Azure"
+      ],
+      "capstone": {
+        "heading": "A self-service path for REST APIs",
+        "paragraphs": [
+          "I worked on the shared academic demonstration for my thesis and documented how developers could follow a service request through repository creation, build checks and deployment. The demonstration used a Spring Boot template, Terraform-managed GitHub infrastructure and Argo CD to reconcile workload configuration.",
+          "The platform gave developers a common starting point. Underneath, separate repositories preserved the differences between Amazon EKS and Azure Kubernetes Service."
+        ]
+      },
+      "takeaway": "A change that affects both infrastructure and an application may cross several repositories. Separate pull requests make the order visible to reviewers, but someone still has to coordinate that order. The academic demonstration made that trade-off concrete."
+    },
+    {
+      "id": "software-engineering-bachelors",
+      "summary": "For my final project, I designed and built a cross-platform application for monitoring and controlling robotic mowers.",
+      "overview": "The project brought together application design, real-time communication and scheduling. I was interested in how an operator could manage a fleet of physical machines remotely.",
+      "focusAreas": [
+        "Cross-platform application development",
+        "Real-time communication and remote monitoring",
+        "Scheduling and fleet management"
+      ],
+      "capstone": {
+        "heading": "Remote monitoring and control of robotic mowers",
+        "paragraphs": [
+          "The application brought monitoring, remote control and scheduling into one place for people managing multiple mowers. An operator could check a machine, send a command or plan work for later.",
+          "Designing for a fleet meant thinking about both the individual mower and the wider schedule. An operator needs to understand which machine a command affects and how it fits into the planned work.",
+          "MowerCare is a separate application for service teams."
+        ]
+      },
+      "takeaway": "This project made me think carefully about the difference between requesting an action and observing what a machine actually does. I still use that distinction when I work on systems that reconcile a desired state."
+    }
+  ]
+}

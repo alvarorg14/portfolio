@@ -19,12 +19,71 @@ import {
   stableCache,
 } from './headers.ts'
 import { verifyPageMetadata } from './verify-metadata.ts'
+import {
+  educationCatalogPath,
+  experienceCatalogPath,
+} from '../shared/content/paths.ts'
 import { verifyStaticOutput } from './verify-static-output.ts'
 
 const { values } = parseArgs({ options: { preview: { type: 'boolean' } } })
 const preview = values.preview ?? false
 const content = loadContent()
-const { routes, identity, details, certificationDetails, resume } = content
+const {
+  routes,
+  identity,
+  details,
+  certificationDetails,
+  roleDetails,
+  degreeDetails,
+  resume,
+} = content
+const backgroundRoutes = [
+  experienceCatalogPath,
+  educationCatalogPath,
+  ...roleDetails.map(({ path }) => path),
+  ...degreeDetails.map(({ path }) => path),
+]
+const expectedText = new Map<string, readonly string[]>([
+  [
+    experienceCatalogPath,
+    [
+      'Professional experience',
+      content.experience.intro,
+      ...roleDetails.map(({ title }) => title),
+    ],
+  ],
+  [
+    educationCatalogPath,
+    [
+      'Education',
+      content.education.intro,
+      ...degreeDetails.map(({ title }) => title),
+    ],
+  ],
+  ...details.map(({ path, title }) => [path, [title]] as const),
+  ...certificationDetails.map(({ path, title }) => [path, [title]] as const),
+  ...roleDetails.map(
+    ({ path, title, overview, work, example }) =>
+      [
+        path,
+        [title, overview, ...work, example.heading, ...example.paragraphs],
+      ] as const,
+  ),
+  ...degreeDetails.map(
+    ({ path, title, overview, focusAreas, capstone, takeaway }) =>
+      [
+        path,
+        [
+          title,
+          overview,
+          ...focusAreas,
+          capstone.heading,
+          ...capstone.paragraphs,
+          takeaway,
+        ],
+      ] as const,
+  ),
+])
 const paths = await verifyStaticOutput(output, content, preview)
 const retiredContent =
   /litellm-websockets|BerriAI\/litellm\/(?:pull\/59927|commit\/d4d92ad7af55462eb8246691c291294f1258967f)|real-time speech over WebSockets more resilient|I build Kubernetes platforms|building Kubernetes platforms, automating software delivery|Portfolio Cloudflare deployment smoke test/i
@@ -155,7 +214,9 @@ assert(!retiredContent.test(`${text}\n${annotations}`), 'Retired PDF content')
 const urls = annotations.match(/https:\/\/[^\s]+/g) ?? []
 const expectedPdfLinks = [
   ...Object.values(resume.profile.links),
-  ...resume.projects.map(({ path }) => new URL(path, identity.siteUrl).href),
+  ...[...resume.projects, ...resume.experience, ...resume.education].map(
+    ({ path }) => new URL(path, identity.siteUrl).href,
+  ),
   ...resume.certifications.map(
     ({ path }) => new URL(path, identity.siteUrl).href,
   ),
@@ -192,6 +253,10 @@ try {
     ],
     ['/projects/_payload.json', 200, 'application/json', stableCache],
     ['/certifications/', 200, 'text/html; charset=utf-8', stableCache],
+    ...backgroundRoutes.flatMap((path) => [
+      [path, 200, 'text/html; charset=utf-8', stableCache] as const,
+      [`${path}_payload.json`, 200, 'application/json', stableCache] as const,
+    ]),
     ...certificationDetails.flatMap(({ path, badgePath, certificatePath }) => [
       [path, 200, 'text/html; charset=utf-8', stableCache] as const,
       [`${path}_payload.json`, 200, 'application/json', stableCache] as const,
@@ -216,6 +281,14 @@ try {
       'text/html; charset=utf-8',
       'no-store',
     ],
+    ...[
+      '/experience/constructor/',
+      '/experience/devops-masters/',
+      '/education/unicaja-platform-ai/',
+      '/education/mowercare/',
+    ].map(
+      (path) => [path, 404, 'text/html; charset=utf-8', 'no-store'] as const,
+    ),
     ['/_nuxt/missing.js', 404, null, 'no-store'],
     ['/images/missing.png', 404, null, 'no-store'],
     ['/deployment-smoke.txt', 404, null, 'no-store'],
@@ -288,13 +361,18 @@ try {
       const description = verifyPageMetadata(raw, path, content)
       assert(!descriptions.has(description), `Duplicate description at ${path}`)
       descriptions.add(description)
-      const expected = [...details, ...certificationDetails].find(
-        (entry) => entry.path === path,
-      )?.title
-      assert(
-        raw.includes(expected ?? identity.displayName),
-        `Missing expected content in ${path}`,
+      const rendered = (await page.locator('main').textContent())!.replace(
+        /\s+/gu,
+        ' ',
       )
+      for (const expected of expectedText.get(path) ?? []) {
+        assert(
+          rendered.includes(expected),
+          `Missing expected content at ${path}: ${expected}`,
+        )
+      }
+      if (!expectedText.has(path))
+        assert(raw.includes(identity.displayName), path)
       const title = await page.title()
       assert(
         title.includes(identity.displayName) && !titles.has(title),

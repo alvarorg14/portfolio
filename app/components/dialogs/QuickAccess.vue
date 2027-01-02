@@ -2,7 +2,8 @@
 import identity from '#build/identity'
 import catalog from '#build/catalog'
 import certifications from '#build/certification-links'
-import { resumeFilename } from '#shared/content/interactions'
+import background from '#build/background-links'
+import { primaryActivation, resumeFilename } from '#shared/content/interactions'
 import {
   paletteIndex,
   searchPalette,
@@ -23,6 +24,7 @@ const groups = computed(() =>
       theme.value,
       identity.hasContributions,
       certifications,
+      background,
     ),
     query.value,
   ),
@@ -58,6 +60,12 @@ function activate(option?: PaletteOption) {
       dismiss()
       break
   }
+}
+
+function followOption(event: MouseEvent, option: PaletteOption) {
+  if (!primaryActivation(event)) return
+  event.preventDefault()
+  activate(option)
 }
 
 function handleKeys(event: KeyboardEvent) {
@@ -146,17 +154,24 @@ function clear() {
         <p class="portfolio-meta group-label" aria-hidden="true">
           {{ group.label }}
         </p>
-        <div
+        <component
+          :is="option.destination.kind === 'link' ? 'a' : 'div'"
           v-for="option in group.options"
           :id="optionId(option.id)"
           :key="option.id"
           role="option"
+          :href="
+            option.destination.kind === 'link'
+              ? option.destination.href
+              : undefined
+          "
+          tabindex="-1"
           :aria-selected="selected?.id === option.id"
           @mousedown.prevent
-          @click="activate(option)"
+          @click="followOption($event, option)"
         >
           {{ option.label }}
-        </div>
+        </component>
       </div>
     </div>
     <a ref="download" href="/resume.pdf" :download="resumeFilename" hidden

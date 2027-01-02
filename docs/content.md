@@ -4,15 +4,23 @@ The English portfolio lives in [`content/en/portfolio.json`](../content/en/portf
 
 ## Career facts
 
-Update an employer name in `employers` and refer to it by ID from experience records. Update titles, dates, and highlights on the corresponding role. The profile points to the one open-ended role. Its employer appears in the homepage and résumé introductions. The homepage groups the two Empathy backend roles by ID and takes their combined dates from those records. The résumé lists the four roles individually. The homepage-specific title treatment and compact backend copy live in [`homepage.json`](../content/en/homepage.json).
+Update an employer name in `employers` and refer to it by ID from experience records. Update titles, dates, and highlights on the corresponding role. The profile points to the one open-ended role. Its employer appears in the homepage and résumé introductions. The homepage groups the two Empathy backend roles by ID and takes their combined dates from those records. Each link keeps its own period. The experience catalog and résumé list each role individually. The homepage-specific title treatment and compact backend copy live in [`homepage.json`](../content/en/homepage.json).
 
 Use `YYYY` or `YYYY-MM` according to the source’s precision. Use `null` for the one current role. Supply known issuers and degree dates, and leave credential verification links and language levels absent until confirmed. The website and PDF share the résumé component. Regenerate after changing any published fact.
+
+## Experience and education details
+
+Add a job or degree to `portfolio.json` in newest-first order and add one matching ID to [background.json](../content/en/background.json). Keep the ID stable because it determines the canonical URL under `/experience/` or `/education/`. Canonical records supply titles, employers, institutions, technologies and dates. The background file supplies the list summary and longer first-person copy. Role details need two or three responsibilities and an engineering example. Degree details need focus areas, the final project narrative and a takeaway. Use plain text and confirm claims with the owner before publication.
+
+Use `independentWork` to point from a role detail to an existing project slug, including non-featured projects. Write a short context that identifies it as personal work. Leave the field absent or empty when no independent project illustrates the subject. Keep employer incidents, systems, metrics and links private.
+
+Use a degree’s canonical `projectSlugs` to link a documented academic project. This relationship also generates the case-study backlink. The master’s references the shared AWS/Azure demonstration. The bachelor’s has its own mower project narrative and has no project slug. MowerCare is a separate application. The build rejects missing or duplicate details, unknown references and invalid dates. Adding a validated record updates the detail loader, navigation and sitemap. Review the compact homepage and the one-page PDF when adding records.
 
 ## Project manifest
 
 The launch schema requires six entries and exactly three distinct featured ranks. Featured projects appear in rank order, followed by the remaining entries in display order. To swap a featured project, move its rank to the new entry. Keep slugs, artwork keys, and display orders unique. Set the artwork key to the slug and supply `public/images/projects/<slug>.svg`. See [the design guide](design.md) for illustration dimensions and provenance.
 
-Set `source.kind` according to the GitHub destination. Repository sources include an owner and repository, and the thesis uses an organization source. Use education or experience `projectSlugs` to reference any entry in the manifest. Internal project paths are derived from slugs. Keep verified technologies and project status editorial. A project can omit its maintenance status when evidence is inconclusive.
+Set `source.kind` according to the GitHub destination. Repository sources include an owner and repository, and the thesis uses an organization source. Use a degree’s `projectSlugs` to reference its academic project in the manifest. Internal project paths are derived from slugs. Keep verified technologies and project status editorial. A project can omit its maintenance status when evidence is inconclusive.
 
 ## Case-study files
 
@@ -41,16 +49,16 @@ To publish a contribution again, review the public PR and attribution with the o
 
 Edit the four platform layer notes in [layers.json](../content/en/layers.json). The schema requires one entry per marker and the build projects them in top-to-bottom order. The optional `shortTitle` is used on the callout. The dialog uses the full numbered title. Technology names retain editorial order in the hover preview and the dialog. The build sends the label and tool names with the homepage and lazy-loads the narrative and action with the existing dialog.
 
-| Marker | Dialog title                   | Technologies                                             | Primary destination             |
-| ------ | ------------------------------ | -------------------------------------------------------- | ------------------------------- |
-| L3     | Developer Platform             | GitHub, GitHub Actions, Argo CD, Sonar, JFrog, Backstage | `/projects/multicloud-gitops/`  |
-| L2     | AI Infrastructure              | vLLM, LiteLLM, GPUs                                      | `/#experience`                  |
-| L1     | Infrastructure & Observability | Kubernetes, Terraform, Prometheus, Grafana               | `/projects/local-pvc-exporter/` |
-| L0     | Cloud & Bare Metal             | AWS, Google Cloud (GCP), Bare metal                      | `/#experience`                  |
+| Marker | Dialog title                   | Technologies                                             | Primary destination                |
+| ------ | ------------------------------ | -------------------------------------------------------- | ---------------------------------- |
+| L3     | Developer Platform             | GitHub, GitHub Actions, Argo CD, Sonar, JFrog, Backstage | `/projects/multicloud-gitops/`     |
+| L2     | AI Infrastructure              | vLLM, LiteLLM, GPUs                                      | `/experience/unicaja-platform-ai/` |
+| L1     | Infrastructure & Observability | Kubernetes, Terraform, Prometheus, Grafana               | `/projects/local-pvc-exporter/`    |
+| L0     | Cloud & Bare Metal             | AWS, Google Cloud (GCP), Bare metal                      | `/experience/`                     |
 
-Project destinations use validated slugs and the Experience destination uses its section ID. A contribution destination is valid only when it references a published record. The dialog moves focus to the selected local destination.
+Project destinations use validated slugs. The AI layer resolves a role ID and the base layer opens the experience catalog. A contribution destination is valid only when it references a published record. The dialog moves focus to the selected local destination.
 
-Project previews are a small projection of the validated project cards and source links. Quick access indexes all catalog technologies, and the terminal reads project cards and the existing résumé view for roles, skills and earned credentials. The six article bodies stay in their individual case-study modules. Internal résumé links use local paths on screen and canonical public URLs in the printed document.
+Project previews are a small projection of the validated project cards and source links. Quick Access indexes catalog technologies, role titles and employers, degree titles and institutions, and earned credentials. The terminal reads project cards and the résumé view for roles, degrees, skills and earned credentials. Project, role and degree narratives stay in their own lazy modules. Internal résumé links use local paths on screen and canonical public URLs in the printed document.
 
 ## Certifications and Kubestronaut
 

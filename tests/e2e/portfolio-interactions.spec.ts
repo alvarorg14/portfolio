@@ -387,7 +387,9 @@ test('searches and navigates from a filtered catalog and preserves its return hi
   await palette(page).click()
   await search(page).fill('experience')
   await search(page).press('Enter')
-  await expect(page.getByRole('region', { name: 'Experience' })).toBeFocused()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Professional experience' }),
+  ).toBeFocused()
 })
 
 test('applies theme and download actions and swaps to terminal in the same modal', async ({

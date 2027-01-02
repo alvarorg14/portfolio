@@ -256,3 +256,14 @@ body {
   box-sizing: content-box;
   padding: 0.25rem 0.4rem;
 }
+
+.background-index-title {
+  margin-block-start: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.background-index-entry .portfolio-text-link {
+  margin: 0;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  line-height: 1.35;
+}

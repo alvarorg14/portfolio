@@ -5,6 +5,10 @@ const views = [
   ['catalog', '/projects/'],
   ['case', '/projects/local-pvc-exporter/'],
   ['resume', '/resume/'],
+  ['experience', '/experience/'],
+  ['unicaja', '/experience/unicaja-platform-ai/'],
+  ['education', '/education/'],
+  ['masters', '/education/devops-masters/'],
   ['certifications', '/certifications/'],
   ['ckad', '/certifications/ckad/'],
   ['404', '/missing/visual/path/'],
@@ -91,7 +95,7 @@ for (const theme of ['dark', 'light']) {
         const textbox = dialog.getByRole('textbox')
         if (name === 'layer') {
           await expect(
-            dialog.getByRole('link', { name: 'View my experience' }),
+            dialog.getByRole('link', { name: 'Explore my work at Unicaja' }),
           ).toBeVisible()
         } else if (name === 'terminal') {
           await textbox.fill('kubectl get projects')

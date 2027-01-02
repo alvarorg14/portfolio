@@ -1,0 +1,97 @@
+{
+  "basePageCount": 11,
+  "expectedPageCount": 19,
+  "homeRows": [
+    ["unicaja-platform-ai"],
+    ["empathy-platform"],
+    ["empathy-backend", "empathy-associate-backend"]
+  ],
+  "pages": [
+    {
+      "path": "/experience/",
+      "back": "/#experience",
+      "entries": [
+        "unicaja-platform-ai",
+        "empathy-platform",
+        "empathy-backend",
+        "empathy-associate-backend"
+      ]
+    },
+    {
+      "path": "/experience/unicaja-platform-ai/",
+      "back": "/experience/",
+      "id": "unicaja-platform-ai",
+      "older": "empathy-platform",
+      "independent": ["local-pvc-exporter"]
+    },
+    {
+      "path": "/experience/empathy-platform/",
+      "back": "/experience/",
+      "id": "empathy-platform",
+      "newer": "unicaja-platform-ai",
+      "older": "empathy-backend",
+      "independent": ["kubewattch"]
+    },
+    {
+      "path": "/experience/empathy-backend/",
+      "back": "/experience/",
+      "id": "empathy-backend",
+      "newer": "empathy-platform",
+      "older": "empathy-associate-backend",
+      "independent": ["reviewforge"]
+    },
+    {
+      "path": "/experience/empathy-associate-backend/",
+      "back": "/experience/",
+      "id": "empathy-associate-backend",
+      "newer": "empathy-backend",
+      "independent": ["openlicensd"]
+    },
+    {
+      "path": "/education/",
+      "back": "/#education",
+      "entries": ["devops-masters", "software-engineering-bachelors"]
+    },
+    {
+      "path": "/education/devops-masters/",
+      "back": "/education/",
+      "id": "devops-masters",
+      "older": "software-engineering-bachelors",
+      "academic": ["multicloud-gitops"]
+    },
+    {
+      "path": "/education/software-engineering-bachelors/",
+      "back": "/education/",
+      "id": "software-engineering-bachelors",
+      "newer": "devops-masters",
+      "academic": []
+    }
+  ],
+  "stackActions": [
+    {
+      "marker": "l3",
+      "label": "Explore Multicloud GitOps",
+      "href": "/projects/multicloud-gitops/"
+    },
+    {
+      "marker": "l2",
+      "label": "Explore my work at Unicaja",
+      "href": "/experience/unicaja-platform-ai/"
+    },
+    {
+      "marker": "l1",
+      "label": "Explore Local PVC Exporter",
+      "href": "/projects/local-pvc-exporter/"
+    },
+    { "marker": "l0", "label": "View full experience", "href": "/experience/" }
+  ],
+  "negativeCases": [
+    "/experience/unknown-role/",
+    "/experience/constructor/",
+    "/experience/devops-masters/",
+    "/education/unknown-degree/",
+    "/education/unicaja-platform-ai/",
+    "/education/mowercare/",
+    "/certifications/cka/"
+  ]
+}

@@ -6,6 +6,11 @@ import {
   selectPageMetadata,
   socialImage,
 } from '../shared/content/production.ts'
+import {
+  certificationCatalogPath,
+  educationCatalogPath,
+  experienceCatalogPath,
+} from '../shared/content/paths.ts'
 import type { loadContent } from './content.ts'
 import { attr, htmlElements, textContent, type Element } from './html.ts'
 
@@ -33,7 +38,13 @@ export function verifyPageMetadata(
   const description = meta('name', 'description')
   assert(description?.trim())
   const title = textContent(one('title'))
-  if (path.startsWith('/certifications/')) {
+  if (
+    [
+      certificationCatalogPath,
+      educationCatalogPath,
+      experienceCatalogPath,
+    ].some((family) => path.startsWith(family))
+  ) {
     const expected = selectPageMetadata(content).pages[path]
     assert.equal(title, expected?.title)
     assert.equal(description, expected?.description)

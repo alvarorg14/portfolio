@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { orderedDates } from './editorial-date.ts'
 import { layerOrder } from './layers.ts'
 
 const text = z.string().trim().min(1)
@@ -6,7 +7,10 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
 const displayOrder = z.number().int().positive()
 const highlights = z.array(text).min(1)
 const technologies = z.array(text).min(1)
-const projectSlugs = z.array(slug).optional()
+const projectSlugs = z
+  .array(slug)
+  .refine(hasUniqueValues, 'Project links must be unique.')
+  .optional()
 
 const approvedHosts = new Set([
   'alvarorg.com',
@@ -71,13 +75,6 @@ export const calendarDateSchema = z.iso
 const period = {
   start: editorialDateSchema,
   end: editorialDateSchema.nullable(),
-}
-
-function orderedDates({ start, end }: { start: string; end: string | null }) {
-  if (end === null) return true
-  const earliestStart = start.length === 4 ? `${start}-01` : start
-  const latestEnd = end.length === 4 ? `${end}-12` : end
-  return earliestStart <= latestEnd
 }
 
 export const profileSchema = z.strictObject({
@@ -513,6 +510,8 @@ export const layerCopySchema = z
       destination: z.discriminatedUnion('kind', [
         z.strictObject({ kind: z.literal('project'), slug }),
         z.strictObject({ kind: z.literal('contribution'), id: slug }),
+        z.strictObject({ kind: z.literal('role'), id: slug }),
+        z.strictObject({ kind: z.literal('experienceCatalog') }),
         z.strictObject({
           kind: z.literal('section'),
           id: z.literal('experience'),

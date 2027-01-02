@@ -19,8 +19,8 @@
     "title": "AI Infrastructure",
     "narrative": "A gateway routes inference requests to model servers. Batching can improve GPU utilization, but waiting for a batch can delay the first token. I compare queue time with time to first token to understand where latency comes from.",
     "technologies": ["vLLM", "LiteLLM", "GPUs"],
-    "action": "View my experience",
-    "destination": { "kind": "section", "id": "experience" }
+    "action": "Explore my work at Unicaja",
+    "destination": { "kind": "role", "id": "unicaja-platform-ai" }
   },
   {
     "marker": "l1",
@@ -36,7 +36,7 @@
     "title": "Cloud & Bare Metal",
     "narrative": "I work with AWS, Google Cloud and bare metal. On physical servers I manage the machines directly. In the cloud I decide which responsibilities to keep and which to hand over to managed services.",
     "technologies": ["AWS", "Google Cloud (GCP)", "Bare metal"],
-    "action": "View my experience",
-    "destination": { "kind": "section", "id": "experience" }
+    "action": "View full experience",
+    "destination": { "kind": "experienceCatalog" }
   }
 ]
