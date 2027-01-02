@@ -1,9 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
+import background from '../unit/fixtures/background-routes.json' with { type: 'json' }
 
 const reviewPages = [
   { path: '/projects/', name: 'catalog' },
   { path: '/projects/multicloud-gitops/', name: 'case-study' },
   { path: '/resume/', name: 'resume' },
+  ...background.pages.map(({ path, id }) => ({
+    path,
+    name: id ?? path.slice(1, -1),
+  })),
 ]
 
 async function finishLayout(page: Page) {
@@ -22,6 +27,7 @@ test('captures the catalog, case study, résumé and empty-state review images',
   browser,
   isMobile,
 }, testInfo) => {
+  test.setTimeout(90_000)
   test.skip(isMobile, 'Review images use exact CSS viewport sizes and DPR 1.')
   for (const viewport of [
     { name: 'desktop', width: 1348, height: 925, mobile: false },
@@ -78,6 +84,7 @@ test('reflows new pages in both themes and at 200 percent zoom', async ({
   page,
   isMobile,
 }) => {
+  test.setTimeout(90_000)
   test.skip(isMobile, 'CSS viewport and zoom sweep uses desktop Chromium.')
   const widths = [320, 390, 768, 779, 780, 781, 1024, 1348, 1440]
 

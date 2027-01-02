@@ -1,15 +1,24 @@
 import type { GithubRepository } from './github.ts'
+import { orderedDates } from './editorial-date.ts'
 import { layerOrder } from './layers.ts'
 import type {
   CaseStudy,
   Certification,
   Contribution,
+  Education,
+  ExperienceRole,
   HomepageCopy,
   LayerCopy,
   Portfolio,
   Project,
 } from './schema.ts'
-import { certificationPath, projectPath } from './paths.ts'
+import {
+  certificationPath,
+  degreePath,
+  experienceCatalogPath,
+  projectPath,
+  rolePath,
+} from './paths.ts'
 import type { JourneyData } from './certifications.ts'
 
 export type CertificationLink = Pick<
@@ -55,6 +64,21 @@ function projectCard(project: Project): ProjectCard {
   }
 }
 
+export type RoleLink = Pick<
+  ExperienceRole,
+  'id' | 'title' | 'start' | 'end'
+> & { employer: string; path: ReturnType<typeof rolePath> }
+
+export type DegreeLink = Pick<
+  Education,
+  'id' | 'title' | 'issuer' | 'start' | 'end'
+> & { path: ReturnType<typeof degreePath> }
+
+export type BackgroundLinks = {
+  roles: RoleLink[]
+  degrees: DegreeLink[]
+}
+
 export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
   const {
     profile,
@@ -68,6 +92,7 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
   const experience = portfolio.experience.map((role) => ({
     ...role,
     employer: employers[role.employerId]!,
+    path: rolePath(role.id),
   }))
   const sortedProjects = projects.toSorted(
     (a, b) =>
@@ -129,6 +154,7 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
   )
   const degrees = education.map((degree) => ({
     ...degree,
+    path: degreePath(degree.id),
     relatedProjects: (degree.projectSlugs ?? []).map((slug) =>
       cardsBySlug.get(slug)!,
     ),
@@ -143,15 +169,40 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
     !backend ||
     !associate ||
     backend.employerId !== associate.employerId ||
-    associate.start > backend.start
+    experience.indexOf(backend) >= experience.indexOf(associate) ||
+    !associate.end ||
+    !backend.end ||
+    !orderedDates({ start: associate.start, end: backend.start }) ||
+    !orderedDates({ start: associate.end, end: backend.end })
   ) {
     throw new Error(
       'experience: the homepage backend group requires the two ordered Empathy roles at the same employer.',
     )
   }
 
+  const roleLink = ({
+    id,
+    title,
+    start,
+    end,
+    employer,
+    path,
+  }: RoleLink): RoleLink => ({ id, title, start, end, employer, path })
+  const backgroundLinks: BackgroundLinks = {
+    roles: experience.map(roleLink),
+    degrees: degrees.map(({ id, title, start, end, issuer, path }) => ({
+      id,
+      title,
+      start,
+      end,
+      issuer,
+      path,
+    })),
+  }
+
   return {
     sortedProjects,
+    backgroundLinks,
     certificationCards,
     certificationDetails,
     previews: sortedProjects.map((project, index): ProjectPreview => ({
@@ -173,15 +224,21 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
       experience: experience
         .filter(({ id }) => id !== associate.id)
         .map((role) => {
-          if (role.id === current.id)
-            return { ...role, title: copy.currentRoleTitle }
           if (role.id === backend.id)
             return {
-              ...role,
+              id: role.id,
+              title: `Backend engineering at ${role.employer}`,
               start: associate.start,
+              end: backend.end,
               highlights: copy.backendHighlights,
+              links: [roleLink(backend), roleLink(associate)],
             }
-          return role
+          return {
+            ...roleLink(role),
+            title: role.id === current.id ? copy.currentRoleTitle : role.title,
+            highlights: role.highlights,
+            links: [roleLink(role)],
+          }
         }),
       education: degrees,
       certifications: credentials
@@ -246,6 +303,7 @@ export type ProjectDetail = ProjectPreview & {
   status?: Project['status']
   article: CompiledStudy
   next: Pick<ProjectCard, 'path' | 'title'>
+  academicDegrees: DegreeLink[]
 }
 
 export type Layer = Omit<LayerCopy[number], 'destination'> & {
@@ -266,6 +324,15 @@ export function selectLayers(copy: LayerCopy, views: PortfolioViews) {
       }
       if (destination.kind === 'section')
         return { ...layer, href: `/#${destination.id}` }
+      if (destination.kind === 'experienceCatalog')
+        return { ...layer, href: experienceCatalogPath }
+      if (destination.kind === 'role') {
+        const role = views.backgroundLinks.roles.find(
+          ({ id }) => id === destination.id,
+        )
+        if (!role) throw new Error(`layers: unknown role ${destination.id}`)
+        return { ...layer, href: role.path }
+      }
       const contribution = views.homepage.contributions.find(
         ({ id }) => id === destination.id,
       )

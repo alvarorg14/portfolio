@@ -77,9 +77,26 @@ test('uses local progressive enhancements in a complete browser journey', async 
   await page.goto('/')
   await page.getByRole('button', { name: 'L2 AI Infrastructure' }).click()
   await expect(
-    dialog.getByRole('link', { name: 'View my experience' }),
+    dialog.getByRole('link', { name: 'Explore my work at Unicaja' }),
   ).toBeVisible()
-  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await dialog.getByRole('link', { name: 'Explore my work at Unicaja' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Software Engineer, Platform & AI Infrastructure',
+  )
+  await page.getByRole('link', { name: 'All experience' }).click()
+  await expect(page).toHaveURL('/experience/')
+  await page.getByRole('link', { name: 'Back to homepage' }).click()
+  await expect(page).toHaveURL('/#experience')
+  await page.goto('/education/')
+  await page
+    .getByRole('link', { name: 'Master’s in DevOps Engineering' })
+    .click()
+  await expect(page.locator('main h1')).toBeFocused()
+  await page
+    .getByRole('link', { name: 'Explore the Multicloud GitOps Platform' })
+    .click()
+  await expect(page).toHaveURL('/projects/multicloud-gitops/')
+  await page.goto('/')
   await page
     .getByRole('link', { name: 'Local PVC Exporter', exact: true })
     .click()

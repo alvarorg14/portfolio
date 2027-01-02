@@ -2,10 +2,10 @@
 import { primaryActivation } from '#shared/content/interactions'
 
 const { href } = defineProps<{ href: string }>()
-const { navigate } = usePortfolioInteractions()
+const { navigate, ready } = usePortfolioInteractions()
 
 function follow(event: MouseEvent) {
-  if (!primaryActivation(event)) return
+  if (!ready.value || !primaryActivation(event)) return
   event.preventDefault()
   void navigate(href)
 }

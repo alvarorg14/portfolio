@@ -1,7 +1,16 @@
 import { normalizeSearch } from './catalog.ts'
 import type { Theme } from './interactions.ts'
-import type { CertificationLink, ProjectCard } from './views.ts'
-import { certificationCatalogPath, journeyPath } from './paths.ts'
+import type {
+  BackgroundLinks,
+  CertificationLink,
+  ProjectCard,
+} from './views.ts'
+import {
+  certificationCatalogPath,
+  educationCatalogPath,
+  experienceCatalogPath,
+  journeyPath,
+} from './paths.ts'
 
 type Destination =
   { kind: 'link'; href: string } | { kind: 'theme' | 'terminal' | 'download' }
@@ -29,8 +38,6 @@ const contributionSection = ['open-source', 'Open source'] as const
 const sections: readonly (readonly [string, string])[] = [
   ['home', 'Home'],
   ['projects', 'Featured projects'],
-  ['experience', 'Experience'],
-  ['education', 'Education'],
   ['about', 'About'],
   ['contact', 'Contact'],
 ] as const
@@ -41,6 +48,7 @@ export function paletteIndex(
   theme: Theme,
   hasContributions: boolean,
   certifications: readonly CertificationLink[],
+  background: BackgroundLinks,
 ): Group[] {
   const sectionEntries = hasContributions
     ? sections.toSpliced(2, 0, contributionSection)
@@ -60,6 +68,17 @@ export function paletteIndex(
           label: 'Open project catalog',
           aliases: ['All projects'],
           destination: { kind: 'link', href: '/projects/' },
+        },
+        {
+          id: 'experience',
+          label: 'Professional experience',
+          aliases: ['Experience', 'Career'],
+          destination: { kind: 'link', href: experienceCatalogPath },
+        },
+        {
+          id: 'education',
+          label: 'Education',
+          destination: { kind: 'link', href: educationCatalogPath },
         },
         {
           id: 'terminal',
@@ -108,6 +127,24 @@ export function paletteIndex(
         label: title,
         slug,
         aliases: [summary, ...technologies],
+        destination: { kind: 'link', href: path },
+      })),
+    },
+    {
+      label: 'Roles',
+      options: background.roles.map(({ id, title, employer, path }) => ({
+        id: `role-${id}`,
+        label: `${title} · ${employer}`,
+        aliases: [title, employer],
+        destination: { kind: 'link', href: path },
+      })),
+    },
+    {
+      label: 'Degrees',
+      options: background.degrees.map(({ id, title, issuer, path }) => ({
+        id: `degree-${id}`,
+        label: `${title} · ${issuer}`,
+        aliases: [title, issuer, ...(id === 'devops-masters' ? ['UNIR'] : [])],
         destination: { kind: 'link', href: path },
       })),
     },

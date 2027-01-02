@@ -23,7 +23,21 @@ describe('canonical portfolio projections', () => {
     expect(homepage.experience[2]).toMatchObject({
       start: '2022',
       end: '2026',
-      employer: 'Empathy.co',
+      title: 'Backend engineering at Empathy.co',
+      links: [
+        {
+          id: 'empathy-backend',
+          start: '2024',
+          end: '2026',
+          path: '/experience/empathy-backend/',
+        },
+        {
+          id: 'empathy-associate-backend',
+          start: '2022',
+          end: '2024',
+          path: '/experience/empathy-associate-backend/',
+        },
+      ],
     })
     expect(homepage.projects.map(({ slug }) => slug)).toEqual([
       'local-pvc-exporter',
@@ -47,7 +61,7 @@ describe('canonical portfolio projections', () => {
     data.education[0]!.projectSlugs = ['mowercare']
     const { homepage, resume } = selectPortfolio(data, copy)
     expect(homepage.currentEmployer).toBe('Example employer')
-    expect(homepage.experience[0]?.employer).toBe('Example employer')
+    expect(homepage.experience[0]?.links[0]?.employer).toBe('Example employer')
     expect(resume.currentEmployer).toBe('Example employer')
     expect(resume.experience[0]?.employer).toBe('Example employer')
     expect(homepage.education[0]?.relatedProjects[0]?.path).toBe(
@@ -147,6 +161,7 @@ it('projects approved copy and empty contributions and supports future populated
     'dark',
     populated.identity.hasContributions,
     populated.resume.certifications,
+    populated.backgroundLinks,
   )
   expect(
     searchPalette(groups, 'open source')[0]?.options[0]?.destination,

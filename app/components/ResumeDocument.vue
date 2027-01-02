@@ -51,7 +51,19 @@ function portfolioLink(path: string) {
         <li v-for="role in resume.experience" :key="role.id">
           <div class="resume-row">
             <component :is="itemHeading" class="resume-item-title">
-              {{ role.title }} <span>· {{ role.employer }}</span>
+              <a
+                :href="role.path"
+                class="resume-screen-link"
+                @click="follow($event, role.path)"
+                >{{ role.title }}</a
+              >
+              <a
+                v-if="!preview"
+                :href="portfolioLink(role.path)"
+                class="resume-print-link"
+                >{{ role.title }}</a
+              >
+              <span> · {{ role.employer }}</span>
             </component>
             <EditorialPeriod :start="role.start" :end="role.end" />
           </div>
@@ -106,9 +118,20 @@ function portfolioLink(path: string) {
       <ul class="resume-entries">
         <li v-for="degree in resume.education" :key="degree.id">
           <div class="resume-row">
-            <component :is="itemHeading" class="resume-item-title">{{
-              degree.title
-            }}</component>
+            <component :is="itemHeading" class="resume-item-title">
+              <a
+                :href="degree.path"
+                class="resume-screen-link"
+                @click="follow($event, degree.path)"
+                >{{ degree.title }}</a
+              >
+              <a
+                v-if="!preview"
+                :href="portfolioLink(degree.path)"
+                class="resume-print-link"
+                >{{ degree.title }}</a
+              >
+            </component>
             <EditorialPeriod :start="degree.start" :end="degree.end" />
           </div>
           <p>

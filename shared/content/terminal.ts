@@ -8,13 +8,19 @@ const simple = [
   'whoami',
   'contact',
   'experience',
+  'education',
   'skills',
   'certifications',
   'projects',
   'clear',
   'exit',
 ] as const
-const aliases = ['experience', 'certifications', 'projects'] as const
+const aliases = [
+  'experience',
+  'education',
+  'certifications',
+  'projects',
+] as const
 export const commandLimit = 256
 export const historyLimit = 50
 export const transcriptLimit = 100
@@ -67,7 +73,7 @@ export function parseCommand(raw: string): Command {
       : unknown
   }
   if (input === 'kubectl' || input === 'kubectl get')
-    return usage('kubectl get <projects|experience|certifications>')
+    return usage('kubectl get <projects|experience|education|certifications>')
   if (input === 'kubectl describe')
     return usage('kubectl describe project <slug>')
   if (input === 'kubectl get skills' || input === 'kubectl get skills -o')
@@ -94,8 +100,8 @@ const projectList = (cards: readonly ProjectCard[]) =>
   )
 
 const help = [
-  'help · whoami · contact · experience · skills · certifications · projects',
-  'kubectl get projects · kubectl get experience · kubectl get certifications',
+  'help · whoami · contact · experience · education · skills · certifications · projects',
+  'kubectl get projects · kubectl get experience · kubectl get education · kubectl get certifications',
   'projects --filter kubernetes · projects --filter spring boot',
   'kubectl describe project <slug> · kubectl get skills -o yaml',
   'clear clears the transcript. exit closes the terminal. Use ↑ and ↓ to recall commands.',
@@ -144,8 +150,18 @@ export function terminalOutput(
     case 'experience':
       return [
         list(
-          resume.experience.map((role) => ({
-            text: `${role.title} · ${role.employer} · ${displayPeriod(role.start, role.end)}`,
+          resume.experience.map(({ title, employer, start, end, path }) => ({
+            text: `${employer} · ${displayPeriod(start, end)}`,
+            link: { label: title, href: path },
+          })),
+        ),
+      ]
+    case 'education':
+      return [
+        list(
+          resume.education.map(({ title, issuer, start, end, path }) => ({
+            text: `${issuer} · ${displayPeriod(start, end)}`,
+            link: { label: title, href: path },
           })),
         ),
       ]

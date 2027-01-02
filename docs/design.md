@@ -53,6 +53,10 @@ The catalog extends the homepage card styling and moves from three columns to tw
 
 See [development](development.md) for review screenshots and the PDF inspection commands.
 
+## Experience and education
+
+The experience index groups adjacent positions by employer. Its connected timeline uses a narrow date rail on desktop and puts dates above the role titles on phones. A written Current role label accompanies the decorative markers. Education uses two editorial rows with thin dividers. Details share the case-study reading width and use explicit titles and periods in the introduction. Independent-project links sit below the professional example in a dedicated panel. The homepage groups the two Empathy.co backend roles in one row with separately focusable links.
+
 ## Interaction surfaces
 
 The header keeps the six primary links and uses compact controls for Quick access, the terminal, and the theme. The native mobile disclosure works in generated HTML. After hydration, explicit destinations receive focus and section tracking follows ordinary scrolling without changing the address.

@@ -51,7 +51,7 @@ test('records policy violations across navigation, lazy interfaces and print', a
   for (const [trigger, ready] of [
     [
       page.getByRole('button', { name: 'L2 AI Infrastructure' }),
-      dialog.getByRole('link', { name: 'View my experience' }),
+      dialog.getByRole('link', { name: 'Explore my work at Unicaja' }),
     ],
     [
       page.getByRole('link', { name: 'Local PVC Exporter', exact: true }),
@@ -113,6 +113,21 @@ test('records policy violations across navigation, lazy interfaces and print', a
   await page
     .locator('img[src="/images/certifications/ckad.svg"]')
     .evaluate((image: HTMLImageElement) => image.decode())
+  await page.goto('/experience/')
+  await page
+    .getByRole('link', {
+      name: 'Software Engineer, Platform & AI Infrastructure',
+    })
+    .click()
+  await expect(page.locator('main h1')).toBeFocused()
+  await page.goto('/education/')
+  await page
+    .getByRole('link', { name: 'Master’s in DevOps Engineering' })
+    .click()
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    'https://alvarorg.com/education/devops-masters/',
+  )
   await page.goto('/resume/')
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()

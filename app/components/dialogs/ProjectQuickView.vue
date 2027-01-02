@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import DialogDestination from './DialogDestination.vue'
 import previews from '#build/project-previews'
 import type { Overlay } from '~/composables/usePortfolioInteractions'
 
@@ -27,8 +26,8 @@ const project = computed(() =>
       </li>
     </ul>
     <div class="dialog-actions mt-2">
-      <DialogDestination :href="project.path" class="portfolio-text-link"
-        >Read case study</DialogDestination
+      <PortfolioDestination :href="project.path" class="portfolio-text-link"
+        >Read case study</PortfolioDestination
       >
       <a :href="project.source.url" class="portfolio-text-link">
         {{

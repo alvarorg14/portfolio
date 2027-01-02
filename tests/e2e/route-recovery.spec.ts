@@ -32,6 +32,10 @@ test('replaces client metadata with the branded missing state and recovers on re
     '/projects/nonexistent/',
     '/certifications/cka/',
     '/certifications/CKAD/',
+    '/experience/constructor/',
+    '/experience/devops-masters/',
+    '/education/unicaja-platform-ai/',
+    '/education/mowercare/',
     '/other/missing/',
   ]) {
     await page.goto('/projects/local-pvc-exporter/')
@@ -81,6 +85,42 @@ test('recovers when a known certification detail chunk is unavailable', async ({
     page.getByRole('heading', { level: 1, name: detail!.title }),
   ).toBeVisible()
 })
+
+const { roleDetails, degreeDetails } = loadContent()
+for (const [index, detail, marker] of [
+  [
+    '/experience/',
+    roleDetails[0]!,
+    roleDetails[0]!.example.paragraphs[0]!.slice(0, 40),
+  ],
+  [
+    '/education/',
+    degreeDetails[0]!,
+    degreeDetails[0]!.capstone.paragraphs[0]!.slice(0, 40),
+  ],
+] as const) {
+  test(`recovers a stale background detail from ${index}`, async ({ page }) => {
+    const url = await routeChunk(marker)
+    let blocked = 0
+    await page.route(url, (asset) => {
+      blocked++
+      return asset.fulfill({ status: 404 })
+    })
+    await page.goto(index)
+    await page.getByRole('link', { name: detail.title, exact: true }).click()
+    await expect(
+      page.getByRole('heading', { name: 'Page temporarily unavailable' }),
+    ).toBeFocused()
+    const reload = page.getByRole('link', { name: 'Reload page' })
+    await expect(reload).toHaveAttribute('href', detail.path)
+    expect(blocked).toBeGreaterThan(0)
+    await page.unroute(url)
+    await reload.click()
+    await expect(
+      page.getByRole('heading', { level: 1, name: detail.title }),
+    ).toBeVisible()
+  })
+}
 
 test('old tabs offer an explicit reload after a missing case-study chunk', async ({
   page,

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import DialogDestination from './DialogDestination.vue'
 import layers from '#build/layers'
 import { contributionAction, type Layer } from '#shared/content/views'
 import type { Overlay } from '~/composables/usePortfolioInteractions'
@@ -24,9 +23,9 @@ const layer = computed<Layer | undefined>(() =>
       {{ layer.contribution.summary }}
     </p>
     <div class="dialog-actions mt-2">
-      <DialogDestination :href="layer.href" class="portfolio-text-link">{{
+      <PortfolioDestination :href="layer.href" class="portfolio-text-link">{{
         layer.action
-      }}</DialogDestination>
+      }}</PortfolioDestination>
       <a
         v-if="layer.contribution"
         :href="layer.contribution.pullRequestUrl"

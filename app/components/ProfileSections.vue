@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import journey from '#build/certification-journey'
+import { displayPeriod } from '#shared/content/editorial-date'
 import type { Homepage } from '#shared/content/views'
 import {
   credentialValidity,
   displayCalendarDate,
   selectJourney,
 } from '#shared/content/certifications'
-import { certificationCatalogPath, journeyPath } from '#shared/content/paths'
+import {
+  certificationCatalogPath,
+  educationCatalogPath,
+  experienceCatalogPath,
+  journeyPath,
+} from '#shared/content/paths'
 
 const props = defineProps<{
   experience: Homepage['experience']
@@ -35,21 +41,57 @@ const earned = computed(() =>
   >
     <div class="portfolio-container profile-layout">
       <h2 id="experience-heading" class="portfolio-heading">Experience</h2>
-      <ul class="profile-rows">
-        <li v-for="role in experience" :key="role.id">
-          <EditorialPeriod :start="role.start" :end="role.end" />
-          <h3>
-            {{ role.title }} <span>at {{ role.employer }}</span>
-          </h3>
-          <p
-            v-for="highlight in role.highlights"
-            :key="highlight"
-            class="row-copy"
-          >
-            {{ highlight }}
-          </p>
-        </li>
-      </ul>
+      <div>
+        <ul class="profile-rows" role="list">
+          <li v-for="role in experience" :key="role.id">
+            <EditorialPeriod :start="role.start" :end="role.end" />
+            <h3>
+              <template v-if="role.links.length === 1">
+                <PortfolioDestination
+                  :href="role.links[0]!.path"
+                  class="portfolio-text-link"
+                >
+                  {{ role.title }}
+                  <UIcon name="lucide:arrow-right" aria-hidden="true" />
+                </PortfolioDestination>
+                <span> at {{ role.links[0]!.employer }}</span>
+              </template>
+              <template v-else>{{ role.title }}</template>
+            </h3>
+            <p
+              v-for="highlight in role.highlights"
+              :key="highlight"
+              class="row-copy"
+            >
+              {{ highlight }}
+            </p>
+            <ul
+              v-if="role.links.length > 1"
+              class="group-role-links"
+              role="list"
+            >
+              <li v-for="entry in role.links" :key="entry.id">
+                <PortfolioDestination
+                  :href="entry.path"
+                  class="portfolio-text-link"
+                >
+                  {{ entry.title }} ({{
+                    displayPeriod(entry.start, entry.end)
+                  }})
+                  <UIcon name="lucide:arrow-right" aria-hidden="true" />
+                </PortfolioDestination>
+              </li>
+            </ul>
+          </li>
+        </ul>
+        <PortfolioDestination
+          :href="experienceCatalogPath"
+          class="portfolio-text-link profile-catalog-link"
+        >
+          View full experience
+          <UIcon name="lucide:arrow-right" aria-hidden="true" />
+        </PortfolioDestination>
+      </div>
     </div>
   </section>
 
@@ -127,26 +169,43 @@ const earned = computed(() =>
   >
     <div class="portfolio-container profile-layout">
       <h2 id="education-heading" class="portfolio-heading">Education</h2>
-      <ul class="profile-rows">
-        <li v-for="degree in education" :key="degree.id">
-          <EditorialPeriod :start="degree.start" :end="degree.end" />
-          <h3>{{ degree.title }}</h3>
-          <p class="row-copy">{{ degree.issuer }}</p>
-          <NuxtLink
-            v-for="project in degree.relatedProjects"
-            :key="project.slug"
-            class="portfolio-text-link"
-            :to="project.path"
-          >
-            {{
-              degree.id === 'devops-masters'
-                ? 'Explore my GitOps thesis'
-                : project.title
-            }}
-            <UIcon name="lucide:arrow-right" aria-hidden="true" />
-          </NuxtLink>
-        </li>
-      </ul>
+      <div>
+        <ul class="profile-rows" role="list">
+          <li v-for="degree in education" :key="degree.id">
+            <EditorialPeriod :start="degree.start" :end="degree.end" />
+            <h3>
+              <PortfolioDestination
+                :href="degree.path"
+                class="portfolio-text-link"
+              >
+                {{ degree.title }}
+                <UIcon name="lucide:arrow-right" aria-hidden="true" />
+              </PortfolioDestination>
+            </h3>
+            <p class="row-copy">{{ degree.issuer }}</p>
+            <NuxtLink
+              v-for="project in degree.relatedProjects"
+              :key="project.slug"
+              class="portfolio-text-link"
+              :to="project.path"
+            >
+              {{
+                degree.id === 'devops-masters'
+                  ? 'Explore my GitOps thesis'
+                  : project.title
+              }}
+              <UIcon name="lucide:arrow-right" aria-hidden="true" />
+            </NuxtLink>
+          </li>
+        </ul>
+        <PortfolioDestination
+          :href="educationCatalogPath"
+          class="portfolio-text-link profile-catalog-link"
+        >
+          View all education
+          <UIcon name="lucide:arrow-right" aria-hidden="true" />
+        </PortfolioDestination>
+      </div>
     </div>
   </section>
 
@@ -190,7 +249,7 @@ const earned = computed(() =>
   gap: 1.25rem 3%;
 }
 
-.profile-rows li + li {
+.profile-rows > li + li {
   margin-block-start: 1.2rem;
   padding-block-start: 1.2rem;
   border-block-start: 1px solid var(--portfolio-divider);
@@ -203,13 +262,38 @@ const earned = computed(() =>
   line-height: 1.4;
 }
 
-.profile-rows h3 span,
+.profile-rows > li:not(.home-certification) h3 .portfolio-text-link {
+  display: inline;
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+  padding-block: 0.3rem;
+}
+
+.profile-rows > li:not(.home-certification) h3 .portfolio-text-link :deep(svg) {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.group-role-links {
+  margin-block-start: 0.35rem;
+}
+
+.group-role-links .portfolio-text-link {
+  margin: 0;
+}
+
+.profile-catalog-link {
+  margin-block-start: 1.15rem;
+}
+
+.profile-rows h3 > span,
 .row-copy,
 .about-copy {
   color: var(--portfolio-muted);
 }
 
-.profile-rows h3 span {
+.profile-rows h3 > span {
   font-weight: 500;
 }
 

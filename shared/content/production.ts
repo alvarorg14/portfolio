@@ -1,6 +1,11 @@
 import type { PortfolioViews } from './views.ts'
 import { certificationTitleWithoutCode } from './certifications.ts'
-import { certificationCatalogPath } from './paths.ts'
+import type { EducationCatalog, ExperienceCatalog } from './background.ts'
+import {
+  certificationCatalogPath,
+  educationCatalogPath,
+  experienceCatalogPath,
+} from './paths.ts'
 
 export const socialImage = {
   path: '/images/social.png',
@@ -44,7 +49,12 @@ export function selectPageMetadata({
   homepage,
   previews,
   certificationCards,
-}: PortfolioViews) {
+  experience,
+  education,
+}: PortfolioViews & {
+  experience: ExperienceCatalog
+  education: EducationCatalog
+}) {
   const origin = identity.siteUrl
   const { profile, currentEmployer } = homepage
   const { displayName } = profile
@@ -79,6 +89,28 @@ export function selectPageMetadata({
       title: `Certifications — ${displayName}`,
       description: `Explore ${displayName}’s professional certifications and his progress toward CNCF Kubestronaut recognition.`,
     },
+  }
+  pages[experienceCatalogPath] = {
+    title: `Professional experience — ${displayName}`,
+    description: experience.intro,
+  }
+  pages[educationCatalogPath] = {
+    title: `Education — ${displayName}`,
+    description: education.intro,
+  }
+  for (const { roles } of experience.employers) {
+    for (const role of roles) {
+      pages[role.path] = {
+        title: `${role.title} at ${role.employer} — ${displayName}`,
+        description: role.summary,
+      }
+    }
+  }
+  for (const degree of education.degrees) {
+    pages[degree.path] = {
+      title: `${degree.title} · ${degree.issuer} — ${displayName}`,
+      description: degree.summary,
+    }
   }
   for (const certification of certificationCards) {
     const name = certificationTitleWithoutCode(certification)

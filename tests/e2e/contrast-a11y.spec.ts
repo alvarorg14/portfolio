@@ -75,7 +75,7 @@ test('measures incomplete contrast cases at their worst token backgrounds', asyn
         4.5,
       ],
       [
-        'Case links, terminal links, dates and badges using accent',
+        'Case and career links, terminal links, timeline nodes, dates and badges using accent',
         ['accent'],
         ['page', 'surface', 'secondary'],
         4.5,

@@ -245,12 +245,12 @@ test('generates only earned routes and keeps other-provider qualifications out o
     const saveAwards = (certifications: unknown[]) =>
       writeFileSync(original, JSON.stringify({ ...portfolio, certifications }))
     const launch = loadContent(directory, '2027-01-02')
-    expect(launch.routes).toHaveLength(11)
+    expect(launch.routes).toHaveLength(19)
     expect(launch.routes).toContain('/certifications/ckad/')
     expect(launch.routes).not.toContain('/certifications/cka/')
     saveAwards([ckad, { ...other, verificationUrl }])
     const expanded = loadContent(directory, '2027-01-02')
-    expect(expanded.routes).toHaveLength(12)
+    expect(expanded.routes).toHaveLength(launch.routes.length + 1)
     expect(expanded.certificationDetails[0]).toMatchObject({
       ...other,
       path: '/certifications/github-actions/',
@@ -303,7 +303,7 @@ test('generates only earned routes and keeps other-provider qualifications out o
     )
     const emptyCatalog = loadContent(directory, '2027-01-02')
     expect(emptyCatalog.certificationCards).toEqual([])
-    expect(emptyCatalog.routes).toHaveLength(10)
+    expect(emptyCatalog.routes).toHaveLength(launch.routes.length - 1)
     expect(emptyCatalog.routes).toContain('/certifications/')
   } finally {
     rmSync(directory, { recursive: true, force: true })
