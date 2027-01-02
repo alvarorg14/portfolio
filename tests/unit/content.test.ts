@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, test } from 'vitest'
 import {
   caseStudySchema,
   experienceRoleSchema,
@@ -191,4 +191,35 @@ describe('editorial content schemas', () => {
       }).success,
     ).toBe(false)
   })
+})
+
+test('normalizes missing and empty editorial contributions and validates populated entries', () => {
+  const { contributions: _removed, ...portfolio } = makePortfolio()
+  const contribution = {
+    id: 'example-pr',
+    title: 'Synthetic change',
+    summary: 'Example contribution summary.',
+    attribution: 'co-author',
+    pullRequestUrl: 'https://github.com/example/fixture/pull/1',
+    mergeCommitUrl: `https://github.com/example/fixture/commit/${'a'.repeat(40)}`,
+  }
+  expect(portfolioSchema.parse(portfolio).contributions).toEqual([])
+  expect(
+    portfolioSchema.parse({ ...portfolio, contributions: [] }).contributions,
+  ).toEqual([])
+  expect(
+    portfolioSchema.parse({ ...portfolio, contributions: [contribution] })
+      .contributions,
+  ).toEqual([contribution])
+  for (const contributions of [
+    null,
+    [{}],
+    [{ ...contribution, attribution: 'reviewer' }],
+    [{ ...contribution, pullRequestUrl: 'https://example.com/pull/1' }],
+    [contribution, contribution],
+  ]) {
+    expect(
+      portfolioSchema.safeParse({ ...portfolio, contributions }).success,
+    ).toBe(false)
+  }
 })

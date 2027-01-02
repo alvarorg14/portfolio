@@ -12,8 +12,8 @@
     "title": "AI inference",
     "narrative": "A gateway routes a request to a model server. The server can batch requests to use the GPU efficiently. Waiting for a batch can also delay the first token, so I look at queue time alongside time to first token.",
     "technologies": ["LiteLLM", "vLLM", "GPUs"],
-    "action": "View LiteLLM contribution",
-    "destination": { "kind": "contribution", "id": "litellm-websockets" }
+    "action": "View my experience",
+    "destination": { "kind": "section", "id": "experience" }
   },
   {
     "marker": "l2",

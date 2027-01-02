@@ -24,10 +24,11 @@ const changed = candidate.repositories.filter(
   (entry, index) =>
     JSON.stringify(entry) !== JSON.stringify(previous.repositories[index]),
 )
+const contributionsChanged =
+  JSON.stringify(candidate.contributions) !==
+  JSON.stringify(previous.contributions)
 assert(
-  changed.length ||
-    JSON.stringify(candidate.contribution) !==
-      JSON.stringify(previous.contribution),
+  changed.length || contributionsChanged,
   'Candidate changed only the snapshot timestamp.',
 )
 assert(
@@ -41,11 +42,12 @@ const comparison = [
   'Candidate snapshot ' + candidate.snapshotAt,
   'Changed repository facts ' +
     (changed.map(({ fullName }) => fullName).join(', ') || 'none'),
-  'Contribution verification ' +
-    (JSON.stringify(candidate.contribution) ===
-    JSON.stringify(previous.contribution)
-      ? 'unchanged'
-      : 'updated'),
+  ...(candidate.contributions.length
+    ? [
+        'Contribution verification ' +
+          (contributionsChanged ? 'updated' : 'unchanged'),
+      ]
+    : []),
   '',
 ].join('\n')
 

@@ -114,3 +114,68 @@ fi
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('records and verifies a changed v2 candidate and rejects stale or invalid candidates', async () => {
+  const candidate = await mkdtemp(join(tmpdir(), 'portfolio-candidate-'))
+  try {
+    const filename = join(candidate, 'github.snapshot.json')
+    const previousBytes = await readFile(
+      join(root, 'data/github.snapshot.json'),
+      'utf8',
+    )
+    const previous = JSON.parse(previousBytes)
+    const base = 'a'.repeat(40)
+    const run = (command: string, commit = base) =>
+      spawnSync(
+        process.execPath,
+        ['scripts/snapshot-candidate.ts', command, candidate, commit],
+        {
+          cwd: root,
+          encoding: 'utf8',
+        },
+      )
+    const record = async (value: unknown) => {
+      await writeFile(filename, JSON.stringify(value))
+      return run('record')
+    }
+    await writeFile(filename, previousBytes)
+    expect(run('record').stderr).toContain('Candidate is unchanged')
+    expect(
+      (await record({ ...previous, snapshotAt: '2027-01-03T00:00:00Z' }))
+        .stderr,
+    ).toContain('Candidate changed only the snapshot timestamp')
+    const { contributions: _removed, ...v1 } = previous
+    expect(
+      (await record({ ...v1, schemaVersion: 1, contribution: {} })).stderr,
+    ).toContain('regenerate any older candidate')
+    expect((await record({ ...previous, contributions: null })).status).toBe(1)
+
+    const repositories = [...previous.repositories]
+    repositories[0] = { ...repositories[0], stars: repositories[0].stars + 1 }
+    expect(
+      (
+        await record({
+          ...previous,
+          repositories,
+          snapshotAt: '2000-01-01T00:00:00Z',
+        })
+      ).stderr,
+    ).toContain('Candidate predates the accepted snapshot')
+    const updated = { ...previous, repositories }
+    const result = await record(updated)
+    expect(result.status, result.stderr).toBe(0)
+    expect(result.stdout).toContain(
+      'Changed repository facts alvarorg14/kubewattch',
+    )
+    expect(result.stdout).not.toContain('Contribution verification')
+    expect(run('verify').stdout).toBe(result.stdout)
+    expect(run('verify', 'b'.repeat(40)).status).toBe(1)
+    await writeFile(filename, JSON.stringify(updated) + '\n')
+    expect(run('verify').status).toBe(1)
+    await record(updated)
+    await writeFile(join(candidate, 'comparison.txt'), 'Different comparison\n')
+    expect(run('verify').status).toBe(1)
+  } finally {
+    await rm(candidate, { recursive: true, force: true })
+  }
+})

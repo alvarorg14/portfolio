@@ -8,10 +8,14 @@ export const repositoryNames = [
   'alvarorg14/openlicensd',
   'alvarorg14/reviewforge',
 ] as const
-export const contributionRepository = 'BerriAI/litellm'
-export const contributionNumber = 59927
-export const contributionUrl = `https://github.com/${contributionRepository}/pull/${contributionNumber}`
+type ContributionIdentity = { fullName: string; number: number }
+// Add owner-approved public PR identities here, in snapshot order.
+export const approvedContributions: readonly ContributionIdentity[] = []
 export const repositoryUrl = (name: string) => `https://github.com/${name}`
+export const contributionPath = ({ fullName, number }: ContributionIdentity) =>
+  `/repos/${fullName}/pulls/${number}`
+const contributionUrl = ({ fullName, number }: ContributionIdentity) =>
+  `${repositoryUrl(fullName)}/pull/${number}`
 
 export const githubDate = z.iso.datetime().refine((value) => {
   const date = new Date(value)
@@ -78,30 +82,51 @@ export const githubRepository = z
       })
   })
 
-export const githubContribution = z.strictObject({
-  fullName: z.literal(contributionRepository),
-  number: z.literal(contributionNumber),
-  url: z.literal(contributionUrl),
-  mergedAt: githubDate,
-  mergeCommitSha: z.string().regex(/^[0-9a-f]{40}$/),
-})
+export const githubContribution = z
+  .strictObject({
+    fullName: z.string().regex(/^[\w-]+\/[\w.-]+$/),
+    number: z.number().int().positive(),
+    url: z.string(),
+    mergedAt: githubDate,
+    mergeCommitSha: z.string().regex(/^[0-9a-f]{40}$/),
+  })
+  .refine((entry) => entry.url === contributionUrl(entry), {
+    path: ['url'],
+    message: 'Unexpected contribution URL',
+  })
 
-export const githubSnapshot = z.strictObject({
-  schemaVersion: z.literal(1),
-  snapshotAt: githubDate,
-  repositories: z
-    .array(githubRepository)
-    .refine(
-      (entries) =>
-        entries.map(({ fullName }) => fullName).join(',') ===
-        repositoryNames.join(','),
-      'Expected the five approved repositories in canonical order',
-    ),
-  contribution: githubContribution,
-})
+export function githubSnapshotSchema(
+  approved: readonly ContributionIdentity[],
+) {
+  const urls = approved.map(contributionUrl)
+  return z.strictObject({
+    schemaVersion: z.literal(2),
+    snapshotAt: githubDate,
+    repositories: z
+      .array(githubRepository)
+      .refine(
+        (entries) =>
+          entries.map(({ fullName }) => fullName).join(',') ===
+          repositoryNames.join(','),
+        'Expected the five approved repositories in canonical order',
+      ),
+    contributions: z
+      .array(githubContribution)
+      .refine(
+        (entries) =>
+          entries.length === urls.length &&
+          new Set(urls).size === urls.length &&
+          entries.every(({ url }, index) => url === urls[index]),
+        'Expected unique approved contributions in canonical order',
+      ),
+  })
+}
+
+export const githubSnapshot = githubSnapshotSchema(approvedContributions)
 
 export type GithubSnapshot = z.infer<typeof githubSnapshot>
 export type GithubRepository = z.infer<typeof githubRepository>
+export type GithubContribution = z.infer<typeof githubContribution>
 
 export function validateEditorialSnapshot(
   snapshot: GithubSnapshot,
@@ -115,12 +140,20 @@ export function validateEditorialSnapshot(
       'GitHub repository identities differ from the editorial manifest.',
     )
   }
-  const contribution = portfolio.contributions.find(
-    ({ pullRequestUrl }) => pullRequestUrl === contributionUrl,
+  const editorialMerges = new Map(
+    portfolio.contributions.map(({ pullRequestUrl, mergeCommitUrl }) => [
+      pullRequestUrl,
+      mergeCommitUrl,
+    ]),
   )
   if (
-    contribution?.mergeCommitUrl !==
-    `${repositoryUrl(contributionRepository)}/commit/${snapshot.contribution.mergeCommitSha}`
+    editorialMerges.size !== portfolio.contributions.length ||
+    editorialMerges.size !== snapshot.contributions.length ||
+    snapshot.contributions.some(
+      ({ fullName, url, mergeCommitSha }) =>
+        editorialMerges.get(url) !==
+        `${repositoryUrl(fullName)}/commit/${mergeCommitSha}`,
+    )
   ) {
     throw new Error(
       'GitHub contribution differs from the editorial merge record.',

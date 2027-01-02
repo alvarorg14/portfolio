@@ -51,7 +51,7 @@ test('records policy violations across navigation, lazy interfaces and print', a
   for (const [trigger, ready] of [
     [
       page.getByRole('button', { name: 'AI inference' }),
-      dialog.getByRole('link', { name: 'View LiteLLM contribution' }),
+      dialog.getByRole('link', { name: 'View my experience' }),
     ],
     [
       page.getByRole('link', { name: 'Local PVC Exporter', exact: true }),

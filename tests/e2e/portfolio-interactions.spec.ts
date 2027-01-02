@@ -198,8 +198,9 @@ test('allows immediate dismissal and recovery when a lazy import is slow or fail
   await expect(command(page)).toBeFocused()
 })
 
-test('opens exactly three layer controls and follows their public evidence', async ({
+test('opens exactly three layer controls and follows their destinations', async ({
   page,
+  context,
   isMobile,
 }) => {
   await openHome(page)
@@ -216,12 +217,7 @@ test('opens exactly three layer controls and follows their public evidence', asy
       '/projects/multicloud-gitops/',
       'desired state',
     ],
-    [
-      'AI inference',
-      'View LiteLLM contribution',
-      '/#open-source',
-      'first token',
-    ],
+    ['AI inference', 'View my experience', '/#experience', 'first token'],
     [
       'Compute',
       'Explore Local PVC Exporter',
@@ -240,15 +236,38 @@ test('opens exactly three layer controls and follows their public evidence', asy
     const evidence = dialog(page).getByRole('link', { name: action })
     await expect(evidence).toHaveAttribute('href', href)
     if (index === 1) {
-      await expect(dialog(page)).toContainText('I co-authored')
       await expect(
-        dialog(page).getByRole('link', { name: 'View PR #59927' }),
-      ).toHaveAttribute('href', 'https://github.com/BerriAI/litellm/pull/59927')
-    }
-    await evidence.click()
+        dialog(page)
+          .getByRole('list', { name: 'Technologies' })
+          .getByRole('listitem'),
+      ).toHaveText(['LiteLLM', 'vLLM', 'GPUs'])
+      await expect(dialog(page).getByRole('link')).toHaveCount(1)
+      await expect(dialog(page)).not.toContainText('I co-authored')
+      await page.keyboard.press('Escape')
+      await expect(button).toBeFocused()
+      await button.press('Enter')
+      if (!isMobile) {
+        const [newTab] = await Promise.all([
+          context.waitForEvent('page'),
+          evidence.click({ modifiers: ['ControlOrMeta'] }),
+        ])
+        await expect(newTab).toHaveURL(/#experience$/)
+        await expect(dialog(page)).toBeVisible()
+        await expect(page).toHaveURL('/')
+        await newTab.close()
+      }
+      if (isMobile) await evidence.tap()
+      else await evidence.press('Enter')
+    } else await evidence.click()
     await expect(page).toHaveURL(new RegExp(`${href}$`))
-    if (index === 1) await expect(page.locator('#open-source')).toBeFocused()
-    else await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
+    await expect(dialog(page)).toHaveCount(0)
+    if (index === 1) {
+      await expect(page.locator('#experience')).toBeFocused()
+      await expect(page.locator('#experience-heading')).toBeInViewport()
+      await page.goBack()
+      await expect(page).toHaveURL('/')
+      await expect(dialog(page)).toHaveCount(0)
+    } else await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
     await openHome(page)
   }
   await stack.evaluate((element) => element.scrollIntoView({ block: 'center' }))
@@ -342,6 +361,29 @@ test('downloads the résumé and follows local project links from the preview', 
   await expect(
     dialog(page).getByRole('heading', { name: portfolio.profile.displayName }),
   ).toBeVisible()
+  await expect(
+    dialog(page).getByRole('heading', {
+      name: 'Selected projects',
+      exact: true,
+    }),
+  ).toBeVisible()
+  await expect(
+    dialog(page).getByRole('link', { name: /view PR/i }),
+  ).toHaveCount(0)
+  await expect(dialog(page).locator('.resume-summary')).toContainText(
+    'operate scalable cloud and AI infrastructure. Currently working on AI infrastructure at Unicaja.',
+  )
+  await expect(
+    dialog(page).getByText('AWS, Google Cloud, Kubernetes, Terraform, Helm', {
+      exact: true,
+    }),
+  ).toBeVisible()
+  await expect(
+    dialog(page).getByText(
+      'GitOps, Argo CD, GitHub Actions, Prometheus, Grafana',
+      { exact: true },
+    ),
+  ).toBeVisible()
   const thesis = dialog(page).getByRole('link', {
     name: 'Multicloud GitOps Platform',
     exact: true,
@@ -372,6 +414,17 @@ test('searches and navigates from a filtered catalog and preserves its return hi
   await expect(search(page)).toBeFocused()
   await search(page).fill('alvaro')
   await expect(dialog(page).getByRole('option')).toHaveText(['Home'])
+  for (const query of ['open source', 'litellm']) {
+    await search(page).fill(query)
+    await expect(dialog(page).getByRole('option')).toHaveCount(0)
+  }
+  await search(page).fill('projects')
+  await expect(
+    dialog(page).getByRole('option', { name: 'Open project catalog' }),
+  ).toBeVisible()
+  await expect(
+    dialog(page).getByRole('option', { name: 'Featured projects' }),
+  ).toBeVisible()
   await search(page).fill('spring    boot')
   await expect(dialog(page).getByRole('option')).toHaveText(['MowerCare'])
   await search(page).fill('KUBERNETES')
@@ -511,6 +564,17 @@ test('executes only local terminal commands and restores drafts, history and foc
   await expect(
     transcript.locator('.terminal-entry').last().getByRole('link'),
   ).toHaveText(['MowerCare'])
+  await run('whoami')
+  await expect(transcript).toContainText(
+    'I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure. Currently working on AI infrastructure at Unicaja.',
+  )
+  await run('skills')
+  await expect(transcript).toContainText(
+    'Platform & Cloud: AWS, Google Cloud, Kubernetes, Terraform, Helm',
+  )
+  await expect(transcript).toContainText(
+    'Delivery & Observability: GitOps, Argo CD, GitHub Actions, Prometheus, Grafana',
+  )
   await run('kubectl get skills -o yaml')
   await expect(transcript.locator('pre')).toContainText('- "Kubernetes"')
   await run('<img src=x>')
@@ -585,7 +649,8 @@ test('tracks ordinary scrolling without changing URL and honors explicit and rep
   const current = page.locator('#primary-navigation [aria-current]')
   await expect(current).toHaveText('Home')
   const state = await urlState(page)
-  await page.locator('#open-source').evaluate((node) => node.scrollIntoView())
+  await expect(page.locator('#projects + #experience')).toHaveCount(1)
+  await page.locator('#projects').evaluate((node) => node.scrollIntoView())
   await expect(current).toHaveText('Projects')
   await page.locator('#experience').evaluate((node) => node.scrollIntoView())
   await expect(current).toHaveText('Experience')
@@ -710,4 +775,19 @@ test('defaults to dark for invalid storage and keeps a working session when read
   )
   await page.reload()
   await expect(page.locator('html')).toHaveClass('dark')
+})
+
+test('keeps the homepage usable at the retired fragment', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  expect((await page.goto('/#open-source'))?.status()).toBe(200)
+  await expect(page.locator('#open-source, #open-source-heading')).toHaveCount(
+    0,
+  )
+  await expect(palette(page)).toBeVisible()
+  await page.getByRole('link', { name: 'View projects' }).click()
+  await expect(
+    page.getByRole('region', { name: 'Featured projects' }),
+  ).toBeFocused()
+  expect(errors).toEqual([])
 })

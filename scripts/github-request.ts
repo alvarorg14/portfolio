@@ -1,8 +1,18 @@
 import { setTimeout as sleep } from 'node:timers/promises'
+import {
+  approvedContributions,
+  contributionPath,
+  repositoryNames,
+} from '../shared/content/github.ts'
 
 const maxResponse = 1024 * 1024
-const endpoint =
-  /^\/repos\/(?:alvarorg14\/(?:kubewattch|local-pvc-exporter|mowercare|openlicensd|reviewforge)(?:\/releases\/latest)?|BerriAI\/litellm\/pulls\/59927)$/
+const endpoints = new Set([
+  ...repositoryNames.flatMap((name) => [
+    `/repos/${name}`,
+    `/repos/${name}/releases/latest`,
+  ]),
+  ...approvedContributions.map(contributionPath),
+])
 
 type CacheEntry = { etag: string; value: unknown }
 export type GithubCache = Record<string, CacheEntry>
@@ -73,7 +83,7 @@ export function githubClient(options: GithubRequestOptions = {}) {
     allowMissing = false,
     force = false,
   ): Promise<T | null> {
-    if (!endpoint.test(path)) throw new Error('Unapproved GitHub endpoint.')
+    if (!endpoints.has(path)) throw new Error('Unapproved GitHub endpoint.')
     const fail = (reason: string) => new Error(`GitHub ${path}: ${reason}.`)
     const accepted = force ? undefined : options.cache?.[path]
     const headers = new Headers({

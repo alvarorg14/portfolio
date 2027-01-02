@@ -10,7 +10,7 @@ test('scans all open dialog states in both themes against WCAG AA rules', async 
   const states = [
     {
       trigger: page.getByRole('button', { name: 'AI inference' }),
-      ready: dialog.getByRole('link', { name: 'View LiteLLM contribution' }),
+      ready: dialog.getByRole('link', { name: 'View my experience' }),
     },
     {
       trigger: page.getByRole('link', {

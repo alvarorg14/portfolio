@@ -10,8 +10,6 @@ export const homeAnchors = [
   'hero-heading',
   'projects',
   'projects-heading',
-  'open-source',
-  'open-source-heading',
   'experience',
   'experience-heading',
   'education',
@@ -19,4 +17,9 @@ export const homeAnchors = [
   'about',
   'about-heading',
   'contact',
+] as const
+
+export const contributionAnchors = [
+  'open-source',
+  'open-source-heading',
 ] as const

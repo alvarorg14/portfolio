@@ -145,9 +145,13 @@ function portfolioLink(path: string) {
       <component
         :is="sectionHeading"
         class="portfolio-heading resume-section-title"
-        >Open source &amp; selected projects</component
+        >{{
+          resume.contributions.length
+            ? 'Open source & selected projects'
+            : 'Selected projects'
+        }}</component
       >
-      <ul class="resume-entries">
+      <ul v-if="resume.contributions.length" class="resume-entries">
         <li v-for="contribution in resume.contributions" :key="contribution.id">
           <component :is="itemHeading" class="resume-item-title">{{
             contribution.title

@@ -9,7 +9,10 @@ import homepage from '#build/homepage'
       :current-employer="homepage.currentEmployer"
     />
     <FeaturedProjects :projects="homepage.projects" />
-    <OpenSourceSection :contributions="homepage.contributions" />
+    <OpenSourceSection
+      v-if="homepage.contributions.length"
+      :contributions="homepage.contributions"
+    />
     <ProfileSections
       :experience="homepage.experience"
       :education="homepage.education"

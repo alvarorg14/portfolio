@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import {
+  contributionAnchors,
   fixedPages,
   homeAnchors,
   projectPath,
@@ -34,7 +35,13 @@ export function loadContent(directory = root) {
   const { sortedProjects, catalog } = views
   const routes = [...fixedPages, ...catalog.cards.map(({ path }) => path)]
   const targets = new Map<string, ReadonlySet<string>>([
-    ['/', new Set(homeAnchors)],
+    [
+      '/',
+      new Set([
+        ...homeAnchors,
+        ...(views.identity.hasContributions ? contributionAnchors : []),
+      ]),
+    ],
     [
       '/projects/',
       new Set([

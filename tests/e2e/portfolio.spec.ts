@@ -16,16 +16,31 @@ test.describe('script-free portfolio', () => {
     request,
   }) => {
     await page.goto('/')
-    const contribution = page.getByRole('link', { name: 'View PR #59927' })
-    await expect(contribution).toHaveAttribute(
-      'href',
-      'https://github.com/BerriAI/litellm/pull/59927',
-    )
     await page.getByRole('link', { name: 'Résumé', exact: true }).click()
     await expect(page).toHaveURL(/\/resume\/$/)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       portfolio.profile.displayName,
     )
+    await expect(page.locator('.resume-summary')).toHaveText(
+      'I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure. Currently working on AI infrastructure at Unicaja.',
+    )
+    await expect(
+      page.getByRole('heading', { name: 'Selected projects', exact: true }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: /open source/i }),
+    ).toHaveCount(0)
+    await expect(page.getByRole('link', { name: /view PR/i })).toHaveCount(0)
+    await expect(page.locator('.resume-skills dd')).toHaveText([
+      'AWS, Google Cloud, Kubernetes, Terraform, Helm',
+      'GitOps, Argo CD, GitHub Actions, Prometheus, Grafana',
+      'GPU-backed inference, Model serving, AI gateways',
+      'Java, Spring, Go, PostgreSQL, Elasticsearch',
+      'English, Spanish',
+    ])
+    await expect(
+      page.getByRole('list', { name: 'Selected projects' }).getByRole('link'),
+    ).toHaveText(projects.slice(0, 3).map(({ title }) => title))
     await expect(page.getByRole('button', { name: 'Print' })).toHaveCount(0)
     await expect(
       page.getByRole('link', { name: 'Download PDF' }),

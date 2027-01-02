@@ -22,7 +22,7 @@
         "name": "Spanish"
       }
     ],
-    "introduction": "I build Kubernetes platforms, automate software delivery and run AI workloads at scale.",
+    "introduction": "I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure.",
     "currentRoleIntro": "Currently working on AI infrastructure at"
   },
   "employers": {
@@ -206,12 +206,18 @@
     {
       "id": "platform-cloud",
       "label": "Platform & Cloud",
-      "technologies": ["Kubernetes", "Google Cloud", "Terraform", "Helm"]
+      "technologies": ["AWS", "Google Cloud", "Kubernetes", "Terraform", "Helm"]
     },
     {
       "id": "delivery-observability",
       "label": "Delivery & Observability",
-      "technologies": ["GitOps", "Argo CD", "GitHub Actions", "Prometheus"]
+      "technologies": [
+        "GitOps",
+        "Argo CD",
+        "GitHub Actions",
+        "Prometheus",
+        "Grafana"
+      ]
     },
     {
       "id": "ai-infrastructure",
@@ -224,14 +230,5 @@
       "technologies": ["Java", "Spring", "Go", "PostgreSQL", "Elasticsearch"]
     }
   ],
-  "contributions": [
-    {
-      "id": "litellm-websockets",
-      "title": "LiteLLM",
-      "summary": "I co-authored a change to make real-time speech over WebSockets more resilient.",
-      "attribution": "co-author",
-      "pullRequestUrl": "https://github.com/BerriAI/litellm/pull/59927",
-      "mergeCommitUrl": "https://github.com/BerriAI/litellm/commit/d4d92ad7af55462eb8246691c291294f1258967f"
-    }
-  ]
+  "contributions": []
 }

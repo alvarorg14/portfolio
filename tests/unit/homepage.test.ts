@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import portfolio from '../../content/en/portfolio.json'
 import copy from '../../content/en/homepage.json'
-import { portfolioSchema } from '../../shared/content/schema'
-import { selectPortfolio } from '../../shared/content/views'
+import layers from '../../content/en/layers.json'
+import { paletteIndex, searchPalette } from '../../shared/content/palette'
+import { layerCopySchema, portfolioSchema } from '../../shared/content/schema'
+import {
+  contributionAction,
+  selectLayers,
+  selectPortfolio,
+} from '../../shared/content/views'
 
 describe('canonical portfolio projections', () => {
   it('resolves four roles, groups the homepage backend timeline and sorts all six projects', () => {
@@ -99,5 +105,64 @@ describe('canonical portfolio projections', () => {
     expect(() => portfolioSchema.parse(input)).toThrow(
       'sole open-ended experience role',
     )
+  })
+})
+
+it('projects approved copy and empty contributions and supports future populated views', () => {
+  const input = portfolioSchema.parse(portfolio)
+  const views = selectPortfolio(input, copy)
+  expect(views.homepage.profile.headline).toEqual([
+    'Platform Engineer',
+    'DevOps & AI',
+  ])
+  expect(views.homepage.profile.introduction).toBe(
+    'I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure.',
+  )
+  expect(views.resume.introduction).toBe(views.homepage.profile.introduction)
+  expect(views.resume.currentRoleIntro).toBe(
+    'Currently working on AI infrastructure at',
+  )
+  expect(views.identity.hasContributions).toBe(false)
+  expect(views.homepage.contributions).toEqual([])
+  expect(views.resume.contributions).toEqual([])
+
+  const contribution = {
+    id: 'synthetic-pr',
+    title: 'Synthetic contribution',
+    summary: 'Example contribution summary.',
+    attribution: 'co-author' as const,
+    pullRequestUrl: 'https://github.com/example/fixture/pull/42',
+  }
+  const populated = selectPortfolio(
+    portfolioSchema.parse({ ...input, contributions: [contribution] }),
+    copy,
+  )
+  expect(populated.identity.hasContributions).toBe(true)
+  expect(populated.homepage.contributions).toEqual([contribution])
+  expect(populated.resume.contributions).toEqual([contribution])
+  expect(contributionAction(contribution.pullRequestUrl)).toBe('View PR #42')
+  const groups = paletteIndex(
+    populated.catalog.cards,
+    populated.identity.displayName,
+    'dark',
+    populated.identity.hasContributions,
+  )
+  expect(
+    searchPalette(groups, 'open source')[0]?.options[0]?.destination,
+  ).toEqual({
+    kind: 'link',
+    href: '/#open-source',
+  })
+  const copyWithContribution = layerCopySchema.parse([
+    layers[0],
+    {
+      ...layers[1],
+      destination: { kind: 'contribution', id: contribution.id },
+    },
+    layers[2],
+  ])
+  expect(selectLayers(copyWithContribution, populated)[1]).toMatchObject({
+    href: '/#open-source',
+    contribution,
   })
 })

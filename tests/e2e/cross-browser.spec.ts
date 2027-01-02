@@ -70,7 +70,7 @@ test('uses local progressive enhancements in a complete browser journey', async 
   await page.goto('/')
   await page.getByRole('button', { name: 'AI inference' }).click()
   await expect(
-    dialog.getByRole('link', { name: 'View LiteLLM contribution' }),
+    dialog.getByRole('link', { name: 'View my experience' }),
   ).toBeVisible()
   await dialog.getByRole('button', { name: 'Close', exact: true }).click()
   await page

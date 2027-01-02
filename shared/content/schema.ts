@@ -280,7 +280,7 @@ export const portfolioSchema = z
     education: z.array(educationSchema),
     certifications: z.array(certificationSchema),
     skills: z.array(skillGroupSchema),
-    contributions: z.array(contributionSchema),
+    contributions: z.array(contributionSchema).default(() => []),
     projects: projectManifestSchema,
   })
   .superRefine((portfolio, ctx) => {
@@ -362,6 +362,10 @@ export const layerCopySchema = z
       destination: z.discriminatedUnion('kind', [
         z.strictObject({ kind: z.literal('project'), slug }),
         z.strictObject({ kind: z.literal('contribution'), id: slug }),
+        z.strictObject({
+          kind: z.literal('section'),
+          id: z.literal('experience'),
+        }),
       ]),
     }),
   )

@@ -65,6 +65,37 @@ test.describe('prerendered page', () => {
     expect(html).toContain('Álvaro Rodríguez González')
     expect(html).not.toContain('Portfolio design system')
     expect(html).not.toContain('href="#"')
+    const introduction = page.locator('.hero-intro')
+    await expect(introduction).toHaveText(
+      'I build internal developer platforms, automate software delivery and operate scalable cloud and AI infrastructure. Currently working on AI infrastructure at Unicaja.',
+    )
+    await expect(introduction.locator('strong')).toHaveText('Unicaja')
+    const description =
+      'Álvaro Rodríguez González builds internal developer platforms, automates software delivery and works on cloud and AI infrastructure at Unicaja.'
+    for (const selector of [
+      'meta[name="description"]',
+      'meta[property="og:description"]',
+      'meta[name="twitter:description"]',
+    ])
+      await expect(page.locator(selector)).toHaveAttribute(
+        'content',
+        description,
+      )
+    expect(
+      JSON.parse(
+        (await page
+          .locator('script[type="application/ld+json"]')
+          .textContent())!,
+      ),
+    ).toMatchObject({
+      '@type': 'Person',
+      description,
+    })
+    await expect(
+      page.locator(
+        '#open-source, #open-source-heading, a[href="/#open-source"]',
+      ),
+    ).toHaveCount(0)
     await expect(
       page.getByRole('heading', {
         level: 1,
@@ -112,7 +143,6 @@ test.describe('prerendered page', () => {
     }
     await expect(page.getByRole('heading', { level: 2 })).toHaveText([
       'Featured projects',
-      'Open source · LiteLLM',
       'Experience',
       'Education & certifications',
       'About me',

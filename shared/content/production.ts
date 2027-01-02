@@ -45,7 +45,7 @@ export function selectPageMetadata({
   const origin = identity.siteUrl
   const { profile, currentEmployer } = homepage
   const { displayName } = profile
-  const description = `${displayName} is a platform engineer building Kubernetes platforms, automating software delivery and working on AI infrastructure at ${currentEmployer}.`
+  const description = `${displayName} builds internal developer platforms, automates software delivery and works on cloud and AI infrastructure at ${currentEmployer}.`
   const person = {
     '@type': 'Person',
     '@id': new URL('#person', origin).href,

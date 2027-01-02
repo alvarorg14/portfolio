@@ -1,6 +1,7 @@
 import type { GithubRepository } from './github.ts'
 import type {
   CaseStudy,
+  Contribution,
   HomepageCopy,
   LayerCopy,
   Portfolio,
@@ -85,6 +86,7 @@ export function selectPortfolio(portfolio: Portfolio, copy: HomepageCopy) {
     identity: {
       displayName: profile.displayName,
       siteUrl: profile.links.portfolio,
+      hasContributions: contributions.length > 0,
     },
     catalog: {
       cards,
@@ -166,9 +168,14 @@ export type ProjectDetail = ProjectPreview & {
   next: Pick<ProjectCard, 'path' | 'title'>
 }
 
+export type Layer = Omit<LayerCopy[number], 'destination'> & {
+  href: string
+  contribution?: Contribution
+}
+
 export function selectLayers(copy: LayerCopy, views: PortfolioViews) {
   return copy
-    .map(({ destination, ...layer }) => {
+    .map<Layer>(({ destination, ...layer }) => {
       if (destination.kind === 'project') {
         const project = views.previews.find(
           ({ slug }) => slug === destination.slug,
@@ -177,6 +184,8 @@ export function selectLayers(copy: LayerCopy, views: PortfolioViews) {
           throw new Error(`layers: unknown project ${destination.slug}`)
         return { ...layer, href: project.path }
       }
+      if (destination.kind === 'section')
+        return { ...layer, href: `/#${destination.id}` }
       const contribution = views.homepage.contributions.find(
         ({ id }) => id === destination.id,
       )
@@ -186,7 +195,5 @@ export function selectLayers(copy: LayerCopy, views: PortfolioViews) {
     })
     .toSorted((a, b) => a.marker.localeCompare(b.marker, 'en'))
 }
-
-export type Layer = ReturnType<typeof selectLayers>[number]
 
 export type LayerLabel = Pick<Layer, 'marker' | 'title'>
