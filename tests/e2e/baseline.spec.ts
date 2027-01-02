@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 const views = [
   ['home', '/'],
+  ['about', '/about/'],
   ['catalog', '/projects/'],
   ['case', '/projects/local-pvc-exporter/'],
   ['resume', '/resume/'],

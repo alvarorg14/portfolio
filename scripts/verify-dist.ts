@@ -20,6 +20,7 @@ import {
 } from './headers.ts'
 import { verifyPageMetadata } from './verify-metadata.ts'
 import {
+  aboutPath,
   educationCatalogPath,
   experienceCatalogPath,
 } from '../shared/content/paths.ts'
@@ -36,6 +37,7 @@ const {
   roleDetails,
   degreeDetails,
   resume,
+  about,
 } = content
 const backgroundRoutes = [
   experienceCatalogPath,
@@ -44,6 +46,24 @@ const backgroundRoutes = [
   ...degreeDetails.map(({ path }) => path),
 ]
 const expectedText = new Map<string, readonly string[]>([
+  [
+    aboutPath,
+    [
+      'About me',
+      about.profile.displayName,
+      about.profile.location,
+      about.lead,
+      about.origin.heading,
+      ...about.origin.paragraphs,
+      about.current.heading,
+      ...about.current.paragraphs,
+      about.lab.heading,
+      about.lab.intro,
+      ...about.lab.examples.flatMap(({ question, text }) => [question, text]),
+      about.closing.heading,
+      about.closing.text,
+    ],
+  ],
   [
     experienceCatalogPath,
     [
@@ -257,6 +277,8 @@ try {
       [path, 200, 'text/html; charset=utf-8', stableCache] as const,
       [`${path}_payload.json`, 200, 'application/json', stableCache] as const,
     ]),
+    [aboutPath, 200, 'text/html; charset=utf-8', stableCache],
+    [`${aboutPath}_payload.json`, 200, 'application/json', stableCache],
     ...certificationDetails.flatMap(({ path, badgePath, certificatePath }) => [
       [path, 200, 'text/html; charset=utf-8', stableCache] as const,
       [`${path}_payload.json`, 200, 'application/json', stableCache] as const,
@@ -282,6 +304,9 @@ try {
       'no-store',
     ],
     ...[
+      '/about/unknown/',
+      '/about/unicaja-platform-ai/',
+      '/about-me/',
       '/experience/constructor/',
       '/experience/devops-masters/',
       '/education/unicaja-platform-ai/',
@@ -373,6 +398,24 @@ try {
       }
       if (!expectedText.has(path))
         assert(raw.includes(identity.displayName), path)
+      if (path === aboutPath) {
+        assert.deepEqual(
+          await page
+            .locator('main article a')
+            .evaluateAll((anchors) =>
+              anchors.map((anchor) => anchor.getAttribute('href')),
+            ),
+          [
+            '/#about',
+            experienceCatalogPath,
+            about.current.path,
+            ...about.lab.examples.map(({ path }) => path),
+            about.profile.links.linkedin,
+            about.profile.links.github,
+            '/resume/',
+          ],
+        )
+      }
       const title = await page.title()
       assert(
         title.includes(identity.displayName) && !titles.has(title),

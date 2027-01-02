@@ -25,6 +25,7 @@ test('captures the homepage review images', async ({
       reducedMotion: 'reduce',
     })
     try {
+      await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'))
       await page.goto(new URL('/', testInfo.project.use.baseURL).href)
       await page.evaluate(async () => {
         await document.fonts.ready
@@ -51,6 +52,12 @@ test('captures the homepage review images', async ({
           scale: 'css',
           fullPage: true,
         })
+        await page.locator('#about').screenshot({
+          path: testInfo.outputPath(`about-${name}-${theme}.png`),
+          animations: 'disabled',
+          scale: 'css',
+        })
+        await page.evaluate(() => window.scrollTo(0, 0))
         if (name === 'desktop' && theme === 'dark') {
           await page.screenshot({
             path: testInfo.outputPath('desktop-dark-first-viewport.png'),

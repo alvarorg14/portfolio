@@ -16,6 +16,12 @@ Use `independentWork` to point from a role detail to an existing project slug, i
 
 Use a degree’s canonical `projectSlugs` to link a documented academic project. This relationship also generates the case-study backlink. The master’s references the shared AWS/Azure demonstration. The bachelor’s has its own mower project narrative and has no project slug. MowerCare is a separate application. The build rejects missing or duplicate details, unknown references and invalid dates. Adding a validated record updates the detail loader, navigation and sitemap. Review the compact homepage and the one-page PDF when adding records.
 
+## About page
+
+Edit the first-person story and sharing description in [about.json](../content/en/about.json). The two homepage paragraphs come from `profile.about` in the canonical manifest. The About page takes its name, location, portrait and contact links from the same profile.
+
+Update the current-work paragraphs and `current.roleId` together if the role changes. The build checks that the ID matches the profile’s open-ended role. Homelab examples link to repository-backed case studies from the full catalog, including projects outside the featured grid. Use each slug once. Titles and paths come from the manifest, while the story supplies the questions and answers. Keep independent work separate from employer examples and confirm first-person observations with the owner.
+
 ## Project manifest
 
 The launch schema requires six entries and exactly three distinct featured ranks. Featured projects appear in rank order, followed by the remaining entries in display order. To swap a featured project, move its rank to the new entry. Keep slugs, artwork keys, and display orders unique. Set the artwork key to the slug and supply `public/images/projects/<slug>.svg`. See [the design guide](design.md) for illustration dimensions and provenance.
@@ -58,7 +64,7 @@ Edit the four platform layer notes in [layers.json](../content/en/layers.json). 
 
 Project destinations use validated slugs. The AI layer resolves a role ID and the base layer opens the experience catalog. A contribution destination is valid only when it references a published record. The dialog moves focus to the selected local destination.
 
-Project previews are a small projection of the validated project cards and source links. Quick Access indexes catalog technologies, role titles and employers, degree titles and institutions, and earned credentials. The terminal reads project cards and the résumé view for roles, degrees, skills and earned credentials. Project, role and degree narratives stay in their own lazy modules. Internal résumé links use local paths on screen and canonical public URLs in the printed document.
+Project previews are a small projection of the validated project cards and source links. Quick Access indexes catalog technologies, role titles and employers, degree titles and institutions, and earned credentials. Its About me action uses short search aliases. The terminal reads project cards and the résumé view for roles, degrees, skills and earned credentials. Both `whoami` and `about` show the same short profile and story link. Long-form About, project, role and degree copy stays in route-specific modules. Internal résumé links use local paths on screen and canonical public URLs in the printed document.
 
 ## Certifications and Kubestronaut
 

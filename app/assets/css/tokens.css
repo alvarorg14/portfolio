@@ -42,6 +42,7 @@
   --portfolio-card-radius: 0.875rem;
   --portfolio-card-gap: 1.375rem;
   --portfolio-reading-width: 70ch;
+  --portfolio-about-portrait: 7rem;
   --portfolio-print-text: #142031;
   --portfolio-print-muted: #253044;
   --portfolio-print-link: #1b469b;
@@ -128,6 +129,7 @@
     --portfolio-section-space: 2.375rem;
     --portfolio-header-height: 4.125rem;
     --portfolio-display-size: clamp(2rem, 10.05vw, 3.8rem);
+    --portfolio-about-portrait: 4.75rem;
   }
 }
 

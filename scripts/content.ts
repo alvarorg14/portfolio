@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import {
+  aboutPath,
   contributionAnchors,
   certificationCatalogPath,
   educationCatalogPath,
@@ -26,6 +27,7 @@ import {
   backgroundSchema,
   selectBackground,
 } from '../shared/content/background.ts'
+import { aboutSchema, selectAbout } from '../shared/content/about.ts'
 import { utcDay } from '../shared/content/certifications.ts'
 import {
   certificationTargets,
@@ -43,6 +45,10 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
   const locale = join(directory, 'content/en')
   const read = (file: string) => readFileSync(join(locale, file), 'utf8')
   const portfolio = portfolioSchema.parse(JSON.parse(read('portfolio.json')))
+  const about = selectAbout(
+    aboutSchema.parse(JSON.parse(read('about.json'))),
+    portfolio,
+  )
   const copy = homepageCopySchema.parse(JSON.parse(read('homepage.json')))
   const snapshot = readSnapshot(directory, portfolio)
   const views = selectPortfolio(portfolio, copy)
@@ -97,6 +103,7 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
     ],
     ...portfolio.certifications.map(certificationTargets),
     ...[
+      aboutPath,
       experienceCatalogPath,
       educationCatalogPath,
       ...roleDetails.map(({ path }) => path),
@@ -192,5 +199,5 @@ export function loadContent(directory = root, buildDate = utcDay(new Date())) {
     layerCopySchema.parse(JSON.parse(read('layers.json'))),
     views,
   )
-  return { ...views, ...background, details, layers, journey, routes }
+  return { ...views, ...background, about, details, layers, journey, routes }
 }

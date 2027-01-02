@@ -7,6 +7,7 @@ import {
   socialImage,
 } from '../shared/content/production.ts'
 import {
+  aboutPath,
   certificationCatalogPath,
   educationCatalogPath,
   experienceCatalogPath,
@@ -39,6 +40,7 @@ export function verifyPageMetadata(
   assert(description?.trim())
   const title = textContent(one('title'))
   if (
+    path === aboutPath ||
     [
       certificationCatalogPath,
       educationCatalogPath,

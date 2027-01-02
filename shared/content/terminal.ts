@@ -1,11 +1,12 @@
 import { normalizeSearch } from './catalog.ts'
 import { displayDate, displayPeriod } from './editorial-date.ts'
-import { journeyPath } from './paths.ts'
+import { aboutPath, journeyPath } from './paths.ts'
 import type { ProjectCard, Resume } from './views.ts'
 
 const simple = [
   'help',
   'whoami',
+  'about',
   'contact',
   'experience',
   'education',
@@ -100,7 +101,7 @@ const projectList = (cards: readonly ProjectCard[]) =>
   )
 
 const help = [
-  'help · whoami · contact · experience · education · skills · certifications · projects',
+  'help · whoami (about) · contact · experience · education · skills · certifications · projects',
   'kubectl get projects · kubectl get experience · kubectl get education · kubectl get certifications',
   'projects --filter kubernetes · projects --filter spring boot',
   'kubectl describe project <slug> · kubectl get skills -o yaml',
@@ -122,6 +123,7 @@ export function terminalOutput(
     case 'help':
       return [list(help.map((text) => ({ text })))]
     case 'whoami':
+    case 'about':
       return [
         paragraph(
           `${resume.profile.displayName} · ${resume.profile.headline.join(' · ')} · ${resume.profile.location}`,
@@ -129,6 +131,9 @@ export function terminalOutput(
         paragraph(
           `${resume.introduction} ${resume.currentRoleIntro} ${resume.currentEmployer}.`,
         ),
+        list([
+          { text: '', link: { label: 'Read my full story', href: aboutPath } },
+        ]),
       ]
     case 'contact':
       return [

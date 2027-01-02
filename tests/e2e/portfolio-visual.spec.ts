@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import background from '../unit/fixtures/background-routes.json' with { type: 'json' }
 
 const reviewPages = [
+  { path: '/about/', name: 'about' },
   { path: '/projects/', name: 'catalog' },
   { path: '/projects/multicloud-gitops/', name: 'case-study' },
   { path: '/resume/', name: 'resume' },
@@ -23,7 +24,7 @@ async function finishLayout(page: Page) {
   })
 }
 
-test('captures the catalog, case study, résumé and empty-state review images', async ({
+test('captures the About page, catalogs, details, résumé and empty state', async ({
   browser,
   isMobile,
 }, testInfo) => {
@@ -41,6 +42,7 @@ test('captures the catalog, case study, résumé and empty-state review images',
       reducedMotion: 'reduce',
     })
     try {
+      await page.clock.setFixedTime(new Date('2027-01-02T12:00:00Z'))
       for (const { path, name } of reviewPages) {
         await page.goto(new URL(path, testInfo.project.use.baseURL).href)
         for (const theme of ['dark', 'light'] as const) {

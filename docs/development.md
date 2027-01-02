@@ -29,7 +29,7 @@ If ESLint cannot find `.nuxt/eslint.config.mjs`, run `pnpm exec nuxt prepare`. I
 
 ## CI review artifacts
 
-The CI job installs all three Playwright engines and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The content artifact includes the generated résumé PDF, the career and education indexes, and all six new detail pages in both themes and viewports. The interactions artifact includes screenshots and axe-core reports for the new open states. Failure reports and available screenshots are retained for seven days.
+The CI job installs all three Playwright engines and Poppler before generating, then verifies and tests the same output. On successful pull-request runs it uploads `homepage-review`, `portfolio-content-review` and `portfolio-interactions-review` for seven days. The homepage artifact includes the updated About section. The content artifact includes the About page, résumé PDF, career and education indexes and their six detail pages. The interactions artifact includes screenshots and axe-core reports for open dialogs. Failure reports and available screenshots are retained for seven days.
 
 To reproduce the captures after generating, run:
 
@@ -44,13 +44,15 @@ Find the PNGs in `test-results/homepage-visual-*` and `test-results/portfolio-vi
 
 Open Quick access from any route with **Ctrl+K** or **⌘K** when focus is outside editable controls. Use the arrow keys to select a result, Enter to activate it, and Escape to dismiss. The palette and terminal share one dialog. Project and résumé previews preserve ordinary links, including modified clicks and open-in-new-tab. In a script-free browser, All projects goes straight to the catalog and the native mobile disclosure stays available.
 
+Search for **About**, **Bio**, **Biography**, or **My story** to open the About page. The homepage’s **Read my full story** link and the article’s back link work with scripts disabled. The browser suite covers both navigation paths, the case-study links, and heading focus on ordinary activation after hydration.
+
 The site stores explicit theme choices under `portfolio.theme`. Clear that key to verify the default dark visit. The head script applies the saved value before hydration, and a blocked read or write still allows theme changes for the current site session.
 
 The terminal accepts the following local commands. Spaces and letter case are flexible. Up and Down recall input on the current page, Enter or Run submits it, `clear` resets the transcript, and `exit` returns focus to the opener. No commands or transcripts are persisted or sent over the network. The browser only navigates to a result after the visitor chooses its link.
 
 | Command                                                                                                 | Output                                                                            |
 | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `help`, `whoami`, `contact`                                                                             | Usage, public profile and public contact links                                    |
+| `help`, `whoami`, `about`, `contact`                                                                    | Usage, public profile with a story link, and public contact links                 |
 | `experience`, `education`, `skills`, `certifications`                                                   | Linked roles and degrees, grouped skills and links to credentials and the journey |
 | `projects`, `projects --filter <technology>`                                                            | All projects or matches for a complete technology tag, including multiword tags   |
 | `kubectl get projects`, `kubectl get experience`, `kubectl get education`, `kubectl get certifications` | Aliases for the corresponding lists                                               |

@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib'
 import { chromium } from '@playwright/test'
 import { artifactDirectory, distributionFiles } from './distribution.ts'
 import { loadContent } from './content.ts'
-import { certificationCatalogPath } from '../shared/content/paths.ts'
+import { aboutPath, certificationCatalogPath } from '../shared/content/paths.ts'
 import { output, serveOutput } from './static-server.ts'
 
 const command = promisify(execFile)
@@ -35,6 +35,7 @@ const routes = [
   ...(baseline
     ? []
     : [
+        aboutPath,
         certificationCatalogPath,
         ...content.certificationDetails.slice(0, 1).map(({ path }) => path),
         ...content.roleDetails.slice(0, 1).map(({ path }) => path),
@@ -144,6 +145,16 @@ try {
         }),
     )
     const deferredChunks = new Set<string>()
+    const aboutMarker = content.about.origin.paragraphs[0]!.slice(0, 42)
+    if (!baseline) {
+      for (const filename of ['index.html', '_payload.json']) {
+        const source = await readFile(join(directory, filename), 'utf8')
+        assert(
+          !source.includes(aboutMarker),
+          `About prose leaked into ${filename}.`,
+        )
+      }
+    }
     const markers = [
       'terminal-command',
       ...content.details.map(({ article }) => {
@@ -156,6 +167,7 @@ try {
       ...(baseline
         ? []
         : [
+            aboutMarker,
             ...content.roleDetails.map(({ example }) =>
               example.paragraphs[0]!.slice(0, 42),
             ),
@@ -321,7 +333,7 @@ try {
     ...(baseline
       ? []
       : [
-          `Change from Phase 1I (167.3 KiB JS, 293.3 KiB transfer): ${(transfers.reportedJs / 1024 - 167.3).toFixed(1)} KiB JS, ${(transfers.reportedTransfer / 1024 - 293.3).toFixed(1)} KiB transfer.`,
+          `Change from Phase 1J (169.1 KiB JS, 295.8 KiB transfer): ${(transfers.reportedJs / 1024 - 169.1).toFixed(1)} KiB JS, ${(transfers.reportedTransfer / 1024 - 295.8).toFixed(1)} KiB transfer.`,
           '',
         ]),
     summary.settings,

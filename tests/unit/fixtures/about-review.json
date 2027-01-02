@@ -1,0 +1,90 @@
+{
+  "baseline": "d5c6a807ce85990230c5570bf0e68c5b200e12ca",
+  "baselinePageCount": 19,
+  "expectedPageCount": 20,
+  "path": "/about/",
+  "canonical": "https://alvarorg.com/about/",
+  "title": "About me — Álvaro Rodríguez González",
+  "h1": "About me",
+  "header": {
+    "home": "#about",
+    "elsewhere": "/about/"
+  },
+  "home": {
+    "keep": ["/#about", "/#about-heading", "/#contact"],
+    "cta": {
+      "label": "Read my full story",
+      "href": "/about/"
+    }
+  },
+  "articleLinks": [
+    {
+      "label": "Back to homepage",
+      "href": "/#about"
+    },
+    {
+      "label": "View professional experience",
+      "href": "/experience/"
+    },
+    {
+      "label": "My work at Unicaja",
+      "href": "/experience/unicaja-platform-ai/"
+    },
+    {
+      "label": "Local PVC Exporter",
+      "href": "/projects/local-pvc-exporter/"
+    },
+    {
+      "label": "KubeWattch",
+      "href": "/projects/kubewattch/"
+    },
+    {
+      "label": "Connect on LinkedIn",
+      "href": "https://www.linkedin.com/in/alvarorg14/"
+    },
+    {
+      "label": "GitHub",
+      "href": "https://github.com/alvarorg14"
+    },
+    {
+      "label": "View résumé",
+      "href": "/resume/"
+    }
+  ],
+  "palette": [
+    {
+      "query": "about",
+      "label": "About me",
+      "href": "/about/"
+    },
+    {
+      "query": "bio",
+      "label": "About me",
+      "href": "/about/"
+    },
+    {
+      "query": "contact",
+      "label": "Contact",
+      "href": "/#contact"
+    },
+    {
+      "query": "alvaro",
+      "label": "Home",
+      "href": "/#home"
+    }
+  ],
+  "terminal": {
+    "commands": ["whoami", "about"],
+    "label": "Read my full story",
+    "href": "/about/"
+  },
+  "negativePaths": [
+    "/about/unknown/",
+    "/about/unicaja-platform-ai/",
+    "/about-me/"
+  ],
+  "unchangedPdf": {
+    "pages": 1,
+    "annotations": 14
+  }
+}

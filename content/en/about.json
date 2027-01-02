@@ -1,0 +1,40 @@
+{
+  "description": "How I moved from building search APIs to platform engineering and AI infrastructure, and what I work on in my homelab.",
+  "lead": "I’m Álvaro, a platform engineer. When I design tools for developers, I often picture myself a few years ago, looking at a green build and wondering whether my change was actually running.",
+  "origin": {
+    "heading": "The part after the pull request",
+    "paragraphs": [
+      "I started out writing search APIs for online shops. I could follow a request through a Java service and into a search index. Following my own code from a merged pull request to a running service was a different exercise.",
+      "At Empathy.co, I led the migration from Jenkins to GitHub Actions. Moving our pipelines meant taking a fresh look at decisions we’d made over time. Which checks did we trust? How could someone tell what was running? What would they do if a release went wrong?",
+      "When I joined the platform team, I’d already spent years using the tools I was now helping to build. I knew which parts of the process I wanted to make easier."
+    ]
+  },
+  "current": {
+    "roleId": "unicaja-platform-ai",
+    "heading": "What makes a platform useful to me",
+    "paragraphs": [
+      "I imagine a developer coming back to a service they haven’t touched in months. Can they make a small change, see it roll out and find out why it failed without having to ask who built the pipeline? That’s the test I keep coming back to.",
+      "These days I work on cloud infrastructure for serving language models. I find the pause before a model starts answering particularly interesting. From the outside, it’s just a wait. For the team running the service, it matters whether a request is still at the gateway, waiting in a queue or already being processed by the model."
+    ]
+  },
+  "lab": {
+    "heading": "What I build at home",
+    "intro": "My homelab gives me room to follow a question just because it bothers me. Two of my favorite ones came from numbers that looked perfectly reasonable until I tried to use them.",
+    "examples": [
+      {
+        "slug": "local-pvc-exporter",
+        "question": "Which volume is filling the disk?",
+        "text": "Two volumes can report the same free space because they share a disk. I built an exporter that measures each directory separately, so I can tell which one is growing."
+      },
+      {
+        "slug": "kubewattch",
+        "question": "Did I use less electricity, or did I miss some readings?",
+        "text": "A gap in the readings from a smart plug can make a day look cheaper than it was. In this early version, the report shows both the estimated cost and how much of the period the readings cover."
+      }
+    ]
+  },
+  "closing": {
+    "heading": "Get in touch",
+    "text": "If you’re building a developer platform, running models or trying to make sense of a metric in your own homelab, I’d love to hear what you’re working on."
+  }
+}

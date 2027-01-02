@@ -6,6 +6,7 @@ import type {
   ProjectCard,
 } from './views.ts'
 import {
+  aboutPath,
   certificationCatalogPath,
   educationCatalogPath,
   experienceCatalogPath,
@@ -38,7 +39,6 @@ const contributionSection = ['open-source', 'Open source'] as const
 const sections: readonly (readonly [string, string])[] = [
   ['home', 'Home'],
   ['projects', 'Featured projects'],
-  ['about', 'About'],
   ['contact', 'Contact'],
 ] as const
 
@@ -79,6 +79,12 @@ export function paletteIndex(
           id: 'education',
           label: 'Education',
           destination: { kind: 'link', href: educationCatalogPath },
+        },
+        {
+          id: 'about',
+          label: 'About me',
+          aliases: ['About', 'Bio', 'Biography', 'My story'],
+          destination: { kind: 'link', href: aboutPath },
         },
         {
           id: 'terminal',
