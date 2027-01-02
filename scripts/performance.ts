@@ -206,7 +206,7 @@ try {
       tbtMs: number
       cls: number
     }[] = []
-    const group = url === '/' ? 'home' : 'local-pvc-exporter'
+    const group = url === '/' ? 'home' : url.slice(1, -1).replaceAll('/', '-')
     for (let run = 1; run <= 3; run++) {
       const filename = join(reports, `${group}-${run}`)
       const profile = await mkdtemp(join(profiles, 'audit-'))
