@@ -4,12 +4,12 @@
   "roles": [
     {
       "id": "unicaja-platform-ai",
-      "summary": "I work on the infrastructure that serves language models, from GPU workloads to the gateways that receive application requests.",
-      "overview": "My focus is the reliability of AI workloads on Google Kubernetes Engine. A request passes through several parts of the platform before the application receives its first token. I work on the serving infrastructure and the observability that helps us understand that journey.",
+      "summary": "I build an internal developer platform for AI agents and services and work on reliable GPU-backed model serving on Google Kubernetes Engine.",
+      "overview": "I’m building an internal developer platform that helps developers ship code for AI agents and services. Those workloads use the language models I serve on GPUs with vLLM and make available through LiteLLM. I deploy both tools and use observability to keep AI workloads reliable on Google Kubernetes Engine (GKE).",
       "work": [
-        "Operate GPU-backed workloads on Kubernetes and support the services that run inference.",
-        "Work on AI gateways that connect applications to language models.",
-        "Use serving and infrastructure metrics to investigate latency and reliability."
+        "Build deployment workflows that help developers ship AI agents and services through the internal developer platform.",
+        "Deploy vLLM for GPU-backed inference and LiteLLM as the gateway that connects applications to models.",
+        "Use model serving and infrastructure metrics to investigate latency and reliability on GKE."
       ],
       "example": {
         "heading": "Where did the request spend its time?",

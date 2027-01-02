@@ -32,14 +32,20 @@
   "experience": [
     {
       "id": "unicaja-platform-ai",
-      "title": "Software Engineer, Platform & AI Infrastructure",
+      "title": "Platform Engineer & AI Infrastructure",
       "start": "2026-10",
       "end": null,
       "highlights": [
-        "Work on GPU infrastructure, LLM serving, AI gateways and observability for AI workloads on Google Kubernetes Engine.",
-        "Focus on reliability for model serving and the workloads it supports."
+        "Build an internal developer platform that helps developers ship AI agents and services.",
+        "Deploy and operate GPU-backed model serving with vLLM and LiteLLM, with a focus on reliability on Google Kubernetes Engine."
       ],
-      "technologies": ["Kubernetes", "Google Cloud", "GPU-backed inference"],
+      "technologies": [
+        "Kubernetes",
+        "Google Cloud",
+        "GPU-backed inference",
+        "vLLM",
+        "LiteLLM"
+      ],
       "employerId": "unicaja"
     },
     {

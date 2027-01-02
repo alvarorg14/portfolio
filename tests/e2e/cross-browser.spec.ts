@@ -81,7 +81,7 @@ test('uses local progressive enhancements in a complete browser journey', async 
   ).toBeVisible()
   await dialog.getByRole('link', { name: 'Explore my work at Unicaja' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Software Engineer, Platform & AI Infrastructure',
+    'Platform Engineer & AI Infrastructure',
   )
   await page.getByRole('link', { name: 'All experience' }).click()
   await expect(page).toHaveURL('/experience/')

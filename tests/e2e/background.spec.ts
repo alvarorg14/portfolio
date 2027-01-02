@@ -146,7 +146,7 @@ test('focuses catalog, role, degree and section destinations through history and
   await expect(page.getByText('Current role', { exact: true })).toHaveCount(1)
 
   const currentRole = page.getByRole('link', {
-    name: 'Software Engineer, Platform & AI Infrastructure',
+    name: 'Platform Engineer & AI Infrastructure',
     exact: true,
   })
   if (!isMobile) {
@@ -168,9 +168,7 @@ test('focuses catalog, role, degree and section destinations through history and
     '2026',
   )
   await page.goBack()
-  await expect(heading).toHaveText(
-    'Software Engineer, Platform & AI Infrastructure',
-  )
+  await expect(heading).toHaveText('Platform Engineer & AI Infrastructure')
   await page.goForward()
   await expect(heading).toHaveText('Platform Engineer')
   expect((await page.reload())?.status()).toBe(200)
@@ -297,7 +295,7 @@ test('shows a focus ring and keeps the timeline readable in forced colors', asyn
   await back.focus()
   await page.keyboard.press('Tab')
   const role = page.getByRole('link', {
-    name: 'Software Engineer, Platform & AI Infrastructure',
+    name: 'Platform Engineer & AI Infrastructure',
   })
   await expect(role).toBeFocused()
   await expect(role).toHaveCSS('outline-style', 'solid')
