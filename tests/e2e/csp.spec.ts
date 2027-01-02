@@ -50,7 +50,7 @@ test('records policy violations across navigation, lazy interfaces and print', a
   const dialog = page.getByRole('dialog')
   for (const [trigger, ready] of [
     [
-      page.getByRole('button', { name: 'AI inference' }),
+      page.getByRole('button', { name: 'L2 AI Infrastructure' }),
       dialog.getByRole('link', { name: 'View my experience' }),
     ],
     [

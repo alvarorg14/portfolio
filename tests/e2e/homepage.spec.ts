@@ -19,7 +19,7 @@ const projects = [
 ] as const
 
 const diagramName =
-  'Kubernetes, AI inference and compute, shown as three layers of a platform.'
+  'Four blue isometric server plates stacked from developer tools to physical and cloud hardware.'
 
 async function expectNoOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -105,7 +105,30 @@ test.describe('prerendered page', () => {
     await expect(
       page.getByRole('button', { name: /theme|quick access|open terminal/i }),
     ).toHaveCount(0)
-    await expect(page.locator('.platform-stack button')).toHaveCount(0)
+    const stack = page.locator('.platform-stack')
+    await expect(stack.getByRole('button')).toHaveCount(0)
+    await expect(stack.locator('.stack-callout')).toHaveText([
+      'L3 Developer Platform',
+      'L2 AI Infrastructure',
+      'L1 Infrastructure',
+      'L0 Cloud & Bare Metal',
+    ])
+    await expect(stack.locator('.stack-preview, .stack-hit-areas')).toHaveCount(
+      0,
+    )
+    const stackImage = stack.getByRole('img', { name: diagramName })
+    await expect(stackImage).toHaveAttribute('width', '660')
+    await expect(stackImage).toHaveAttribute('height', '540')
+    await expect(stackImage).toHaveAttribute('fetchpriority', 'high')
+    for (const selector of [
+      'meta[property="og:image:alt"]',
+      'meta[name="twitter:image:alt"]',
+    ]) {
+      await expect(page.locator(selector)).toHaveAttribute(
+        'content',
+        'Álvaro Rodríguez González, Platform Engineer, DevOps & AI, beside a four-layer platform illustration.',
+      )
+    }
     await expect(
       page.getByRole('link', { name: 'All projects' }),
     ).toHaveAttribute('href', '/projects/')
@@ -226,12 +249,42 @@ test('loads locally hosted assets and hydrates without errors', async ({
   expect(errors).toEqual([])
 })
 
-test('persists the selected theme across reloads', async ({
+test('reserves the same stack and hero space before and after hydration', async ({
   page,
-  isMobile,
 }) => {
+  const { promise: scriptsReady, resolve: loadScripts } =
+    Promise.withResolvers<boolean>()
+  await page.route('**/_nuxt/*.js', async (route) => {
+    await scriptsReady
+    await route.continue()
+  })
+  const stack = page.locator('.platform-stack')
+  const bounds = () =>
+    Promise.all([
+      stack.boundingBox(),
+      stack.locator('img').boundingBox(),
+      page.getByRole('heading', { name: 'Featured projects' }).boundingBox(),
+    ])
+  try {
+    await page.goto('/', { waitUntil: 'commit' })
+    await expect(stack.locator('span.stack-callout')).toHaveCount(4)
+    await expect(stack.locator('.stack-callout').first()).toHaveCSS(
+      'min-height',
+      '44px',
+    )
+    await page.evaluate(() => document.fonts.ready)
+    const before = await bounds()
+    loadScripts(true)
+    await expect(stack.getByRole('button')).toHaveCount(4)
+    expect(await bounds()).toEqual(before)
+  } finally {
+    loadScripts(true)
+  }
+})
+
+test('persists the selected theme across reloads', async ({ page }) => {
   await page.goto('/')
-  const labels = page.locator(isMobile ? '.stack-labels' : '.stack-callout')
+  const labels = page.locator('.stack-callout')
   await expect(labels.first()).toHaveCSS('color', 'rgb(244, 246, 251)')
   await page.getByRole('button', { name: 'Switch to light theme' }).click()
   await expectTheme(page, 'light')

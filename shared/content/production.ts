@@ -4,7 +4,7 @@ export const socialImage = {
   path: '/images/social.png',
   width: 1200,
   height: 630,
-  alt: 'Álvaro Rodríguez González, Platform Engineer, DevOps & AI, beside a three-layer platform illustration.',
+  alt: 'Álvaro Rodríguez González, Platform Engineer, DevOps & AI, beside a four-layer platform illustration.',
 }
 
 export const errorContent = {

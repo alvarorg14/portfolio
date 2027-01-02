@@ -105,83 +105,122 @@ test('measures incomplete contrast cases at their worst token backgrounds', asyn
       return { group, minimum, ...worst }
     })
 
-    const labels = await page
-      .locator('.stack-callout:visible > span')
-      .evaluateAll((buttons) =>
-        buttons.map((button) => {
+    const art = []
+    const stack = page.locator('.platform-stack')
+    const buttons = stack.getByRole('button')
+    for (const index of [-1, 0, 1, 2, 3]) {
+      if (index === 0)
+        await page.getByRole('link', { name: 'LinkedIn' }).first().focus()
+      if (index >= 0) {
+        await page.keyboard.press('Tab')
+        await expect(buttons.nth(index)).toBeFocused()
+        await expect(buttons.nth(index)).toHaveCSS('outline-style', 'solid')
+      }
+      const spans = stack.locator('.stack-level:visible, .stack-title:visible')
+      await expect(spans).toHaveCount(8)
+      const textElements = stack.locator(
+        '.stack-level:visible, .stack-title:visible, .stack-preview:visible',
+      )
+      const labels = await textElements.evaluateAll((elements) =>
+        elements.map((element) => {
           const text = document.createRange()
-          text.selectNodeContents(button)
-          const box = text.getBoundingClientRect()
-          const style = (button as HTMLElement).style
-          style.color = 'transparent'
-          style.textShadow = 'none'
+          text.selectNodeContents(element)
           return {
-            label: button.textContent?.trim(),
-            x: box.x,
-            y: box.y,
-            width: box.width,
-            height: box.height,
+            label: element.textContent?.trim(),
+            foreground: getComputedStyle(element)
+              .color.match(/\d+/g)!
+              .slice(0, 3)
+              .map(Number),
+            areas: [...text.getClientRects()].map(
+              ({ x, y, width, height }) => ({
+                x: x + scrollX,
+                y: y + scrollY,
+                width,
+                height,
+              }),
+            ),
           }
         }),
       )
-    const screenshot = await page.screenshot({
-      scale: 'css',
-      fullPage: true,
-      animations: 'disabled',
-    })
-    const backgrounds = await page.evaluate(
-      async ({ image, labels }) => {
-        const blob = new Blob(
-          [
-            Uint8Array.from(atob(image), (character) =>
-              character.charCodeAt(0),
-            ),
-          ],
-          { type: 'image/png' },
+      if (index >= 0 && (page.viewportSize()?.width ?? 0) > 1080) {
+        expect(labels).toHaveLength(9)
+      }
+      const screenshot = await textElements
+        .evaluateAll((elements) => {
+          for (const element of elements as HTMLElement[]) {
+            element.style.color = 'transparent'
+            element.style.textShadow = 'none'
+            element.style.textDecorationColor = 'transparent'
+          }
+        })
+        .then(() =>
+          page.screenshot({
+            scale: 'css',
+            fullPage: true,
+            animations: 'disabled',
+          }),
         )
-        const bitmap = await createImageBitmap(blob)
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-        const context = canvas.getContext('2d')!
-        context.drawImage(bitmap, 0, 0)
-        return labels.map(({ label, x, y, width, height }) => ({
-          label,
-          pixels: Array.from(
-            context.getImageData(
-              Math.floor(x),
-              Math.floor(y),
-              Math.ceil(width),
-              Math.ceil(height),
-            ).data,
-          ),
-        }))
-      },
-      { image: screenshot.toString('base64'), labels },
-    )
-    expect(backgrounds).toHaveLength(3)
-    const art = backgrounds.map(({ label, pixels }) => {
-      let worst = {
-        ratio: Number.POSITIVE_INFINITY,
-        background: [0, 0, 0] as RGB,
-      }
-      for (let index = 0; index < pixels.length; index += 4) {
-        const background = pixels.slice(index, index + 3) as RGB
-        const ratio = contrast(rgb(colors.text!), background)
-        if (ratio < worst.ratio) worst = { ratio, background }
-      }
-      expect
-        .soft(worst.ratio, `${label} artwork (${theme})`)
-        .toBeGreaterThanOrEqual(4.5)
-      return { label, foreground: colors.text, ...worst }
-    })
-    await page
-      .locator('.stack-callout:visible > span')
-      .evaluateAll((buttons) => {
-        for (const button of buttons) {
-          const style = (button as HTMLElement).style
-          style.removeProperty('color')
-          style.removeProperty('text-shadow')
+        .finally(() =>
+          textElements.evaluateAll((elements) => {
+            for (const element of elements as HTMLElement[]) {
+              element.style.removeProperty('color')
+              element.style.removeProperty('text-shadow')
+              element.style.removeProperty('text-decoration-color')
+            }
+          }),
+        )
+      const backgrounds = await page.evaluate(
+        async ({ image, labels }) => {
+          const blob = new Blob(
+            [
+              Uint8Array.from(atob(image), (character) =>
+                character.charCodeAt(0),
+              ),
+            ],
+            { type: 'image/png' },
+          )
+          const bitmap = await createImageBitmap(blob)
+          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+          const context = canvas.getContext('2d')!
+          context.drawImage(bitmap, 0, 0)
+          return labels.map(({ label, foreground, areas }) => ({
+            label,
+            foreground,
+            pixels: areas.flatMap(({ x, y, width, height }) =>
+              Array.from(
+                context.getImageData(
+                  Math.floor(x),
+                  Math.floor(y),
+                  Math.ceil(width),
+                  Math.ceil(height),
+                ).data,
+              ),
+            ),
+          }))
+        },
+        { image: screenshot.toString('base64'), labels },
+      )
+      for (const { label, foreground, pixels } of backgrounds) {
+        expect(pixels.length).toBeGreaterThan(0)
+        let worst = {
+          ratio: Number.POSITIVE_INFINITY,
+          background: [0, 0, 0] as RGB,
         }
-      })
+        for (let index = 0; index < pixels.length; index += 4) {
+          const background = pixels.slice(index, index + 3) as RGB
+          const ratio = contrast(foreground as RGB, background)
+          if (ratio < worst.ratio) worst = { ratio, background }
+        }
+        expect
+          .soft(
+            worst.ratio,
+            `${label} artwork (${theme}, focused index=${index})`,
+          )
+          .toBeGreaterThanOrEqual(4.5)
+        art.push({ label, foreground, focusedIndex: index, ...worst })
+      }
+    }
+    await buttons.last().blur()
     evidence.push({ theme, viewport: page.viewportSize(), measured, art })
   }
   await writeFile(

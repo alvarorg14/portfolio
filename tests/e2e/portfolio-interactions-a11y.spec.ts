@@ -8,10 +8,15 @@ test('scans all open dialog states in both themes against WCAG AA rules', async 
   await page.goto('/')
   const dialog = page.getByRole('dialog')
   const states = [
-    {
-      trigger: page.getByRole('button', { name: 'AI inference' }),
-      ready: dialog.getByRole('link', { name: 'View my experience' }),
-    },
+    ...[
+      'L3 Developer Platform',
+      'L2 AI Infrastructure',
+      'L1 Infrastructure & Observability',
+      'L0 Cloud & Bare Metal',
+    ].map((name) => ({
+      trigger: page.getByRole('button', { name }),
+      ready: dialog.getByRole('list', { name: 'Technologies' }),
+    })),
     {
       trigger: page.getByRole('link', {
         name: 'Local PVC Exporter',

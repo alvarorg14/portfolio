@@ -33,8 +33,11 @@ test('contains focus for each dialog and restores the trigger and page position'
   await openHome(page)
   const cases = [
     {
-      trigger: page.getByRole('button', { name: 'Kubernetes', exact: true }),
-      label: 'Kubernetes',
+      trigger: page.getByRole('button', {
+        name: 'L3 Developer Platform',
+        exact: true,
+      }),
+      label: 'L3 Developer Platform',
       action: 'Explore Multicloud GitOps',
     },
     {
@@ -196,98 +199,6 @@ test('allows immediate dismissal and recovery when a lazy import is slow or fail
   await openHome(page)
   await terminal(page).click()
   await expect(command(page)).toBeFocused()
-})
-
-test('opens exactly three layer controls and follows their destinations', async ({
-  page,
-  context,
-  isMobile,
-}) => {
-  await openHome(page)
-  const stack = page.locator('.platform-stack')
-  await expect(stack.getByRole('button')).toHaveText([
-    'Kubernetes',
-    'AI inference',
-    'Compute',
-  ])
-  const cases = [
-    [
-      'Kubernetes',
-      'Explore Multicloud GitOps',
-      '/projects/multicloud-gitops/',
-      'desired state',
-    ],
-    ['AI inference', 'View my experience', '/#experience', 'first token'],
-    [
-      'Compute',
-      'Explore Local PVC Exporter',
-      '/projects/local-pvc-exporter/',
-      'disk pressure',
-    ],
-  ] as const
-  for (const [index, [name, action, href, copy]] of cases.entries()) {
-    const button = stack.getByRole('button', { name })
-    await button.focus()
-    if (!isMobile)
-      await expect(stack).toHaveAttribute('data-active', `l${index}`)
-    await button.press(index === 0 ? 'Space' : 'Enter')
-    await expect(dialog(page)).toHaveAccessibleName(name)
-    await expect(dialog(page)).toContainText(copy)
-    const evidence = dialog(page).getByRole('link', { name: action })
-    await expect(evidence).toHaveAttribute('href', href)
-    if (index === 1) {
-      await expect(
-        dialog(page)
-          .getByRole('list', { name: 'Technologies' })
-          .getByRole('listitem'),
-      ).toHaveText(['LiteLLM', 'vLLM', 'GPUs'])
-      await expect(dialog(page).getByRole('link')).toHaveCount(1)
-      await expect(dialog(page)).not.toContainText('I co-authored')
-      await page.keyboard.press('Escape')
-      await expect(button).toBeFocused()
-      await button.press('Enter')
-      if (!isMobile) {
-        const [newTab] = await Promise.all([
-          context.waitForEvent('page'),
-          evidence.click({ modifiers: ['ControlOrMeta'] }),
-        ])
-        await expect(newTab).toHaveURL(/#experience$/)
-        await expect(dialog(page)).toBeVisible()
-        await expect(page).toHaveURL('/')
-        await newTab.close()
-      }
-      if (isMobile) await evidence.tap()
-      else await evidence.press('Enter')
-    } else await evidence.click()
-    await expect(page).toHaveURL(new RegExp(`${href}$`))
-    await expect(dialog(page)).toHaveCount(0)
-    if (index === 1) {
-      await expect(page.locator('#experience')).toBeFocused()
-      await expect(page.locator('#experience-heading')).toBeInViewport()
-      await page.goBack()
-      await expect(page).toHaveURL('/')
-      await expect(dialog(page)).toHaveCount(0)
-    } else await expect(page.getByRole('heading', { level: 1 })).toBeFocused()
-    await openHome(page)
-  }
-  await stack.evaluate((element) => element.scrollIntoView({ block: 'center' }))
-  const box = (await stack.locator('svg.stack-hit-areas').boundingBox())!
-  for (const [index, y] of [141, 307, 393].entries()) {
-    const name = cases[index]![0]
-    const point = {
-      x: box.x + box.width / 2,
-      y: box.y + box.height * (y / 540),
-    }
-    if (isMobile) await page.touchscreen.tap(point.x, point.y)
-    else await page.mouse.click(point.x, point.y)
-    await expect(dialog(page)).toHaveAccessibleName(name)
-    await close(page).click()
-    const label = stack.getByRole('button', { name })
-    if (isMobile) await label.tap()
-    else await label.click()
-    await expect(dialog(page)).toHaveAccessibleName(name)
-    await close(page).click()
-  }
 })
 
 test('expands in place, previews all six projects and preserves ordinary link behavior', async ({

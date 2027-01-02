@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const layer = (page: Page) =>
-  page.getByRole('button', { name: 'AI inference', exact: true })
 const expand = (page: Page) =>
   page.getByRole('button', { name: 'All projects', exact: true })
 const project = (page: Page) =>
@@ -67,10 +65,30 @@ test('captures the interaction review states at both approved viewport sizes', a
           await expect(dialog(page)).toHaveCount(0)
         }
 
-        await layer(page).click()
-        await expect(dialog(page)).toContainText('first token')
-        await capture('ai-inference')
-        await dismiss()
+        if (!viewport.mobile) {
+          const developer = page.getByRole('button', {
+            name: 'L3 Developer Platform',
+          })
+          await developer.focus()
+          await expect(page.getByRole('tooltip')).toContainText('Backstage')
+          await capture('platform-stack-focus')
+          await page.keyboard.press('Escape')
+        }
+
+        for (const [marker, title] of [
+          ['l3', 'L3 Developer Platform'],
+          ['l2', 'L2 AI Infrastructure'],
+          ['l1', 'L1 Infrastructure & Observability'],
+          ['l0', 'L0 Cloud & Bare Metal'],
+        ]) {
+          await page.getByRole('button', { name: title, exact: true }).click()
+          await expect(dialog(page)).toHaveAccessibleName(title!)
+          await expect(
+            dialog(page).getByRole('list', { name: 'Technologies' }),
+          ).toBeVisible()
+          await capture(`platform-stack-${marker}`)
+          await dismiss()
+        }
 
         await expand(page).click()
         await expect(page.locator('#featured-grid h3')).toHaveCount(6)

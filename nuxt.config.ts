@@ -1,6 +1,7 @@
 import { addTemplate } from 'nuxt/kit'
 import { selectPageMetadata } from './shared/content/production.ts'
 import { loadContent, snapshotPath } from './scripts/content.ts'
+import { readStackGeometry } from './scripts/platform-stack.ts'
 
 const content = loadContent()
 const {
@@ -28,7 +29,12 @@ export default defineNuxtConfig({
         ['layers', layers, 'Layer[]'],
         [
           'layer-labels',
-          layers.map(({ marker, title }) => ({ marker, title })),
+          layers.map(({ marker, title, shortTitle, technologies }) => ({
+            marker,
+            title,
+            shortTitle,
+            technologies,
+          })),
           'LayerLabel[]',
         ],
         ...details.map((detail) => [
@@ -46,6 +52,12 @@ export default defineNuxtConfig({
         })
       }
       addTemplate({
+        filename: 'stack-geometry.ts',
+        write: true,
+        getContents: () =>
+          `export default ${JSON.stringify(readStackGeometry())} as const\n`,
+      })
+      addTemplate({
         filename: 'page-metadata.ts',
         write: true,
         getContents: () =>
@@ -59,7 +71,12 @@ export default defineNuxtConfig({
       })
     },
   ],
-  watch: ['content/en/**/*.json', 'content/en/projects/*.md', snapshotPath],
+  watch: [
+    'content/en/**/*.json',
+    'content/en/projects/*.md',
+    'public/images/platform-stack.svg',
+    snapshotPath,
+  ],
   css: ['~/assets/css/main.css'],
   devtools: { enabled: false },
   experimental: { emitRouteChunkError: 'manual' },

@@ -75,9 +75,9 @@ export async function renderSharingAssets(page: Page, origin: string) {
     <html lang="en"><meta charset="utf-8"><style>
     @font-face { font-family: Inter; src: url('/fonts/inter-latin-variable.woff2'); font-weight: 100 900 }
     * { box-sizing: border-box }
-    body { margin: 0; background: #090c12; color: #f4f6fb; font-family: Inter, sans-serif }
+    body { margin: 0; color-scheme: dark; background: #090c12; color: #f4f6fb; font-family: Inter, sans-serif }
     main { height: 630px; display: grid; align-content: center; padding-inline: 86px; position: relative; overflow: hidden }
-    .stack { position: absolute; width: 590px; top: 76px; right: -24px; z-index: -1 }
+    .stack { position: absolute; width: 700px; top: 36px; right: -115px; z-index: -1 }
     .glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 75% 48%, #172f5d 0%, transparent 58%); z-index: -2 }
     h1 { margin: 26px 0 0; font-size: 64px; line-height: 1.05; letter-spacing: -.05em; font-weight: 670 }
     h1 span { color: #77aaff }
